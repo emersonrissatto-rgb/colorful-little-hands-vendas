@@ -36,13 +36,14 @@ export const SALES = {
     ogTitle: "Kit Pedagógico para Colorir — 150 desenhos em PDF A4",
     ogDescription:
       "ABC, formas, letras, números e colorir por números para 3 a 7 anos. PDF A4 para imprimir quantas vezes quiser.",
-    // Caminho relativo funciona em qualquer domínio, inclusive no preview.
-    // Ao definir o domínio final, use a URL absoluta dele (ver README).
-    // Arquivo gerado do combo principal (public/kit-pedagogico-og-1200x630.jpg).
-    ogImage: "/kit-pedagogico-og-1200x630.jpg",
+    // Domínio final definido pelo dono — nunca URL de preview.
+    // Fonte única das metas absolutas: index.html (crawlers leem o HTML).
+    siteUrl: "https://colorfullh.emersonrdsgn.com.br/",
+    ogImage: "https://colorfullh.emersonrdsgn.com.br/kit-pedagogico-og-1200x630.jpg",
     ogImageWidth: "1200",
     ogImageHeight: "630",
     twitterCard: "summary_large_image",
+    twitterImage: "https://colorfullh.emersonrdsgn.com.br/kit-pedagogico-og-1200x630.jpg",
   },
 
   // Logo principal empilhada em paths (arquivo corrigido do dono; a versão

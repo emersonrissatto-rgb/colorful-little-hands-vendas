@@ -27,7 +27,11 @@ npm run deploy   # wrangler deploy -> https://colorful-little-hands-vendas.<cont
 ```
 
 O `npm run deploy` gera a URL `*.workers.dev` automaticamente. Essa é a URL de
-preview/pronta para usar enquanto o domínio final não é decidido.
+preview/pronta para usar até o domínio final ser conectado.
+
+**Domínio final definido:** `https://colorfullh.emersonrdsgn.com.br/` — já está
+em `index.html` (canonical, `og:url`, `og:image`, `twitter:image`) e em
+`src/data/sales.ts` (`SALES.meta`). Nunca usar URL de preview nestas metas.
 
 Preview já publicado (deploy feito com token temporário, já que nesta máquina
 não há `CLOUDFLARE_API_TOKEN`): https://colorful-little-hands-vendas.midi-referee.workers.dev
@@ -38,25 +42,31 @@ não há `CLOUDFLARE_API_TOKEN`): https://colorful-little-hands-vendas.midi-refe
 > `npm run deploy` na conta Cloudflare do dono (aí a URL será
 > `https://colorful-little-hands-vendas.<conta>.workers.dev`).
 
-### Domínio final (passo que depende do dono)
+### Conectar o domínio final (clique do dono no Cloudflare dele)
 
-O dono ainda precisa dizer o domínio ou subdomínio exato (ex.:
-`vendas.exemplododono.com.br` — **nome não informado, não inventar**). Com o
-nome em mãos, no Cloudflare:
+O dono confirmou a zona `emersonrdsgn.com.br` na Cloudflare (NS elias/irena).
+O subdomínio `colorfullh` ainda não existe no DNS — **isso é uma ação no painel
+do dono**, não dá para fazer daqui sem as credenciais dele. Não foi adicionada
+rota `custom_domain` ao `wrangler.json` de propósito: numa conta temporária ou
+diferente da dona da zona, o `wrangler deploy` tentaria criar rota/DNS na conta
+errada. O fluxo abaixo é o padrão confiável para Workers com assets estáticos
+(cria rota + DNS + HTTPS automaticamente):
 
-1. **Workers & Pages → colorful-little-hands-vendas → Settings → Domains & Routes → Add → Custom Domain**.
-2. Digitar o domínio/subdomínio final e confirmar; a Cloudflare cria o DNS
-   quando o domínio está na mesma conta.
-3. Se o domínio estiver em outro provedor, adicionar manualmente o registro
-   que a tela mostrar (`CNAME` para
-   `colorful-little-hands-vendas.<conta>.workers.dev`, ou `A` com os IPs da
-   Cloudflare quando for domínio raiz/apex) e aguardar a propagação/SSL.
+1. Se ainda não reivindicou o worker de preview, abrir o link de claim do
+   README (válido por 60 min) — ou, melhor, configurar `CLOUDFLARE_API_TOKEN`
+   da conta do dono e rodar `npm run deploy` para gerar o worker definitivo.
+2. No Cloudflare: **Workers & Pages → colorful-little-hands-vendas → Settings
+   → Domains & Routes → Add → Custom Domain**.
+3. Digitar **colorfullh.emersonrdsgn.com.br** e confirmar. Como a zona
+   `emersonrdsgn.com.br` está na mesma conta, a Cloudflare cria o registro DNS
+   e o certificado HTTPS sozinha; não é preciso criar o subdomínio antes.
+4. Alternativa por DNS (se o domínio estivesse em outro provedor): criar
+   `CNAME colorfullh -> colorful-little-hands-vendas.<conta>.workers.dev` e
+   aguardar propagação/SSL. Use a URL `workers.dev` **definitiva** da conta do
+   dono, nunca a temporária `midi-referee` deste preview.
 
-Enquanto isso, `index.html` usa `og:image` relativo (`/kit-pedagogico-og-1200x630.jpg`),
-que funciona em qualquer domínio. Ao definir o domínio final, trocar para a
-URL absoluta: `https://<dominio-final>/kit-pedagogico-og-1200x630.jpg` (o
-campo fica em `src/data/sales.ts`, `SALES.meta.ogImage`, e também no
-`index.html`). Nunca colar URL de preview de deploy no compartilhamento.
+Depois de conectado, conferir `https://colorfullh.emersonrdsgn.com.br/` e o
+ compartilhamento (as metas já apontam para esse domínio).
 
 ## Netlify preview
 
