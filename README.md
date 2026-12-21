@@ -29,6 +29,15 @@ npm run deploy   # wrangler deploy -> https://colorful-little-hands-vendas.<cont
 O `npm run deploy` gera a URL `*.workers.dev` automaticamente. Essa é a URL de
 preview/pronta para usar enquanto o domínio final não é decidido.
 
+Preview já publicado (deploy feito com token temporário, já que nesta máquina
+não há `CLOUDFLARE_API_TOKEN`): https://colorful-little-hands-vendas.midi-referee.workers.dev
+
+> A conta temporária precisa ser reivindicada em até 60 minutos pelo dono:
+> https://dash.cloudflare.com/claim-preview?claimToken=pBIJWz31ELEz--2zuyYSVBK5TrEUU8D7EVjL5_XWvJQ
+> Para um deploy permanente, configurar `CLOUDFLARE_API_TOKEN` e rodar
+> `npm run deploy` na conta Cloudflare do dono (aí a URL será
+> `https://colorful-little-hands-vendas.<conta>.workers.dev`).
+
 ### Domínio final (passo que depende do dono)
 
 O dono ainda precisa dizer o domínio ou subdomínio exato (ex.:
