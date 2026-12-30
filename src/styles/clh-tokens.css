@@ -284,6 +284,8 @@
 
 @media (max-width: 560px) {
   .clh-amostra {
+    /* Bloco inteiro clicável no mobile: o ::after do botão cobre a seção. */
+    position: relative;
     margin: 0 auto 2rem;
     padding: 28px 18px 24px;
     border-radius: var(--clh-radius-lg);
@@ -292,6 +294,19 @@
     display: flex;
     width: 100%;
     padding: 16px 18px;
+  }
+  .clh-amostra__botao:hover {
+    transform: none;
+  }
+  .clh-amostra__botao::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  /* O foco visível contorna o bloco inteiro, que é a área clicável no mobile. */
+  .clh-amostra:has(.clh-amostra__botao:focus-visible) {
+    outline: 3px solid var(--clh-purple);
+    outline-offset: 3px;
   }
 }
 

@@ -167,7 +167,7 @@ export default function Sales() {
               className="clh-amostra__botao"
               href="/amostra-gratis-10-desenhos.pdf"
               download="amostra-gratis-10-desenhos.pdf"
-              aria-label="Baixar a amostra grátis com 10 desenhos para colorir em PDF"
+              aria-label="Baixar os 10 desenhos da amostra grátis em PDF, arquivo amostra-gratis-10-desenhos.pdf"
             >
               <Download size={19} aria-hidden />
               Baixar os 10 desenhos (PDF)
