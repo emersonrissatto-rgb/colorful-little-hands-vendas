@@ -110,18 +110,18 @@ function SquareImage({ src, alt, sizes }: { src: string; alt: string; sizes: str
   );
 }
 
+/** Soma dos avulsos (riscada), preço do kit e economia, nessa ordem de leitura. */
 function Price({ large = false }: { large?: boolean }) {
   return (
-    <p className={`clh-price ${large ? "clh-price-large" : ""}`}>
-      <s>
-        <span className="sr-only">De </span>
-        {SALES.priceWasLabel}
-      </s>
-      <strong>
-        <span className="sr-only">por </span>
-        {SALES.priceLabel}
-      </strong>
-    </p>
+    <div className={`clh-price ${large ? "clh-price-large" : ""}`}>
+      <p>
+        {SALES.singlesLabel} <s>{SALES.singlesTotal}</s>
+      </p>
+      <p className="clh-price-kit">
+        {SALES.kitLabel} <strong>{SALES.priceLabel}</strong>
+      </p>
+      <p className="clh-saving">{SALES.savingsLabel}</p>
+    </div>
   );
 }
 
@@ -356,10 +356,6 @@ export default function Sales() {
                   </li>
                 ))}
               </ul>
-              <p className="clh-offer-math">
-                Comprando um por um, os 3 livros somam {SALES.singlesTotal}. No kit você economiza{" "}
-                <strong>{SALES.singleSavings}</strong>.
-              </p>
             </div>
             <div className="clh-offer-buy">
               <Price large />

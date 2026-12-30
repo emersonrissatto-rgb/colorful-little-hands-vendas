@@ -17,7 +17,6 @@ reais fazem o papel de ilustração; a interface em volta fica quieta.
 | `--clh-purple-border` | `#D9C9F2` | Bordas brandadas suaves |
 | `--clh-purple-wash` | `#F7F3FC` | Fundo da seção dos livros |
 | `--clh-purple-control` | `#8F6BCF` | Contorno de botão secundário (3:1 sobre branco) |
-| `--clh-purple-struck-on` | `#D9CFF2` | Preço âncora riscado sobre roxo |
 | `--clh-amber` | `#F59E0B` | Acento/estrela: preenchimentos e botão sobre faixa roxa |
 | `--clh-amber-hover` | `#F8B43F` | Hover do botão âmbar (tint com branco) |
 | `--clh-paper` | `#FFFDF7` | Fundo da página (branco quente derivado) |
@@ -87,7 +86,6 @@ somente arquivos em paths. Alt padrão: `Colorful Little Hands`.
 | Branco sobre roxo `#5B21B6` | Botão primário, textos da faixa | **8,98:1** |
 | Branco sobre roxo deep `#4B1B95` | Hover do primário | **11,11:1** |
 | Tint `#EFE9F8` sobre roxo | Texto secundário da oferta | **7,56:1** |
-| Riscado `#D9CFF2` sobre roxo | Preço âncora na faixa | **6,06:1** |
 | Tinta sobre âmbar `#F59E0B` | Botão sobre a faixa roxa | **8,79:1** |
 
 **Evitar:** âmbar sobre branco = **2,15:1** (nunca texto pequeno; âmbar é
@@ -99,6 +97,8 @@ preenchimento/estrela com texto tinta em cima) e âmbar/roxo sobre âmbar =
 - `.clh-btn` com `-primary` (roxo), `-secondary` (contorno roxo), `-amber` e
   `-ghost` (os dois últimos só sobre roxo).
 - `.clh-on-purple`: faixa roxa. Troca o anel de foco para branco.
+- `.clh-price`: soma dos avulsos riscada, preço do kit e etiqueta branca de
+  economia. A etiqueta não usa âmbar, que fica só para o botão.
 - `.clh-fan`: leque da abertura, com 3 capas na frente e 2 páginas atrás. Abre
   uma vez ao carregar; parado com `prefers-reduced-motion`.
 - `.clh-sheet`: folha impressa. Só para página real do livro.

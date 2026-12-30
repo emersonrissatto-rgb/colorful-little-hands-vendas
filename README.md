@@ -95,4 +95,6 @@ amostra e na oferta, onde os mesmos botões já estão na tela.
 - Formas, Letras e Números R$ 12,90 — https://pay.kiwify.com.br/Ihul0im
 - Colorir por Números R$ 12,90 — https://pay.kiwify.com.br/l2Ky5YC
 
-Economia: 3 × R$ 12,90 = R$ 38,70; kit R$ 24,90; economia R$ 13,80.
+O valor riscado na página é a soma dos 3 avulsos: 3 × R$ 12,90 = R$ 38,70.
+Kit R$ 24,90, economia de R$ 13,80. Se um preço mudar, atualizar os três em
+`src/data/sales.ts`.

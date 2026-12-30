@@ -40,8 +40,11 @@ export const SALES = {
   heroCtaLabel: "Quero o kit por R$\u00a024,90",
   heroFacts: ["Pix, cartão ou boleto", "PDFs no seu e-mail", "7\u00a0dias de garantia"],
 
-  // Preço do kit
-  priceWasLabel: "R$\u00a039,90",
+  // Preço do kit. O valor riscado é a soma dos 3 avulsos (3 x R$ 12,90).
+  singlesLabel: "3\u00a0livros avulsos:",
+  singlesTotal: "R$\u00a038,70",
+  kitLabel: "No\u00a0kit:",
+  savingsLabel: "Economize R$\u00a013,80",
   priceLabel: "R$\u00a024,90",
   priceValue: "24.90",
 
@@ -146,8 +149,6 @@ export const SALES = {
     "Kit Pedagógico para Colorir: os 3 livros em tablets e folhas com dinossauro, foguete e borboleta. 150 desenhos, 3 livros em PDF A4",
   offerCtaLabel: "Comprar o kit completo",
   offerNote: "Pague com Pix, cartão ou boleto. Você recebe os 3 PDFs por e-mail depois da confirmação do pagamento. Não tem frete.",
-  singlesTotal: "R$\u00a038,70",
-  singleSavings: "R$\u00a013,80",
 
   guaranteeTitle: "7 dias de garantia",
   guaranteeBody:
@@ -201,7 +202,6 @@ export const SALES = {
     "Colorful Little Hands © 2026. Kit digital em PDF, não é livro físico. Ilustrações produzidas com auxílio de ferramentas digitais e revisadas manualmente, página por página.",
 
   // Checkout do kit na Kiwify (Pix, cartão e boleto).
-  // O preço âncora de R$ 39,90 é exibido só na página; a Kiwify não tem campo de âncora.
   checkoutUrl: "https://pay.kiwify.com.br/JDhKajU",
 };
 
