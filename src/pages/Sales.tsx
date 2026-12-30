@@ -280,7 +280,7 @@ export default function Sales() {
               Baixar os 10 desenhos (PDF)
             </a>
             <p className="clh-amostra__nota">
-              PDF em tamanho A4 · 12 páginas · cerca de 1,5&nbsp;MB · imprima quantas vezes quiser
+              PDF em tamanho A4 · 12 páginas · cerca de 1,6&nbsp;MB · imprima quantas vezes quiser
             </p>
           </section>
 
