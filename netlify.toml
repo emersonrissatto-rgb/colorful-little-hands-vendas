@@ -1,11 +1,5 @@
-# Preview do Netlify: nesta página há uma única rota (/), então o fallback
-# SPA só garante que deep links sirvam o index.html. Não conflita com a
-# produção no Cloudflare Workers (que usa o wrangler.json).
+# Preview do Netlify. A produção fica no Cloudflare Workers (wrangler.json).
+# Endereço que não existe cai no dist/404.html nos dois lugares.
 [build]
   command = "npm run build"
   publish = "dist"
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
