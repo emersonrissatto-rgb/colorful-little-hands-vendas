@@ -4,6 +4,7 @@ import {
   Check,
   ChevronDown,
   CreditCard,
+  Download,
   Mail,
   Printer,
   ShieldCheck,
@@ -151,6 +152,29 @@ export default function Sales() {
                 <TrustRow />
               </div>
             </div>
+          </section>
+
+          {/* Amostra grátis — logo após o hero, antes da oferta paga */}
+          <section className="clh-amostra" aria-label="Amostra grátis para colorir">
+            <p className="clh-amostra__selo">Grátis · sem cadastro</p>
+            <h2 className="clh-amostra__titulo">Baixe a amostra grátis</h2>
+            <p className="clh-amostra__texto">
+              <strong>10 desenhos para colorir</strong> tirados dos nossos livros: ABC, formas,
+              letras e números e colorir por números. Para crianças de{" "}
+              <strong>3 a 7 anos</strong> — é só baixar e imprimir em casa.
+            </p>
+            <a
+              className="clh-amostra__botao"
+              href="/amostra-gratis-10-desenhos.pdf"
+              download="amostra-gratis-10-desenhos.pdf"
+              aria-label="Baixar a amostra grátis com 10 desenhos para colorir em PDF"
+            >
+              <Download size={19} aria-hidden />
+              Baixar os 10 desenhos (PDF)
+            </a>
+            <p className="clh-amostra__nota">
+              PDF em tamanho A4 · 12 páginas · cerca de 1,3&nbsp;MB · imprima quantas vezes quiser
+            </p>
           </section>
 
           {/* O que você recebe — 3 livros em cards + faixa de impressão */}

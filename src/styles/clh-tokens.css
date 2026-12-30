@@ -193,9 +193,117 @@
   box-shadow: var(--clh-shadow-card);
 }
 
+/* Amostra grátis — bloco logo após o hero, antes de "O que você recebe".
+   Adaptado do bloco .clh-amostra entregue pelo dono para os tokens do DS. */
+.clh-amostra {
+  box-sizing: border-box;
+  max-width: 880px;
+  margin: 0 auto 3rem;
+  padding: 34px 28px 30px;
+  border-radius: var(--clh-radius-xl);
+  background: linear-gradient(135deg, var(--clh-purple) 0%, var(--clh-purple-deep) 100%);
+  color: var(--clh-white);
+  text-align: center;
+  box-shadow: var(--clh-shadow-lift);
+}
+
+.clh-amostra *,
+.clh-amostra *::before,
+.clh-amostra *::after {
+  box-sizing: border-box;
+}
+
+.clh-amostra__selo {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 5px 16px;
+  border-radius: var(--clh-radius-pill);
+  background: var(--clh-amber);
+  color: var(--clh-ink);
+  font-family: var(--clh-font-body);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.clh-amostra__titulo {
+  margin: 0 0 10px;
+  font-family: var(--clh-font-display);
+  font-size: clamp(26px, 5vw, 38px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--clh-white);
+}
+
+.clh-amostra__texto {
+  margin: 0 auto 22px;
+  max-width: 620px;
+  font-size: clamp(15px, 2.6vw, 17px);
+  line-height: 1.55;
+  color: var(--clh-purple-muted-on);
+}
+
+.clh-amostra__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--clh-space-2);
+  min-height: 3.5rem;
+  padding: 16px 34px;
+  border-radius: var(--clh-radius-pill);
+  background: var(--clh-amber);
+  color: var(--clh-ink);
+  font-family: var(--clh-font-body);
+  font-size: clamp(16px, 3vw, 19px);
+  font-weight: 800;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: var(--clh-shadow-card);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.clh-amostra__botao:hover {
+  background: var(--clh-amber-hover);
+  transform: translateY(-2px);
+}
+
+/* Sobre a faixa roxa, o contorno roxo global sumiria: foco em branco. */
+.clh-amostra__botao:focus-visible {
+  outline: 3px solid var(--clh-white);
+  outline-offset: 3px;
+  background: var(--clh-amber-hover);
+}
+
+.clh-amostra__nota {
+  margin: 16px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--clh-purple-muted-on);
+}
+
+@media (max-width: 560px) {
+  .clh-amostra {
+    margin: 0 auto 2rem;
+    padding: 28px 18px 24px;
+    border-radius: var(--clh-radius-lg);
+  }
+  .clh-amostra__botao {
+    display: flex;
+    width: 100%;
+    padding: 16px 18px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .clh-btn,
   .clh-card {
     transition: none;
+  }
+  .clh-amostra__botao {
+    transition: none;
+  }
+  .clh-amostra__botao:hover {
+    transform: none;
   }
 }
