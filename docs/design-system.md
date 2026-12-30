@@ -1,10 +1,11 @@
-# Colorful Little Hands — design system da página `/vendas`
+# Colorful Little Hands: design system da página de vendas
 
-Sistema enxuto para a página de vendas do Kit Pedagógico para Colorir,
-construído a partir das cores reais da logo (SVGs do dono) e dos tokens do
-Portfolio. Implementação: `src/styles/clh-tokens.css` (variáveis + classes
-de componentes) e `src/data/sales.ts` (conteúdo). Nada fora da família da
-logo além de neutros/tints derivados, listados abaixo.
+Sistema enxuto construído a partir das cores reais da logo. Implementação:
+`src/styles/clh-tokens.css` (tokens e componentes) e `src/data/sales.ts`
+(conteúdo).
+
+Ideia central: os livros e as folhas impressas são o visual. Capas e páginas
+reais fazem o papel de ilustração; a interface em volta fica quieta.
 
 ## Cores
 
@@ -12,19 +13,17 @@ logo além de neutros/tints derivados, listados abaixo.
 |---|---|---|
 | `--clh-purple` | `#5B21B6` | Primário de marca: botões, títulos de apoio, ícones, links |
 | `--clh-purple-deep` | `#4B1B95` | Hover do primário (sombra do roxo com preto) |
-| `--clh-purple-tint` | `#EFE9F8` | Fundos suaves (faixa de impressão, selos, círculos de ícone) |
+| `--clh-purple-tint` | `#EFE9F8` | Fundos suaves (garantia, hover) e texto secundário sobre roxo |
 | `--clh-purple-border` | `#D9C9F2` | Bordas brandadas suaves |
-| `--clh-purple-muted-on` | `#EFE9F8` | Texto secundário sobre roxo |
+| `--clh-purple-wash` | `#F7F3FC` | Fundo da seção dos livros |
+| `--clh-purple-control` | `#8F6BCF` | Contorno de botão secundário (3:1 sobre branco) |
 | `--clh-purple-struck-on` | `#D9CFF2` | Preço âncora riscado sobre roxo |
 | `--clh-amber` | `#F59E0B` | Acento/estrela: preenchimentos e botão sobre faixa roxa |
-| `--clh-amber-hover` | `#F6AC2F` | Hover do botão âmbar (tint com branco) |
-| `--clh-amber-tint` | `#FEF5E7` | Fundo âmbar suave |
-| `--clh-amber-50` | `#FFFBEB` | Fundo âmbar mínimo |
+| `--clh-amber-hover` | `#F8B43F` | Hover do botão âmbar (tint com branco) |
 | `--clh-paper` | `#FFFDF7` | Fundo da página (branco quente derivado) |
 | `--clh-white` | `#FFFFFF` | Cartões |
 | `--clh-ink` | `#111111` | Texto principal (preto mono da marca) |
 | `--clh-ink-soft` | `#57534E` | Texto secundário/corpo |
-| `--clh-ink-mute` | `#78716C` | Texto grande/riscado apenas |
 | `--clh-border` | `#EADFC8` | Bordas neutras quentes |
 
 Derivação: tints = cor da marca misturada com branco; deep = roxo misturado
@@ -33,26 +32,27 @@ saturação. Não introduzir outras famílias de cor.
 
 ## Tipografia
 
+Baloo 2 nos títulos e preços, Nunito no resto. Arquivos em `public/fonts/`,
+servidos pelo próprio site e pré-carregados no `index.html`.
+
 | Token | Uso |
 |---|---|
-| `--clh-font-display`: Baloo 2 → Fredoka → Arial Rounded → Arial | Títulos (h1/h2/h3), números, preço, logo em texto |
-| `--clh-font-body`: Nunito → Fredoka → Arial Rounded → Arial | Corpo, botões, FAQ, rodapé (arredondada e legível) |
-| `--clh-type-h1` clamp(2.5rem, 6vw, 4.25rem) | Título do hero |
-| `--clh-type-h2` clamp(1.5rem, 3vw, 2rem) | Títulos de seção |
-| `--clh-type-h3` 1.25rem, `--clh-type-lead` 1.1875rem, `--clh-type-body` 1rem, `--clh-type-small` 0.875rem | Apoio, abertura, corpo e miudezas |
+| `--clh-type-h1` 34 a 60px | Título da abertura |
+| `--clh-type-h2` 28 a 44px | Títulos de seção |
+| `--clh-type-h3` 22px | Livros, passos, garantia |
+| `--clh-type-lead` 17 a 20px | Texto de abertura das seções |
 
-Baloo 2 + Nunito carregam só na rota `/vendas` (link injetado e removido ao
-sair da página, em `src/pages/Sales.tsx`); titulo/fallback usam a pilha acima.
+Corpo em 17px; notas em 15px, o menor tamanho da página. Títulos com
+`text-wrap: balance` e espaço fixo (`\u00a0`) antes da última palavra curta,
+para nunca sobrar palavra sozinha.
 
 ## Espaço, raio e sombra
 
-- Espaçamento em escala de 4px: `--clh-space-1..16` (0.25rem–4rem) e
-  `--clh-space-section` clamp(3rem, 8vw, 5rem) para respiro entre seções.
-- Raios playful minimalistas: `--clh-radius-sm` 0.75rem, `md` 1.125rem,
-  `lg` 1.5rem (cartões/imagens), `xl` 2rem (faixa de oferta), `pill` 999px
-  (botões/selos).
-- Sombras sutis roxas: `--clh-shadow-card` 0 10px 30px roxo@8% e
-  `--clh-shadow-lift` no hover.
+- `--clh-section`: respiro vertical das seções (56 a 104px).
+- Raio 8px nas capas, 20px na foto e na garantia, pílula nos botões. Folha
+  impressa quase reta (2px), porque é papel.
+- Sombra só em papel e capa: `--clh-shadow-sheet` no claro, `--clh-shadow-fan`
+  sobre o roxo. Botão e bloco de texto não têm sombra.
 
 ## Logo: variantes e quando usar
 
@@ -64,9 +64,9 @@ evita texto de logo ilegível por tamanho.
 
 | Variante | Usada em | Quando usar |
 |---|---|---|
-| `logo-principal.svg` (1150×520 empilhada, paths) | Header (56–64px de altura) e rodapé (64px) da `/vendas`, proporção preservada | Lockup principal em fundos claros/papel |
-| `logo-icone.svg` (símbolo, 512×512) | Favicon só na rota `/vendas` | Avatar, favicon, marca pequena sem texto |
-| `logo-negativa-branca.svg` (empilhada branca, paths) | Faixa roxa da oferta (topo direito, 64–80px) | Sobre fundos roxos/escuros em tamanho de selo |
+| `logo-principal.svg` (1150×520 empilhada, paths) | Topo e rodapé, pelo componente `BrandLogo`, que corta a margem vazia do arquivo sem alterar o SVG | Lockup principal em fundos claros/papel |
+| `logo-icone.svg` (símbolo, 512×512) | Favicon e `apple-touch-icon.png` | Avatar, favicon, marca pequena sem texto |
+| `logo-negativa-branca.svg` (empilhada branca, paths) | Disponível (`<BrandLogo negative />`) | Sobre fundos roxos/escuros em tamanho de selo |
 | `logo-mono-preta.svg` (empilhada 1 cor tinta, paths) | Arquivada para usos 1 cor | Impressão/docs em preto puro, carimbo |
 | `logo-mono-roxa.svg` | **Não copiada**: a versão do zip era `<text>` dependente de fonte | Somente quando o dono enviar a versão em paths |
 | `logo-horizontal.svg` | **Removida do repo**: versão do zip era `<text>` dependente da Baloo e renderizava errado | Não usar; aguardar horizontal em paths se precisar |
@@ -82,7 +82,6 @@ somente arquivos em paths. Alt padrão: `Colorful Little Hands`.
 | Tinta suave `#57534E` sobre papel | Corpo/secundário | **7,50:1** |
 | Tinta suave sobre branco | Texto em cartões | **7,63:1** |
 | Tinta suave sobre tint roxo `#EFE9F8` | Faixa de impressão | **6,42:1** |
-| Tinta suave sobre âmbar-50 `#FFFBEB` | Fundos âmbar suaves | **7,36:1** |
 | Tinta `#111111` sobre branco / tint roxo | Títulos em cartões/faixas | **18,9:1 / 15,90:1** |
 | Roxo `#5B21B6` sobre papel / branco | Títulos de apoio, ícones, metadados | **8,83:1 / 8,98:1** |
 | Branco sobre roxo `#5B21B6` | Botão primário, textos da faixa | **8,98:1** |
@@ -90,10 +89,6 @@ somente arquivos em paths. Alt padrão: `Colorful Little Hands`.
 | Tint `#EFE9F8` sobre roxo | Texto secundário da oferta | **7,56:1** |
 | Riscado `#D9CFF2` sobre roxo | Preço âncora na faixa | **6,06:1** |
 | Tinta sobre âmbar `#F59E0B` | Botão sobre a faixa roxa | **8,79:1** |
-| Tinta sobre âmbar hover `#F6AC2F` | Hover desse botão | **9,77:1** |
-| Tinta suave sobre âmbar tint `#FEF5E7` | Blocos âmbar suaves | **7,06:1** |
-| Roxo sobre âmbar tint | Texto brandado suave | **8,31:1** |
-| Tinta mute `#78716C` sobre papel | Somente texto grande/riscado | **4,72:1** |
 
 **Evitar:** âmbar sobre branco = **2,15:1** (nunca texto pequeno; âmbar é
 preenchimento/estrela com texto tinta em cima) e âmbar/roxo sobre âmbar =
@@ -101,38 +96,21 @@ preenchimento/estrela com texto tinta em cima) e âmbar/roxo sobre âmbar =
 
 ## Componentes
 
-Classes em `src/styles/clh-tokens.css`, consumidas em `src/pages/Sales.tsx`:
-
-- `.clh-btn .clh-btn-primary` — ação principal (roxo/branco, 56px, pill,
-  hover sobe 2px + sombra, active comprime, `:disabled`/`[aria-disabled]`
-  atenuados). Focus-visible: anel roxo 3px dentro de `.clh-page`.
-- `.clh-btn-secondary` — contornado (branco, borda roxa suave, hover tint).
-- `.clh-btn-on-purple` — âmbar/tinta para uso sobre a faixa roxa.
-- `.clh-seal` — selo Pix/Kiwify (tint roxo, texto roxo, pill).
-- `.clh-card` — cartões dos livros e passos (branco, borda quente, sombra,
-  hover discreto com `motion-safe`).
-- Preço: âncora riscada (mute sobre papel; tint riscado sobre roxo) + preço
-  em Baloo 2 roxo (papel) ou branco (faixa).
-- FAQ: `<button aria-expanded aria-controls>` 56px + painel
-  `role="region"`; foco visível herda o anel roxo da página.
-- Imagens do produto: raio `lg`, borda quente, sombra de cartão, proporção
-  exata da fonte (quadrada 1:1 ou paisagem 2000/1493), hero com
-  `fetchPriority="high"`, demais `loading="lazy"`, sem legenda sob a foto.
-
-Exemplo mínimo:
-
-```html
-<a class="clh-btn clh-btn-primary" href="https://pay.kiwify.com.br/XXXX">Comprar o kit</a>
-<span class="clh-seal">Pagamento seguro via Kiwify • Pix, cartão e boleto</span>
-```
+- `.clh-btn` com `-primary` (roxo), `-secondary` (contorno roxo), `-amber` e
+  `-ghost` (os dois últimos só sobre roxo).
+- `.clh-on-purple`: faixa roxa. Troca o anel de foco para branco.
+- `.clh-fan`: leque da abertura, com 3 capas na frente e 2 páginas atrás. Abre
+  uma vez ao carregar; parado com `prefers-reduced-motion`.
+- `.clh-sheet`: folha impressa. Só para página real do livro.
+- `.clh-sheets`: as 10 páginas da amostra. Grade de 5 no computador, rolagem
+  lateral no celular.
+- `.clh-books`: capa, idade, descrição e compra avulsa na mesma coluna.
+- `.clh-faq-list`: `<details>` nativo, abre sem JavaScript.
 
 ## Regras rápidas
 
-1. Uma ação principal por tela; botão primário sempre roxo (âmbar só sobre roxo).
-2. Âmbar nunca é cor de texto pequeno sobre fundo claro.
-3. `prefers-reduced-motion`: transições dos componentes desligam e a
-   entrada do hero já é coberta pela regra global do site.
-4. Alvos de toque ≥44px (CTA 56px, FAQ 56px); foco visível sempre roxo.
-5. Logo: principal em barras claras, negativa sobre roxo/escuro, ícone em
-   avatar/favicon; nunca esticar (proporção do viewBox) nem usar SVG com
-   `<text>` dependente de fonte fora da máquina do dono.
+1. Compra do kit é o botão mais forte da tela: âmbar sobre roxo, roxo no claro.
+2. Âmbar nunca é cor de texto sobre fundo claro.
+3. Alvo de toque com pelo menos 44px; foco sempre visível.
+4. Logo nunca esticada, recolorida ou com `<text>` dependente de fonte.
+5. Texto simples, sem travessão. Nada de depoimento, número ou selo sem prova.

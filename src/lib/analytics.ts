@@ -1,6 +1,6 @@
 /**
  * Eventos de conversão (Meta Pixel + GA4) — configuração única em
- * `SALES.meta` (src/data/sales.ts): `metaPixelId` e `gaMeasurementId`.
+ * `SALES.analytics` (src/data/sales.ts): `metaPixelId` e `gaMeasurementId`.
  *
  * IDs vazios = nenhum script é carregado, nenhum evento dispara, nenhum erro.
  * IDs preenchidos = carrega leve (stub + script async) e dispara:
@@ -31,7 +31,7 @@ interface CheckoutEventInfo {
 
 /** content_id (código Kiwify) -> nome e preço dos 4 produtos. */
 const CHECKOUT_EVENTS: Record<string, CheckoutEventInfo> = {
-  JDhKajU: { name: "Kit Pedagógico para Colorir — 150 desenhos em PDF A4", value: 24.9 },
+  JDhKajU: { name: "Kit Pedagógico para Colorir: 150 desenhos em PDF A4", value: 24.9 },
   Klv55cT: { name: "ABC Animais e Coisas", value: 12.9 },
   Ihul0im: { name: "Meu Primeiro Livro: Formas, Letras e Números", value: 12.9 },
   l2Ky5YC: { name: "Colorir por Números: Animais e Veículos", value: 12.9 },
@@ -153,7 +153,7 @@ export function trackLeadAmostra() {
   if (!hasTrackers()) return;
   trackMeta("Lead", {
     content_category: "amostra_gratis",
-    content_name: `Amostra grátis — ${AMOSTRA_FILENAME}`,
+    content_name: `Amostra grátis: ${AMOSTRA_FILENAME}`,
   });
   trackGa("generate_lead", {
     currency: "BRL",

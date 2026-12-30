@@ -1,7 +1,7 @@
 # Colorful Little Hands — site de vendas
 
 Site separado e próprio da página de vendas do **Kit Pedagógico para Colorir**.
-A Home (`/`) **é** a página de vendas: uma única rota, sem `/vendas`.
+A Home (`/`) é a página de vendas: uma única rota.
 
 Fonte: código aprovado no PR #1 do repositório `Portfolio` (que permanece
 aberto e intocado por esta migração). Stack Vite + React + TypeScript,
@@ -12,84 +12,47 @@ mesma do Portfolio.
 ```sh
 npm install
 npm run dev      # http://localhost:5173/
-npm run build    # tsc --noEmit && vite build -> dist/
+npm run build    # tipos, build e prerender -> dist/
 npm run preview  # serve dist/
 ```
 
 ## Deploy (Cloudflare Workers)
 
-Produção como os outros projetos do dono: **Workers · Assets**, servindo
-`dist/` com `not_found_handling = single-page-application` (ver `wrangler.json`).
+Produção em **Workers · Assets**, servindo `dist/` (ver `wrangler.json`), no
+domínio `https://colorfullh.emersonrdsgn.com.br/`. A publicação é manual, de
+uma máquina logada na conta Cloudflare do dono (`npx wrangler login`):
 
 ```sh
-npm install
-npm run deploy   # wrangler deploy -> https://colorful-little-hands-vendas.<conta>.workers.dev
+npm ci
+npm run deploy            # build + wrangler deploy
+npx wrangler rollback     # volta para a versão anterior, se precisar
 ```
 
-O `npm run deploy` gera a URL `*.workers.dev` automaticamente. Essa é a URL de
-preview/pronta para usar até o domínio final ser conectado.
+Publicar sempre a partir da `main`, depois do merge.
 
-**Domínio final definido:** `https://colorfullh.emersonrdsgn.com.br/` — já está
-em `index.html` (canonical, `og:url`, `og:image`, `twitter:image`) e em
-`src/data/sales.ts` (`SALES.meta`). Nunca usar URL de preview nestas metas.
-
-Preview já publicado (deploy feito com token temporário, já que nesta máquina
-não há `CLOUDFLARE_API_TOKEN`): https://colorful-little-hands-vendas.midi-referee.workers.dev
-
-> A conta temporária precisa ser reivindicada em até 60 minutos pelo dono:
-> https://dash.cloudflare.com/claim-preview?claimToken=pBIJWz31ELEz--2zuyYSVBK5TrEUU8D7EVjL5_XWvJQ
-> Para um deploy permanente, configurar `CLOUDFLARE_API_TOKEN` e rodar
-> `npm run deploy` na conta Cloudflare do dono (aí a URL será
-> `https://colorful-little-hands-vendas.<conta>.workers.dev`).
-
-### Conectar o domínio final (clique do dono no Cloudflare dele)
-
-O dono confirmou a zona `emersonrdsgn.com.br` na Cloudflare (NS elias/irena).
-O subdomínio `colorfullh` ainda não existe no DNS — **isso é uma ação no painel
-do dono**, não dá para fazer daqui sem as credenciais dele. Não foi adicionada
-rota `custom_domain` ao `wrangler.json` de propósito: numa conta temporária ou
-diferente da dona da zona, o `wrangler deploy` tentaria criar rota/DNS na conta
-errada. O fluxo abaixo é o padrão confiável para Workers com assets estáticos
-(cria rota + DNS + HTTPS automaticamente):
-
-1. Se ainda não reivindicou o worker de preview, abrir o link de claim do
-   README (válido por 60 min) — ou, melhor, configurar `CLOUDFLARE_API_TOKEN`
-   da conta do dono e rodar `npm run deploy` para gerar o worker definitivo.
-2. No Cloudflare: **Workers & Pages → colorful-little-hands-vendas → Settings
-   → Domains & Routes → Add → Custom Domain**.
-3. Digitar **colorfullh.emersonrdsgn.com.br** e confirmar. Como a zona
-   `emersonrdsgn.com.br` está na mesma conta, a Cloudflare cria o registro DNS
-   e o certificado HTTPS sozinha; não é preciso criar o subdomínio antes.
-4. Alternativa por DNS (se o domínio estivesse em outro provedor): criar
-   `CNAME colorfullh -> colorful-little-hands-vendas.<conta>.workers.dev` e
-   aguardar propagação/SSL. Use a URL `workers.dev` **definitiva** da conta do
-   dono, nunca a temporária `midi-referee` deste preview.
-
-Depois de conectado, conferir `https://colorfullh.emersonrdsgn.com.br/` e o
- compartilhamento (as metas já apontam para esse domínio).
-
-## Netlify preview
-
-`netlify.toml` configura build (`npm run build`), `publish = dist` e fallback
-SPA para deep links. Conectar este repo no Netlify gera o deploy preview; a
-produção continua no Workers, sem conflito.
+- `public/_headers`: cabeçalhos de segurança (CSP, bloqueio de iframe) e cache.
+  Script de terceiro novo precisa ser liberado na CSP desse arquivo.
+- `dist/404.html`: gerado no build; endereço que não existe responde 404.
+- `netlify.toml`: só para preview no Netlify.
 
 ## Estrutura
 
-- `src/Sales.tsx` — página completa (hero, benefícios, galeria, como funciona,
-  oferta, avulsos, garantia, FAQ, rodapé)
-- `src/data/sales.ts` — todo o conteúdo editável: textos, preços, links da
-  Kiwify, imagens, alts e metas
-- `src/styles/clh-tokens.css` — design system (tokens + componentes)
-- `docs/design-system.md` — tokens, variantes de logo, contrastes AA, uso
-- `public/images/logo/` — logo em paths (principal, negativa, mono-preta, ícone)
-- `public/images/vendas/` — combo e "Por dentro do kit" + capas dos avulsos
-- `public/kit-pedagogico-og-1200x630.jpg` — prévia de compartilhamento
-- `wrangler.json`, `netlify.toml` — deploys
+- `src/pages/Sales.tsx`: página completa
+- `src/pages/NotFound.tsx`: página 404
+- `src/data/sales.ts`: conteúdo editável (textos, preços, links da Kiwify,
+  imagens e IDs de eventos). O JSON-LD do Google sai daqui no build
+- `index.html`: title, description e Open Graph
+- `src/styles/clh-tokens.css`: design system (tokens e componentes)
+- `docs/design-system.md`: tokens, variantes de logo, contrastes e regras
+- `public/images/logo/`: logo em paths (principal, negativa, mono preta, ícone)
+- `public/images/vendas/`: capas dos livros e fotos do kit
+- `public/images/paginas/`: as 10 páginas reais da amostra, tiradas do PDF.
+  Se o PDF mudar, gerar de novo
+- `public/fonts/`: Baloo 2 e Nunito (licença OFL)
 
 ## Eventos (Meta Pixel e GA4)
 
-Configuração única em `src/data/sales.ts` → `SALES.meta`:
+Configuração única em `src/data/sales.ts` → `SALES.analytics`:
 
 - `metaPixelId` — ID do Meta Pixel (só números).
 - `gaMeasurementId` — ID do GA4 (`G-...`).
@@ -119,16 +82,10 @@ carrega leve (stub + script async, ver `src/lib/analytics.ts`) e dispara:
 Só o dono preenche: os IDs reais do Pixel e do GA4 dele. Sem eles, nada muda
 para o visitante.
 
-### Pacote P0 de conversão
+### Barra fixa do celular
 
-- Hero: CTA secundário "Baixar amostra grátis (PDF)" abaixo do CTA de compra
-  (mesma largura, altura mínima de 56 px, estilo secundário para não competir).
-- Bloco da amostra: 3 miniaturas reais das páginas (`SALES.amostraThumbs`,
-  lazy, sem legenda sobre a imagem); o botão de download continua único.
-- Barra fixa mobile (até 767 px): "Amostra grátis (PDF)" e "Kit R$ 24,90",
-  com `safe-area-inset-bottom`, respiro no fim da página, some quando o bloco
-  da amostra está visível (IntersectionObserver) e respeita
-  `prefers-reduced-motion`.
+Até 767 px, com "Amostra grátis" e "Kit R$ 24,90". Some na abertura, na
+amostra e na oferta, onde os mesmos botões já estão na tela.
 
 ## Checkouts (Kiwify)
 
