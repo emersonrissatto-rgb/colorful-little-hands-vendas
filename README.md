@@ -31,6 +31,7 @@ npx wrangler rollback     # volta para a versão anterior, se precisar
 Publicar sempre a partir da `main`, depois do merge.
 
 - `public/_headers`: cabeçalhos de segurança (CSP, bloqueio de iframe) e cache.
+  O Web Analytics da Cloudflare, ligado no painel, já está liberado.
   Script de terceiro novo precisa ser liberado na CSP desse arquivo.
 - `dist/404.html`: gerado no build; endereço que não existe responde 404.
 - `netlify.toml`: só para preview no Netlify.
