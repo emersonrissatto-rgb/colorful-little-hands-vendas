@@ -94,6 +94,22 @@ function Cover({
   );
 }
 
+function SquareImage({ src, alt, sizes }: { src: string; alt: string; sizes: string }) {
+  return (
+    <img
+      className="clh-square"
+      src={`${src}-1080.webp`}
+      srcSet={`${src}-560.webp 560w, ${src}-1080.webp 1080w`}
+      sizes={sizes}
+      alt={alt}
+      width={1080}
+      height={1080}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
 function Price({ large = false }: { large?: boolean }) {
   return (
     <p className={`clh-price ${large ? "clh-price-large" : ""}`}>
@@ -105,7 +121,6 @@ function Price({ large = false }: { large?: boolean }) {
         <span className="sr-only">por </span>
         {SALES.priceLabel}
       </strong>
-      <span>{SALES.priceNote}</span>
     </p>
   );
 }
@@ -292,16 +307,7 @@ export default function Sales() {
 
         <section id="por-dentro" className="clh-section" aria-labelledby="dentro-titulo">
           <div className="clh-wrap clh-inside">
-            <img
-              src={`${SALES.insideImage}-1400.webp`}
-              srcSet={`${SALES.insideImage}-720.webp 720w, ${SALES.insideImage}-1400.webp 1400w`}
-              sizes="(min-width: 960px) 620px, 92vw"
-              alt={SALES.insideImageAlt}
-              width={1400}
-              height={1045}
-              loading="lazy"
-              decoding="async"
-            />
+            <SquareImage src={SALES.insideImage} alt={SALES.insideImageAlt} sizes="(min-width: 768px) 520px, 92vw" />
             <div>
               <h2 id="dentro-titulo" className="clh-heading">
                 {SALES.insideTitle}
@@ -337,6 +343,7 @@ export default function Sales() {
 
         <section ref={offerRef} id="oferta" className="clh-offer clh-on-purple" aria-labelledby="oferta-titulo">
           <div className="clh-wrap">
+            <SquareImage src={SALES.offerImage} alt={SALES.offerImageAlt} sizes="(min-width: 768px) 520px, 92vw" />
             <div>
               <h2 id="oferta-titulo" className="clh-heading">
                 {SALES.offerTitle}
