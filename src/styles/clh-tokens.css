@@ -295,6 +295,7 @@
 /* Folha impressa */
 .clh-sheet {
   display: block;
+  width: 100%;
   height: auto;
   background-color: var(--clh-white);
   border-radius: 2px;
@@ -465,12 +466,12 @@
 }
 
 @media (min-width: 640px) {
-  .clh-books { grid-template-columns: repeat(3, 1fr); gap: 0 clamp(1.25rem, 3vw, 2.5rem); grid-template-rows: auto auto auto; }
+  .clh-books { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 3vw, 2.5rem); grid-template-rows: auto auto auto; }
   .clh-books > li { grid-template-columns: 1fr; grid-row: span 3; grid-template-rows: subgrid; row-gap: 1.25rem; }
   .clh-book-buy { grid-column: auto; flex-wrap: wrap; margin-top: 0; align-self: start; }
   .clh-book-buy p { flex-basis: 100%; }
   .clh-book-buy .clh-btn { flex: 1; }
-  .clh-how ol { grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); }
+  .clh-how ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.5rem); }
   .clh-how li { grid-template-columns: 1fr; align-content: start; }
   .clh-how span { grid-row: auto; margin-bottom: 0.5rem; }
   .clh-footer .clh-wrap { grid-template-columns: auto 1fr; gap: 2rem; align-items: center; }
@@ -483,7 +484,7 @@
   .clh-logo { height: 4.25rem; }
   .clh-sample-head { grid-template-columns: 1fr auto; align-items: end; gap: 3rem; }
   .clh-sheets-scroll { max-width: calc(72rem + 2 * var(--clh-gutter)); margin-inline: auto; overflow: visible; }
-  .clh-sheets { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(1rem, 2vw, 1.75rem); width: auto; padding-block: 1.5rem 0; }
+  .clh-sheets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.75rem); width: auto; padding-block: 1.5rem 0; }
   .clh-sheets li { width: auto; }
 }
 
