@@ -29,13 +29,13 @@ export const SALES = {
   brandName: "Colorful Little Hands",
 
   meta: {
-    title: "Kit Pedagógico para Colorir — 150 desenhos em PDF A4 | Colorful Little Hands",
+    title: "Desenhos para Colorir em PDF A4 — 150 atividades + amostra grátis | Colorful Little Hands",
     description:
-      "3 livros de colorir em PDF A4 para crianças de 3 a 7 anos: ABC com animais brasileiros, formas, letras e números e colorir por números. 150 desenhos grandes e fáceis, imprima quantas vezes quiser para a turma ou em casa.",
-    ogType: "product",
-    ogTitle: "Kit Pedagógico para Colorir — 150 desenhos em PDF A4",
+      "150 desenhos grandes para colorir e imprimir em casa: ABC, formas, letras, números e colorir por números. PDF A4 para 3 a 7 anos. Baixe a amostra grátis!",
+    ogType: "website",
+    ogTitle: "150 desenhos para colorir em PDF A4 — amostra grátis",
     ogDescription:
-      "ABC, formas, letras, números e colorir por números para 3 a 7 anos. PDF A4 para imprimir quantas vezes quiser.",
+      "ABC, formas, letras, números e colorir por números para crianças de 3 a 7 anos. Imprima em casa quantas vezes quiser.",
     // Domínio final definido pelo dono — nunca URL de preview.
     // Fonte única das metas absolutas: index.html (crawlers leem o HTML).
     siteUrl: "https://colorfullh.emersonrdsgn.com.br/",
@@ -43,6 +43,9 @@ export const SALES = {
     ogImageWidth: "1200",
     ogImageHeight: "630",
     twitterCard: "summary_large_image",
+    twitterTitle: "150 desenhos para colorir em PDF A4 — amostra grátis",
+    twitterDescription:
+      "Livros de colorir infantis em PDF para imprimir em casa. ABC, formas e colorir por números, 3 a 7 anos.",
     twitterImage: "https://colorfullh.emersonrdsgn.com.br/kit-pedagogico-og-1200x630.jpg",
   },
 
@@ -57,7 +60,7 @@ export const SALES = {
   topSealShort: "Kiwify · Pix, cartão e boleto",
 
   eyebrow: "Produto digital • PDF para imprimir",
-  productName: "Kit Pedagógico para Colorir",
+  productName: "Desenhos para colorir e imprimir em casa, sem tela e sem frustração",
   tagline:
     "150 desenhos prontos para imprimir que ensinam brincando: ABC com animais brasileiros, formas, letras, números e colorir por números, para crianças de 3 a 7 anos.",
 
@@ -65,7 +68,7 @@ export const SALES = {
   // dono otimizado de 1600px para 1080px (272 KB).
   heroImage: "/images/vendas/anuncio-combo-kiwify-quadrado.jpg",
   heroImageAlt:
-    "Kit Pedagógico para Colorir: capas dos 3 livros — ABC Animais e Coisas, Formas, Letras e Números e Colorir por Números — 150 desenhos em PDF A4",
+    "Kit com 3 livros de colorir infantis em PDF A4: ABC Animais e Coisas, Formas Letras e Números e Colorir por Números",
 
   deliveryNote: "Receba os 3 PDFs no seu e-mail após a confirmação do pagamento. Sem frete, sem espera.",
 
@@ -77,20 +80,20 @@ export const SALES = {
     "7 dias de garantia",
   ],
 
-  benefitsTitle: "O que você recebe",
+  benefitsTitle: "Os 3 livros do kit pedagógico (150 desenhos em PDF A4)",
   benefits: [
     {
-      title: "ABC Animais e Coisas — 50 desenhos",
+      title: "ABC Animais e Coisas — o alfabeto colorindo (3 a 5 anos)",
       meta: "Para 3 a 5 anos",
       body: "Cada letra bem grande para colorir, com um animal ou coisa brasileira. A de abelha, C de capivara, O de onça.",
     },
     {
-      title: "Meu Primeiro Livro: Formas, Letras e Números — 50 desenhos",
+      title: "Meu Primeiro Livro: formas, letras e números (3 a 5 anos)",
       meta: "Para 3 a 5 anos",
       body: "Formas que viram desenho, números de 1 a 10 com a quantidade certinha, vogais, grande e pequeno, dentro e fora.",
     },
     {
-      title: "Colorir por Números: Animais e Veículos — 50 desenhos",
+      title: "Colorir por Números: autonomia seguindo a legenda (4 a 7 anos)",
       meta: "Para 4 a 7 anos",
       body: "Páginas numeradas de 1 a 5, com guia de cores, para trabalhar número, cor e atenção.",
     },
@@ -100,11 +103,11 @@ export const SALES = {
     body: "PDF A4 em preto e branco, traço bem grosso para mãozinhas de 3 a 5 anos, uma atividade por página. Para a turma toda, reforço ou lição de casa.",
   },
 
-  galleryTitle: "Por dentro do kit",
+  galleryTitle: "Por que desenho grande e traço grosso funcionam melhor",
   // Paisagem (2000x1493), otimizada para 1400px a partir do arquivo do dono.
   insideWideImage: "/images/vendas/por-dentro-folhas-mesa.jpg",
   insideWideImageAlt:
-    "Folhas para colorir sobre mesa de madeira com lápis e giz de cera: letra C com capivara, sol com raios em forma de triângulos e leão numerado para colorir por números",
+    "Página para colorir letra C de capivara, desenho grande com traço grosso para imprimir em A4",
   // Quadradas (1600x1600), otimizadas para 1080px a partir dos arquivos do dono.
   insideSquareImages: [
     {
@@ -117,7 +120,7 @@ export const SALES = {
     },
   ],
 
-  howTitle: "Como funciona",
+  howTitle: "Como funciona: comprou, baixou, imprimiu",
   steps: [
     {
       title: "Pague no checkout",
@@ -150,7 +153,7 @@ export const SALES = {
       price: "R$ 12,90",
       checkoutUrl: "https://pay.kiwify.com.br/Klv55cT",
       cover: "/images/vendas/capa-abc",
-      alt: "Capa do livro ABC Animais e Coisas, para crianças de 3 a 5 anos",
+      alt: "Capa do livro de colorir ABC Animais e Coisas para crianças de 3 a 5 anos, com abelha, baleia e capivara",
     },
     {
       title: "Formas, Letras e Números",
@@ -158,7 +161,7 @@ export const SALES = {
       price: "R$ 12,90",
       checkoutUrl: "https://pay.kiwify.com.br/Ihul0im",
       cover: "/images/vendas/capa-formas",
-      alt: "Capa do livro Meu Primeiro Livro: Formas, Letras e Números, para crianças de 3 a 5 anos",
+      alt: "Capa do livro Meu Primeiro Livro de formas, letras e números para colorir, 3 a 5 anos",
     },
     {
       title: "Colorir por Números",
@@ -166,7 +169,7 @@ export const SALES = {
       price: "R$ 12,90",
       checkoutUrl: "https://pay.kiwify.com.br/l2Ky5YC",
       cover: "/images/vendas/capa-numeros",
-      alt: "Capa do livro Colorir por Números: Animais e Veículos, para crianças de 4 a 7 anos",
+      alt: "Capa do livro Colorir por Números Animais e Veículos para crianças de 4 a 7 anos, com leão e carrinho",
     },
   ],
   singlesTotal: "R$ 38,70",
@@ -179,34 +182,44 @@ export const SALES = {
   faqTitle: "Perguntas frequentes",
   faqs: [
     {
-      question: "É livro físico?",
+      question: "O kit é físico ou digital?",
       answer:
-        "Não, é um kit digital em PDF A4. Depois da confirmação do pagamento você recebe o acesso aos 3 arquivos e imprime onde quiser, em casa, na escola ou numa gráfica. Sem frete e sem esperar entrega.",
-    },
-    {
-      question: "Posso imprimir para a turma toda?",
-      answer:
-        "Sim. Comprou uma vez, imprime quantas cópias precisar para seus alunos ou filhos, quantas vezes quiser. Só não pode revender nem compartilhar os arquivos.",
-    },
-    {
-      question: "Para que idade?",
-      answer:
-        "ABC Animais e Coisas e Formas, Letras e Números são para 3 a 5 anos, com desenhos grandes e traços grossos. Colorir por Números é para 4 a 7 anos. No total são 150 desenhos.",
-    },
-    {
-      question: "Precisa de impressora colorida?",
-      answer:
-        "Não. Os desenhos são em preto e branco, feitos para imprimir em qualquer impressora comum, gastando pouca tinta. As capas coloridas são só a apresentação de cada livro.",
+        "É 100% digital: você recebe os livros em PDF A4 e imprime em casa ou na escola, quantas vezes quiser. Sem frete e sem espera.",
     },
     {
       question: "Como recebo depois de pagar?",
       answer:
-        "Pagando no Pix, a liberação é rápida após a confirmação. Você recebe o acesso no e-mail cadastrado na compra e baixa os PDFs na área de membros da Kiwify.",
+        "Logo após a confirmação do pagamento, o acesso aos PDFs é liberado na área de membros e enviado para o seu e-mail. No Pix, a liberação é praticamente imediata.",
+    },
+    {
+      question: "Posso imprimir mais de uma vez?",
+      answer:
+        "Pode. O arquivo é seu: imprima para irmãos, para a turma inteira ou de novo quando a criança quiser refazer o desenho favorito.",
+    },
+    {
+      question: "Preciso de impressora colorida?",
+      answer:
+        "Não. Os desenhos são em preto e branco, feitos para imprimir em qualquer impressora doméstica ou da escola, em folha A4 comum.",
+    },
+    {
+      question: "Para que idade é cada livro?",
+      answer:
+        "ABC Animais e Coisas e Meu Primeiro Livro são para 3 a 5 anos. Colorir por Números é para 4 a 7 anos, quando a criança já reconhece os números e segue a legenda de cores sozinha.",
+    },
+    {
+      question: "Meu filho ainda sai do contorno. Serve pra ele?",
+      answer:
+        "Serve justamente por isso: os desenhos são grandes e o traço é bem grosso, o que ajuda a mãozinha a ficar dentro das formas e terminar a página sem frustração.",
+    },
+    {
+      question: "Posso testar antes de comprar?",
+      answer:
+        "Pode: baixe a amostra grátis com 10 desenhos dos 3 livros, imprima e veja se combina com seu pequeno antes de decidir.",
     },
     {
       question: "E se eu não gostar?",
       answer:
-        "Você tem 7 dias de garantia pela Kiwify. Se não for para você, pede o reembolso dentro do prazo e recebe o valor de volta.",
+        "Você tem 7 dias de garantia. Se não for o que esperava, é só pedir o reembolso dentro do prazo.",
     },
   ] as SalesFaq[],
 

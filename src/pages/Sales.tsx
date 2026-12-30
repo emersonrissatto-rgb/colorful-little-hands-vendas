@@ -157,7 +157,7 @@ export default function Sales() {
           {/* Amostra grátis — logo após o hero, antes da oferta paga */}
           <section className="clh-amostra" aria-label="Amostra grátis para colorir">
             <p className="clh-amostra__selo">Grátis · sem cadastro</p>
-            <h2 className="clh-amostra__titulo">Baixe a amostra grátis</h2>
+            <h2 className="clh-amostra__titulo">Baixe a amostra grátis com 10 desenhos</h2>
             <p className="clh-amostra__texto">
               <strong>10 desenhos para colorir</strong> tirados dos nossos livros: ABC, formas,
               letras e números e colorir por números. Para crianças de{" "}
@@ -173,7 +173,7 @@ export default function Sales() {
               Baixar os 10 desenhos (PDF)
             </a>
             <p className="clh-amostra__nota">
-              PDF em tamanho A4 · 12 páginas · cerca de 1,3&nbsp;MB · imprima quantas vezes quiser
+              PDF em tamanho A4 · 12 páginas · cerca de 1,5&nbsp;MB · imprima quantas vezes quiser
             </p>
           </section>
 
