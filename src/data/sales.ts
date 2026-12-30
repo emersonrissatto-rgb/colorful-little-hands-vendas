@@ -44,7 +44,6 @@ export const SALES = {
   priceWasLabel: "R$\u00a039,90",
   priceLabel: "R$\u00a024,90",
   priceValue: "24.90",
-  priceNote: "no Pix",
 
   // Amostra grátis: as 10 páginas reais de dentro do PDF (páginas 2 a 11).
   sampleTitle: "Imprima 10 desenhos grátis e teste em\u00a0casa",
@@ -101,9 +100,10 @@ export const SALES = {
   ] as SalesBook[],
 
   insideTitle: "Desenho grande e traço grosso, para a mãozinha\u00a0acertar",
-  insideImage: "/images/vendas/por-dentro-folhas-mesa",
+  // Montagem do dono, com as páginas reais do sol e do leão nas telas.
+  insideImage: "/images/vendas/por-dentro-kit",
   insideImageAlt:
-    "Três folhas impressas sobre uma mesa com lápis de cor: letra C com capivara, sol sorrindo e leão para colorir por números",
+    "Por dentro do kit: três tablets com a letra C e uma capivara, um sol sorrindo e um leão para colorir por números. Na mesa, folhas com tartaruga, elefante e foguete",
   insideFacts: [
     {
       title: "Uma atividade por página",
@@ -137,12 +137,15 @@ export const SALES = {
 
   offerTitle: "Leve os 3 livros no kit\u00a0completo",
   offerItems: [
-    "150 desenhos em PDF A4 para imprimir",
+    "150 desenhos em PDF A4",
     "ABC, Formas e Colorir por Números",
     "7\u00a0dias de garantia pela Kiwify",
   ],
+  offerImage: "/images/vendas/anuncio-kit",
+  offerImageAlt:
+    "Kit Pedagógico para Colorir: os 3 livros em tablets e folhas com dinossauro, foguete e borboleta. 150 desenhos, 3 livros em PDF A4",
   offerCtaLabel: "Comprar o kit completo",
-  offerNote: "Você recebe os 3 PDFs por e-mail depois da confirmação do pagamento. Não tem frete.",
+  offerNote: "Pague com Pix, cartão ou boleto. Você recebe os 3 PDFs por e-mail depois da confirmação do pagamento. Não tem frete.",
   singlesTotal: "R$\u00a038,70",
   singleSavings: "R$\u00a013,80",
 
@@ -160,7 +163,7 @@ export const SALES = {
     {
       question: "Como recebo depois de pagar?",
       answer:
-        "Logo após a confirmação do pagamento, o acesso aos PDFs é liberado na área de membros e enviado para o seu e-mail. No Pix, a liberação é praticamente imediata. No boleto, é preciso esperar a compensação.",
+        "Logo após a confirmação do pagamento, o acesso aos PDFs é liberado na área de membros e enviado para o seu e-mail. Com Pix, a liberação é praticamente imediata. Com boleto, é preciso esperar a compensação.",
     },
     {
       question: "Posso imprimir mais de uma vez?",
