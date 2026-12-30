@@ -322,3 +322,16 @@
     transform: none;
   }
 }
+
+/* Barra fixa mobile (P0): respiro da safe-area e espaço no fim da página
+   para a barra nunca cobrir o FAQ nem o rodapé. Some em >=768px (md:hidden). */
+.clh-mobile-bar {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 767px) {
+  .clh-page {
+    /* Altura da barra quando o texto quebra em 2 linhas (320px) + folga. */
+    padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}

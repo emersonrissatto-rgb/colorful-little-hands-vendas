@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -10,6 +10,12 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { SALES, SALES_CHECKOUT_URL } from "../data/sales";
+import {
+  loadAnalytics,
+  trackInitiateCheckoutForUrl,
+  trackLeadAmostra,
+  trackViewContent,
+} from "../lib/analytics";
 import "../styles/clh-tokens.css";
 
 function MicroNote({ onPurple = false }: { onPurple?: boolean }) {
@@ -24,15 +30,67 @@ function MicroNote({ onPurple = false }: { onPurple?: boolean }) {
   );
 }
 
-function CheckoutButton({ label, onPurple = false }: { label: string; onPurple?: boolean }) {
+function CheckoutButton({
+  label,
+  onPurple = false,
+  onClick,
+}: {
+  label: string;
+  onPurple?: boolean;
+  onClick?: () => void;
+}) {
   return (
     <a
       href={SALES_CHECKOUT_URL ?? undefined}
+      onClick={() => {
+        trackInitiateCheckoutForUrl(SALES_CHECKOUT_URL);
+        onClick?.();
+      }}
       className={`clh-btn ${onPurple ? "clh-btn-on-purple" : "clh-btn-primary"} w-full sm:w-auto sm:min-w-80`}
     >
       {label}
       <ArrowRight size={19} aria-hidden />
     </a>
+  );
+}
+
+const AMOSTRA_HREF = "/amostra-gratis-10-desenhos.pdf";
+const AMOSTRA_ARIA = "Baixar a amostra grátis em PDF, arquivo amostra-gratis-10-desenhos.pdf";
+
+/** Barra fixa mobile (P0): amostra + kit, some quando o bloco da amostra está visível. */
+function MobileBar({ visible }: { visible: boolean }) {
+  return (
+    <div
+      aria-hidden={!visible}
+      className={`clh-mobile-bar fixed inset-x-0 bottom-0 z-50 md:hidden ${
+        visible
+          ? "visible translate-y-0"
+          : "invisible translate-y-full"
+      } motion-safe:transition-transform motion-safe:duration-200`}
+    >
+      <div className="flex gap-2 border-t border-[var(--clh-border)] bg-[var(--clh-paper)] p-2 shadow-[0_-8px_24px_rgb(91_33_182/0.12)]">
+        <a
+          href={AMOSTRA_HREF}
+          download="amostra-gratis-10-desenhos.pdf"
+          aria-label={AMOSTRA_ARIA}
+          tabIndex={visible ? undefined : -1}
+          onClick={() => trackLeadAmostra()}
+          className="clh-btn min-h-14 flex-1 bg-[var(--clh-amber)] px-3 text-[15px] leading-tight text-[var(--clh-ink)]"
+        >
+          <Download size={18} aria-hidden className="shrink-0" />
+          Amostra grátis (PDF)
+        </a>
+        <a
+          href={SALES_CHECKOUT_URL ?? undefined}
+          tabIndex={visible ? undefined : -1}
+          onClick={() => trackInitiateCheckoutForUrl(SALES_CHECKOUT_URL)}
+          className="clh-btn clh-btn-primary min-h-14 flex-1 px-3 text-[15px] leading-tight"
+        >
+          Kit R$ 24,90
+          <ArrowRight size={18} aria-hidden className="shrink-0" />
+        </a>
+      </div>
+    </div>
   );
 }
 
@@ -78,11 +136,34 @@ function TrustRow() {
 
 export default function Sales() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const amostraRef = useRef<HTMLElement | null>(null);
+  const [showMobileBar, setShowMobileBar] = useState(false);
 
   // Site próprio: title, description, OG, favicon e fontes já estão no index.html.
   // Mantemos apenas o idioma do documento atualizado por aqui.
   useEffect(() => {
     document.documentElement.lang = "pt-BR";
+  }, []);
+
+  // Eventos (P0): sem IDs configurados, loadAnalytics não carrega nada.
+  useEffect(() => {
+    loadAnalytics(SALES.meta);
+    trackViewContent();
+  }, []);
+
+  // Barra fixa mobile: some enquanto o bloco da amostra está visível.
+  useEffect(() => {
+    const target = amostraRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") {
+      setShowMobileBar(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowMobileBar(!entry.isIntersecting),
+      { threshold: 0.12 },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
   }, []);
 
   const cardClass =
@@ -148,6 +229,16 @@ export default function Sales() {
 
               <div className="enter enter-4 flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-2">
                 <CheckoutButton label={SALES.heroCtaLabel} />
+                <a
+                  href={AMOSTRA_HREF}
+                  download="amostra-gratis-10-desenhos.pdf"
+                  aria-label={AMOSTRA_ARIA}
+                  onClick={() => trackLeadAmostra()}
+                  className="clh-btn clh-btn-secondary min-h-14 w-full sm:w-auto sm:min-w-80"
+                >
+                  <Download size={19} aria-hidden />
+                  Baixar amostra grátis (PDF)
+                </a>
                 <MicroNote />
                 <TrustRow />
               </div>
@@ -155,7 +246,7 @@ export default function Sales() {
           </section>
 
           {/* Amostra grátis — logo após o hero, antes da oferta paga */}
-          <section className="clh-amostra" aria-label="Amostra grátis para colorir">
+          <section ref={amostraRef} className="clh-amostra" aria-label="Amostra grátis para colorir">
             <p className="clh-amostra__selo">Grátis · sem cadastro</p>
             <h2 className="clh-amostra__titulo">Baixe a amostra grátis com 10 desenhos</h2>
             <p className="clh-amostra__texto">
@@ -163,11 +254,27 @@ export default function Sales() {
               letras e números e colorir por números. Para crianças de{" "}
               <strong>3 a 7 anos</strong> — é só baixar e imprimir em casa.
             </p>
+            <ul aria-label="Prévia de páginas dos livros" className="mx-auto mb-6 grid max-w-xl grid-cols-3 gap-2 sm:gap-3">
+              {SALES.amostraThumbs.map((thumb) => (
+                <li key={thumb.src} className="min-w-0">
+                  <img
+                    src={thumb.src}
+                    alt={thumb.alt}
+                    width={720}
+                    height={540}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/3] w-full rounded-[var(--clh-radius-md)] object-cover"
+                  />
+                </li>
+              ))}
+            </ul>
             <a
               className="clh-amostra__botao"
               href="/amostra-gratis-10-desenhos.pdf"
               download="amostra-gratis-10-desenhos.pdf"
               aria-label="Baixar os 10 desenhos da amostra grátis em PDF, arquivo amostra-gratis-10-desenhos.pdf"
+              onClick={() => trackLeadAmostra()}
             >
               <Download size={19} aria-hidden />
               Baixar os 10 desenhos (PDF)
@@ -339,6 +446,7 @@ export default function Sales() {
                       </p>
                       <a
                         href={book.checkoutUrl}
+                        onClick={() => trackInitiateCheckoutForUrl(book.checkoutUrl)}
                         className="clh-btn clh-btn-secondary mt-4 w-full"
                       >
                         Comprar só este
@@ -354,6 +462,7 @@ export default function Sales() {
                 No kit completo saem por{" "}
                 <a
                   href={SALES_CHECKOUT_URL ?? undefined}
+                  onClick={() => trackInitiateCheckoutForUrl(SALES_CHECKOUT_URL)}
                   className="inline-flex min-h-11 items-center rounded-[var(--clh-radius-sm)] px-1 font-extrabold text-[var(--clh-purple)] underline underline-offset-2"
                 >
                   {SALES.priceLabel}
@@ -427,6 +536,8 @@ export default function Sales() {
           </footer>
         </div>
       </div>
+
+      <MobileBar visible={showMobileBar} />
     </div>
   );
 }

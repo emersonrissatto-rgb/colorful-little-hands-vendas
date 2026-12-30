@@ -87,6 +87,49 @@ produção continua no Workers, sem conflito.
 - `public/kit-pedagogico-og-1200x630.jpg` — prévia de compartilhamento
 - `wrangler.json`, `netlify.toml` — deploys
 
+## Eventos (Meta Pixel e GA4)
+
+Configuração única em `src/data/sales.ts` → `SALES.meta`:
+
+- `metaPixelId` — ID do Meta Pixel (só números).
+- `gaMeasurementId` — ID do GA4 (`G-...`).
+
+**Vazios (estado atual) = nenhum script de tracking é carregado, nenhum evento
+dispara e nenhum erro acontece.** Quando o dono preencher os IDs reais, o site
+carrega leve (stub + script async, ver `src/lib/analytics.ts`) e dispara:
+
+| Ação | Meta Pixel | GA4 | Valor |
+|---|---|---|---|
+| Abrir a página | `ViewContent` | `view_item` | Kit R$ 24,90 BRL (`JDhKajU`) |
+| Clicar em qualquer CTA Kiwify | `InitiateCheckout` | `begin_checkout` | Kit 24,90 (`JDhKajU`); ABC, Formas e Números 12,90 (`Klv55cT`, `Ihul0im`, `l2Ky5YC`), com `content_ids` e `content_name` |
+| Baixar a amostra (hero, bloco ou barra mobile) | `Lead` | `generate_lead` | `content_category: amostra_gratis` |
+
+### Como testar com IDs dummy (sem publicar)
+
+1. Em `src/data/sales.ts`, pôr temporariamente `metaPixelId: "1234567890"` e
+   `gaMeasurementId: "G-DUMMYTESTE"` (nunca commitar assim).
+2. `npm run build && npm run preview`, abrir a página no navegador.
+3. No DevTools: em Rede aparecem pedidos para `connect.facebook.net` e
+   `www.googletagmanager.com`; no Console, `window.fbq.queue` lista
+   `PageView`/`ViewContent` e, após clicar nos CTAs, `InitiateCheckout`/`Lead`
+   com os valores da tabela. No GA4, usar o DebugView.
+4. Voltar os IDs para `""`, rebuildar e conferir que nenhum pedido de tracking
+   sai.
+
+Só o dono preenche: os IDs reais do Pixel e do GA4 dele. Sem eles, nada muda
+para o visitante.
+
+### Pacote P0 de conversão
+
+- Hero: CTA secundário "Baixar amostra grátis (PDF)" abaixo do CTA de compra
+  (mesma largura, altura mínima de 56 px, estilo secundário para não competir).
+- Bloco da amostra: 3 miniaturas reais das páginas (`SALES.amostraThumbs`,
+  lazy, sem legenda sobre a imagem); o botão de download continua único.
+- Barra fixa mobile (até 767 px): "Amostra grátis (PDF)" e "Kit R$ 24,90",
+  com `safe-area-inset-bottom`, respiro no fim da página, some quando o bloco
+  da amostra está visível (IntersectionObserver) e respeita
+  `prefers-reduced-motion`.
+
 ## Checkouts (Kiwify)
 
 - Kit completo R$ 24,90 — https://pay.kiwify.com.br/JDhKajU

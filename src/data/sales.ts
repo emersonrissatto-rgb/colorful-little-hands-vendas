@@ -47,7 +47,28 @@ export const SALES = {
     twitterDescription:
       "Livros de colorir infantis em PDF para imprimir em casa. ABC, formas e colorir por números, 3 a 7 anos.",
     twitterImage: "https://colorfullh.emersonrdsgn.com.br/kit-pedagogico-og-1200x630.jpg",
+    // Eventos (P0): preencher com os IDs reais do dono.
+    // Vazios = nenhum script de tracking é carregado e nada dispara (sem erro).
+    metaPixelId: "",
+    gaMeasurementId: "",
   },
+
+  // Miniaturas de prévia dentro do bloco da amostra (mesmas imagens do
+  // "Por dentro do kit", reutilizadas do cache; sem legenda sobre a imagem).
+  amostraThumbs: [
+    {
+      src: "/images/vendas/por-dentro-folhas-mesa.jpg",
+      alt: "Folhas para colorir sobre a mesa: letra C com capivara, sol de triângulos e leão de colorir por números",
+    },
+    {
+      src: "/images/vendas/por-dentro-infografico.jpg",
+      alt: "Três páginas lado a lado: letra C com capivara, sol de triângulos e leão numerado de 1 a 5",
+    },
+    {
+      src: "/images/vendas/por-dentro-tablets-roxo.jpg",
+      alt: "Três tablets com páginas para colorir: capivara, sol sorrindo e leão de colorir por números",
+    },
+  ],
 
   // Logo principal empilhada em paths (arquivo corrigido do dono; a versão
   // em <text> do zip dependia da fonte e foi removida). Usada no header e
