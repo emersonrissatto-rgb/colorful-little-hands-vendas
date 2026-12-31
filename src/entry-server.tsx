@@ -1,12 +1,20 @@
 import { renderToString } from "react-dom/server";
+import { PRIVACY_META } from "./data/privacy";
 import { SALES, SITE_URL } from "./data/sales";
 import NotFound from "./pages/NotFound";
+import Privacy from "./pages/Privacy";
 import Sales from "./pages/Sales";
 
 /** Prerender SSG: gera o HTML inicial completo (sem JS) no build. */
 export function render(): string {
   return renderToString(<Sales />);
 }
+
+export function renderPrivacy(): string {
+  return renderToString(<Privacy />);
+}
+
+export const privacyMeta = { ...PRIVACY_META, url: `${SITE_URL}${PRIVACY_META.path}` };
 
 export function renderNotFound(): string {
   return renderToString(<NotFound />);

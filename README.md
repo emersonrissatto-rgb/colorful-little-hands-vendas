@@ -1,7 +1,7 @@
 # Colorful Little Hands — site de vendas
 
 Site separado e próprio da página de vendas do **Kit Pedagógico para Colorir**.
-A Home (`/`) é a página de vendas: uma única rota.
+A Home (`/`) é a página de vendas. `/privacidade` é a política de privacidade.
 
 Fonte: código aprovado no PR #1 do repositório `Portfolio` (que permanece
 aberto e intocado por esta migração). Stack Vite + React + TypeScript,
@@ -28,7 +28,8 @@ npm run deploy            # build + wrangler deploy
 npx wrangler rollback     # volta para a versão anterior, se precisar
 ```
 
-Publicar sempre a partir da `main`, depois do merge.
+Publicar sempre a partir da `main`, depois do merge. O `npm run deploy` para
+antes de publicar enquanto faltar o contato em `src/data/privacy.ts`.
 
 - `public/_headers`: cabeçalhos de segurança (CSP, bloqueio de iframe) e cache.
   O Web Analytics da Cloudflare, ligado no painel, já está liberado.
@@ -40,6 +41,8 @@ Publicar sempre a partir da `main`, depois do merge.
 
 - `src/pages/Sales.tsx`: página completa
 - `src/components/SampleForm.tsx`: pedido da amostra por e-mail
+- `src/pages/Privacy.tsx` e `src/data/privacy.ts`: política, contato e data
+- `src/components/CookieNotice.tsx` e `src/lib/consent.ts`: aviso de cookies
 - `src/pages/NotFound.tsx`: página 404
 - `src/data/sales.ts`: conteúdo editável (textos, preços, links da Kiwify,
   imagens e IDs de eventos). O JSON-LD do Google sai daqui no build
@@ -52,6 +55,23 @@ Publicar sempre a partir da `main`, depois do merge.
   Se o PDF mudar, gerar de novo
 - `public/fonts/`: Baloo 2 e Nunito (licença OFL)
 
+## Aviso de cookies
+
+Google e Meta só carregam depois do "Aceitar". Sem escolha ou com "Recusar",
+não há script, pedido nem cookie deles.
+
+- A escolha fica no `localStorage` (`clh-cookies`) por 180 dias e vale para as
+  outras abas abertas. "Preferências de cookies", no rodapé, reabre o aviso.
+- Ao aceitar, a visita atual conta uma vez só, mesmo com aceite, retirada e novo
+  aceite. Cliques feitos antes do aceite não são enviados depois.
+- Ao retirar, os envios param e `_ga*`, `_fbp` e `_fbc` são apagados. Eles ficam
+  em `.emersonrdsgn.com.br`: um GA ou Pixel em outro subdomínio usa os mesmos.
+- O aviso não cobre o botão de compra da abertura: em tela baixa, espera a
+  pessoa rolar. A barra do celular sobe para ficar acima dele.
+- O Web Analytics da Cloudflare não usa cookies e não depende do aceite.
+- Script novo de medição entra em `startAnalytics`, nunca direto na página, e a
+  política de privacidade precisa ser atualizada junto.
+
 ## Eventos (Meta Pixel e GA4)
 
 Configuração única em `src/data/sales.ts` → `SALES.analytics`:
@@ -59,20 +79,28 @@ Configuração única em `src/data/sales.ts` → `SALES.analytics`:
 - `gaMeasurementId`: GA4 da Colorful, **ligado** (`G-DSRZWZW6HV`).
 - `metaPixelId`: Pixel da Meta da Colorful, **ligado** (`1532324778749041`).
 
-ID vazio = o script daquela ferramenta não carrega e nada dispara. O GA4 entra
+Tudo abaixo só vale depois do aceite. ID vazio = o script daquela ferramenta não carrega e nada dispara. O GA4 entra
 direto pelo `gtag.js`, sem GTM. O site dispara (ver `src/lib/analytics.ts`):
 
 | Ação | Meta Pixel | GA4 | Valor |
 |---|---|---|---|
 | Abrir a página | `ViewContent` | `view_item` | Kit R$ 24,90 BRL (`JDhKajU`) |
-| Clicar em qualquer CTA Kiwify | `InitiateCheckout` | `begin_checkout` | Kit 24,90 (`JDhKajU`); ABC, Formas e Números 12,90 (`Klv55cT`, `Ihul0im`, `l2Ky5YC`), com `content_ids` e `content_name` |
+| Clicar em qualquer CTA Kiwify | `AddToCart` | `begin_checkout` | Kit 24,90 (`JDhKajU`); ABC, Formas e Números 12,90 (`Klv55cT`, `Ihul0im`, `l2Ky5YC`), com `content_ids` e `content_name` |
 | Pedir a amostra (só quando o Brevo aceita o envio) | `Lead` | `generate_lead` | `content_category: amostra_gratis` |
+
+O mesmo Pixel está nos 4 produtos da Kiwify, e a página de compra dela já manda
+`InitiateCheckout` ao abrir. Por isso o site manda `AddToCart` no clique: **não
+voltar para `InitiateCheckout`**, senão a Meta conta dobrado.
+
+A página `/privacidade` manda só `PageView` e `page_view`.
 
 O `page_view` sai sozinho do `gtag("config")`: não criar outro no código. A
 medição otimizada do GA4 está ligada e soma eventos próprios (`scroll`,
 `form_start`, `click`). Os links de âncora (`#amostra`) não geram `page_view`.
 
 ### Como testar sem sujar a conta
+
+Antes de tudo, aceitar os cookies no aviso: sem isso nada sai.
 
 1. `npm run build && npm run preview` e abrir a página com os pedidos para
    `*.google-analytics.com` interceptados (Playwright `route`) ou bloqueados
