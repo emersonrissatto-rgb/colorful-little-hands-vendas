@@ -30,7 +30,7 @@ export const SALES = {
   // Eventos: IDs reais do dono (são públicos).
   // Vazio = o script daquela ferramenta não carrega e nada dispara.
   analytics: {
-    metaPixelId: "",
+    metaPixelId: "1532324778749041",
     gaMeasurementId: "G-DSRZWZW6HV",
   },
 
