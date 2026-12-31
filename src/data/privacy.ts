@@ -1,11 +1,14 @@
 /**
- * Contato público para pedidos de privacidade (LGPD).
- *
- * FALTA PREENCHER. Só o dono define, e nunca com e-mail pessoal. Exemplo:
- * { label: "contato@dominio", href: "mailto:contato@dominio" }
- * Enquanto estiver `null`, `npm run deploy` para antes de publicar.
+ * Contato público para pedidos de privacidade (LGPD). Nunca e-mail pessoal.
+ * Para trocar por um e-mail, mude só estas três linhas:
+ * intro: "Para fazer um pedido, escreva para", label: "contato@dominio",
+ * href: "mailto:contato@dominio"
  */
-export const PRIVACY_CONTACT: { label: string; href: string } | null = null;
+export const PRIVACY_CONTACT = {
+  intro: "Para fazer um pedido, mande uma mensagem direta no Instagram para",
+  label: "@colorfullittlehandsbr",
+  href: "https://www.instagram.com/colorfullittlehandsbr/",
+};
 
 export const PRIVACY_META = {
   title: "Política de privacidade | Colorful Little Hands",

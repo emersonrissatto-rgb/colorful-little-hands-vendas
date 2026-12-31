@@ -28,8 +28,8 @@ npm run deploy            # build + wrangler deploy
 npx wrangler rollback     # volta para a versão anterior, se precisar
 ```
 
-Publicar sempre a partir da `main`, depois do merge. O `npm run deploy` para
-antes de publicar enquanto faltar o contato em `src/data/privacy.ts`.
+Publicar sempre a partir da `main`, depois do merge.
+O contato de privacidade fica em `src/data/privacy.ts`.
 
 - `public/_headers`: cabeçalhos de segurança (CSP, bloqueio de iframe) e cache.
   O Web Analytics da Cloudflare, ligado no painel, já está liberado.

@@ -5,12 +5,6 @@ import { PRIVACY_CONTACT, PRIVACY_META } from "../data/privacy";
 import { openCookiePreferences } from "../lib/consent";
 import "../styles/clh-tokens.css";
 
-function Contact() {
-  // O marcador abaixo é o que segura o `npm run deploy` (scripts/check-contact.mjs).
-  if (!PRIVACY_CONTACT) return <strong data-falta-contato>[contato a definir]</strong>;
-  return <a href={PRIVACY_CONTACT.href}>{PRIVACY_CONTACT.label}</a>;
-}
-
 export default function Privacy() {
   return (
     <div className="clh-page">
@@ -67,8 +61,12 @@ export default function Privacy() {
 
         <h2>Quando você compra</h2>
         <p>
-          A compra é feita na página da Kiwify, que trata os dados do pagamento. Este site não pede nem recebe os dados
-          do seu cartão. Na Kiwify, valem também as regras de privacidade&nbsp;dela.
+          A compra é feita na página da Kiwify, que trata os dados do pagamento. Lá valem também as regras de
+          privacidade&nbsp;dela.
+        </p>
+        <p>
+          A Kiwify nos mostra os dados do pedido, como nome e e-mail, para entregar a compra e dar suporte. Não
+          recebemos o número do seu&nbsp;cartão.
         </p>
         <p>
           A página de compra da Kiwify também usa o Pixel da Meta. A escolha de cookies que você faz aqui não vale
@@ -102,7 +100,11 @@ export default function Privacy() {
           <li>retirar um aceite que você deu, ou saber o que acontece se não aceitar.</li>
         </ul>
         <p>
-          Para fazer um pedido, fale com a gente: <Contact />. Você também pode reclamar para a ANPD, o órgão
+          {PRIVACY_CONTACT.intro} <a href={PRIVACY_CONTACT.href}>{PRIVACY_CONTACT.label}</a>. Não envie documentos nem
+          dados de pagamento pela&nbsp;mensagem.
+        </p>
+        <p>
+          Você também pode reclamar para a ANPD, o órgão
           federal que cuida da proteção de dados, em <a href="https://www.gov.br/anpd/pt-br">gov.br/anpd</a>.
         </p>
       </main>
