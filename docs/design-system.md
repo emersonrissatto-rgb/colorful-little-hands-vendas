@@ -109,6 +109,9 @@ preenchimento/estrela com texto tinta em cima) e âmbar/roxo sobre âmbar =
 - `.clh-square`: quadros prontos do dono (anúncio do kit na oferta, "Por dentro do
   kit" na seção por dentro).
 - `.clh-books`: capa, idade, descrição e compra avulsa na mesma coluna.
+- `.clh-cookies`: aviso de cookies. Faixa no papel, com os dois botões iguais
+  (`-secondary`): nenhum pode ter mais destaque que o outro.
+- `.clh-policy`: texto corrido da política, em coluna de 44rem.
 - `.clh-faq-list`: `<details>` nativo, abre sem JavaScript.
 
 ## Regras rápidas

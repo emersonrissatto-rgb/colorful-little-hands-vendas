@@ -3,9 +3,13 @@
  * `SALES.analytics` (src/data/sales.ts): `metaPixelId` e `gaMeasurementId`.
  *
  * IDs vazios = nenhum script é carregado, nenhum evento dispara, nenhum erro.
- * IDs preenchidos = carrega leve (stub + script async) e dispara:
+ * Nada carrega sem o aceite de cookies: quem liga e desliga é o CookieNotice,
+ * com `startAnalytics` e `stopAnalytics`. Com aceite e IDs preenchidos,
+ * carrega leve (stub + script async) e dispara:
  * - ViewContent ao abrir a página (kit, R$ 24,90 BRL)
- * - InitiateCheckout em qualquer CTA de checkout Kiwify (content_id + preço)
+ * - AddToCart em qualquer CTA de checkout Kiwify (content_id + preço). O
+ *   InitiateCheckout é da página da Kiwify, que usa o mesmo Pixel: mandar
+ *   daqui também contaria dobrado
  * - Lead quando o pedido da amostra grátis é aceito, sem nenhum dado da pessoa
  * No GA4 os equivalentes são view_item, begin_checkout e generate_lead.
  */
@@ -26,6 +30,8 @@ declare global {
     _fbq?: MetaPixelStub;
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
+    google_tag_manager?: unknown;
+    [gaDisable: `ga-disable-${string}`]: boolean | undefined;
   }
 }
 
@@ -56,9 +62,25 @@ export function checkoutIdFromUrl(url: string | null | undefined): string | null
   return match ? match[1] : null;
 }
 
-let loaded = false;
+/** Só fica ligado enquanto o aceite vale. Nenhum evento sai com ele desligado. */
+let active = false;
 
-function loadMetaPixel(id: string) {
+/**
+ * Cada ferramenta conta a visita uma vez só, mesmo que a pessoa aceite, retire
+ * e aceite de novo. `started`: PageView/page_view já pedido. `viewed`:
+ * ViewContent/view_item já pedido.
+ */
+const meta = { started: false, viewed: false };
+const ga = { started: false, viewed: false };
+
+function appendScript(src: string) {
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = src;
+  document.head.appendChild(script);
+}
+
+function createMetaPixel() {
   // Mesmo stub do código oficial da Meta. Antes de o fbevents.js carregar, as
   // chamadas entram na fila; depois, `callMethod` as entrega. Sem ele, os
   // eventos feitos após o carregamento ficam parados na fila.
@@ -74,39 +96,91 @@ function loadMetaPixel(id: string) {
   fbq.disablePushState = true;
   window.fbq = fbq;
   window._fbq = fbq;
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = "https://connect.facebook.net/en_US/fbevents.js";
-  document.head.appendChild(script);
+  appendScript("https://connect.facebook.net/en_US/fbevents.js");
+  return fbq;
+}
+
+function startMetaPixel(id: string) {
+  const fbq = window.fbq ?? createMetaPixel();
+  fbq("consent", "grant");
+  if (meta.started) return;
+  meta.started = true;
   // Antes do init: desliga os eventos automáticos, que leem botões e formulários.
   fbq("set", "autoConfig", false, id);
   fbq("init", id);
   fbq("track", "PageView");
 }
 
-function loadGtag(id: string) {
+function createGtag(id: string) {
   window.dataLayer = window.dataLayer || [];
   // O gtag.js só entende o objeto `arguments`; uma lista comum é ignorada.
   window.gtag = function () {
     window.dataLayer?.push(arguments);
   };
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-  document.head.appendChild(script);
-  window.gtag("js", new Date());
-  window.gtag("config", id);
+  appendScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`);
+  return window.gtag;
 }
 
-export function loadAnalytics(ids: AnalyticsIds) {
-  if (loaded || typeof window === "undefined") return;
-  loaded = true;
+function startGtag(id: string) {
+  window[`ga-disable-${id}`] = false;
+  const gtag = window.gtag ?? createGtag(id);
+  if (ga.started) return;
+  ga.started = true;
+  gtag("js", new Date());
+  gtag("config", id);
+}
+
+/** Chamar só com o aceite de cookies. */
+export function startAnalytics(ids: AnalyticsIds) {
+  if (active) return;
+  active = true;
   try {
-    if (ids.metaPixelId.trim()) loadMetaPixel(ids.metaPixelId.trim());
-    if (ids.gaMeasurementId.trim()) loadGtag(ids.gaMeasurementId.trim());
+    if (ids.metaPixelId.trim()) startMetaPixel(ids.metaPixelId.trim());
+    if (ids.gaMeasurementId.trim()) startGtag(ids.gaMeasurementId.trim());
   } catch {
     // Tracking nunca pode quebrar a página.
   }
+}
+
+/** Sem aceite: para os envios e apaga os cookies de medição. */
+export function stopAnalytics(ids: AnalyticsIds) {
+  active = false;
+  try {
+    const gaId = ids.gaMeasurementId.trim();
+    if (gaId) window[`ga-disable-${gaId}`] = true;
+    // Script ainda a caminho: esvazia a fila, para nada sair quando ele chegar.
+    if (window.dataLayer && !window.google_tag_manager) {
+      window.dataLayer.length = 0;
+      ga.started = ga.viewed = false;
+    }
+    if (window.fbq?.callMethod) {
+      window.fbq("consent", "revoke");
+    } else if (window.fbq) {
+      window.fbq.queue.length = 0;
+      meta.started = meta.viewed = false;
+    }
+    clearTrackingCookies();
+  } catch {
+    // Tracking nunca pode quebrar a página.
+  }
+}
+
+/** Apaga _ga, _ga_*, _fbp e _fbc no endereço do site e nos domínios acima dele. */
+function clearTrackingCookies() {
+  const names = document.cookie
+    .split(";")
+    .map((cookie) => cookie.split("=")[0].trim())
+    .filter((name) => name.startsWith("_ga") || name === "_fbp" || name === "_fbc");
+  const parts = window.location.hostname.split(".");
+  const domains = ["", ...parts.slice(0, -1).map((_, i) => `; domain=.${parts.slice(i).join(".")}`)];
+  for (const name of names) {
+    for (const domain of domains) {
+      document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT${domain}`;
+    }
+  }
+  // Anotações que o Pixel deixa no navegador, fora dos cookies.
+  localStorage.removeItem("lastExternalReferrer");
+  localStorage.removeItem("lastExternalReferrerTime");
 }
 
 function trackMeta(event: string, params: Record<string, unknown>) {
@@ -125,34 +199,36 @@ function trackGa(event: string, params: Record<string, unknown>) {
   }
 }
 
-function hasTrackers() {
-  return typeof window !== "undefined" && (Boolean(window.fbq) || Boolean(window.gtag));
-}
-
 export function trackViewContent() {
-  if (!hasTrackers()) return;
+  if (!active) return;
   const info = CHECKOUT_EVENTS[KIT_CHECKOUT_ID];
-  trackMeta("ViewContent", {
-    content_ids: [KIT_CHECKOUT_ID],
-    content_type: "product",
-    content_name: info.name,
-    value: info.value,
-    currency: "BRL",
-  });
-  trackGa("view_item", {
-    currency: "BRL",
-    value: info.value,
-    items: [{ item_id: KIT_CHECKOUT_ID, item_name: info.name, price: info.value, quantity: 1 }],
-  });
+  if (!meta.viewed) {
+    meta.viewed = true;
+    trackMeta("ViewContent", {
+      content_ids: [KIT_CHECKOUT_ID],
+      content_type: "product",
+      content_name: info.name,
+      value: info.value,
+      currency: "BRL",
+    });
+  }
+  if (!ga.viewed) {
+    ga.viewed = true;
+    trackGa("view_item", {
+      currency: "BRL",
+      value: info.value,
+      items: [{ item_id: KIT_CHECKOUT_ID, item_name: info.name, price: info.value, quantity: 1 }],
+    });
+  }
 }
 
-export function trackInitiateCheckoutForUrl(url: string | null | undefined) {
-  if (!hasTrackers()) return;
+export function trackBuyClickForUrl(url: string | null | undefined) {
+  if (!active) return;
   const id = checkoutIdFromUrl(url) ?? KIT_CHECKOUT_ID;
   const info = CHECKOUT_EVENTS[id];
   const name = info?.name ?? "Produto Colorful Little Hands";
   const value = info?.value ?? 0;
-  trackMeta("InitiateCheckout", {
+  trackMeta("AddToCart", {
     content_ids: [id],
     content_type: "product",
     content_name: name,
@@ -167,7 +243,7 @@ export function trackInitiateCheckoutForUrl(url: string | null | undefined) {
 }
 
 export function trackLeadAmostra() {
-  if (!hasTrackers()) return;
+  if (!active) return;
   trackMeta("Lead", {
     content_category: "amostra_gratis",
     content_name: `Amostra grátis: ${AMOSTRA_FILENAME}`,

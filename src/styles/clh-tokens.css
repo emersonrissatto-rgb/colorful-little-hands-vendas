@@ -467,10 +467,47 @@
 .clh-footer .clh-wrap { display: grid; gap: 1.25rem; padding-block: 2rem; }
 .clh-footer p { max-width: 40rem; font-size: 0.9375rem; line-height: 1.55; color: var(--clh-ink-soft); }
 
+.clh-footer-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 0.5rem; font-size: 0.9375rem; font-weight: 700; }
+.clh-footer-links a,
+.clh-footer-links button { display: inline-flex; align-items: center; min-height: 2.75rem; cursor: pointer; }
+.clh-footer-links a,
+.clh-footer-links button,
+.clh-form .clh-note a,
+.clh-cookies a,
+.clh-policy p a { color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Aviso de cookies. A altura dele (--clh-cookie-h, do CookieNotice) empurra a
+   barra de compra do celular e o fim da página, para nada ficar escondido. */
+.clh-cookies {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 55;
+  padding-block: 0.625rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--clh-border);
+  background-color: var(--clh-paper);
+}
+/* Esperando a pessoa passar do botão de compra. Continua no Tab e no leitor de tela. */
+.clh-cookies[data-waiting="true"]:not(:focus-within) { opacity: 0; pointer-events: none; }
+.clh-cookies .clh-wrap { display: grid; gap: 0.5rem; }
+.clh-cookies p { font-size: 0.9375rem; line-height: 1.4; }
+.clh-cookies-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.clh-cookies .clh-btn { min-height: 2.75rem; padding-block: 0.25rem; font-size: 1rem; }
+
+/* Privacidade */
+.clh-header .clh-logo + .clh-header-cta { margin-left: auto; }
+.clh-policy { max-width: calc(44rem + 2 * var(--clh-gutter)); padding-block: clamp(1.5rem, 1rem + 2vw, 3rem) var(--clh-section); }
+.clh-policy h2 { margin-top: 2.25rem; font-family: var(--clh-font-display); font-size: var(--clh-type-h3); font-weight: 700; line-height: 1.2; }
+.clh-policy h2 ~ p,
+.clh-policy ul { margin-top: 0.75rem; }
+.clh-policy .clh-note { margin-top: 0.5rem; }
+.clh-policy ul { padding-left: 1.25rem; list-style: disc; }
+.clh-policy li + li { margin-top: 0.25rem; }
+.clh-policy .clh-btn { margin-top: 1.25rem; }
+
 /* Barra fixa do celular */
 .clh-mobile-bar {
   position: fixed;
-  inset: auto 0 0;
+  inset: auto 0 var(--clh-cookie-h, 0px);
   z-index: 50;
   display: flex;
   gap: 0.5rem;
@@ -484,8 +521,10 @@
 .clh-mobile-bar[data-visible="true"] { visibility: visible; transform: none; transition-delay: 0s; }
 .clh-mobile-bar .clh-btn { flex: 1; min-height: 3.25rem; padding-inline: 0.5rem; font-size: 1rem; white-space: nowrap; }
 
+.clh-page:not(.clh-404) { padding-bottom: var(--clh-cookie-h, 0px); }
+
 @media (max-width: 767px) {
-  .clh-page:not(.clh-404) { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
+  .clh-page:not(.clh-404) { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px) + var(--clh-cookie-h, 0px)); }
 }
 
 /* 404 */
@@ -518,6 +557,8 @@
 
 @media (min-width: 768px) {
   .clh-mobile-bar { display: none; }
+  .clh-cookies .clh-wrap { grid-template-columns: 1fr auto; align-items: center; gap: 2rem; }
+  .clh-cookies .clh-btn { min-width: 8rem; }
   .clh-header nav { display: flex; gap: 2rem; margin-left: auto; }
   .clh-header-cta { margin-left: 0; }
   .clh-logo { height: 4.25rem; }

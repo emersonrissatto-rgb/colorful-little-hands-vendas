@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, Check, ChevronDown, ShieldCheck } from "lucide-react";
 import BrandLogo from "../components/BrandLogo";
+import CookieNotice from "../components/CookieNotice";
 import SampleForm from "../components/SampleForm";
+import SiteFooter from "../components/SiteFooter";
 import { SALES, SALES_CHECKOUT_URL } from "../data/sales";
-import { loadAnalytics, trackInitiateCheckoutForUrl, trackViewContent } from "../lib/analytics";
+import { trackBuyClickForUrl } from "../lib/analytics";
 import "../styles/clh-tokens.css";
 
 type ButtonVariant = "primary" | "secondary" | "amber" | "ghost";
@@ -25,7 +27,7 @@ function CheckoutLink({
     <a
       href={url}
       aria-label={ariaLabel}
-      onClick={() => trackInitiateCheckoutForUrl(url)}
+      onClick={() => trackBuyClickForUrl(url)}
       className={`clh-btn clh-btn-${variant} ${className}`}
     >
       {label}
@@ -135,12 +137,6 @@ export default function Sales() {
   const offerRef = useRef<HTMLElement | null>(null);
   const [showMobileBar, setShowMobileBar] = useState(false);
 
-  // Sem IDs configurados, loadAnalytics não carrega nada.
-  useEffect(() => {
-    loadAnalytics(SALES.analytics);
-    trackViewContent();
-  }, []);
-
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
     const onScreen = new Set<Element>();
@@ -167,6 +163,7 @@ export default function Sales() {
       <a href="#conteudo" className="clh-skip">
         Pular para o conteúdo
       </a>
+      <CookieNotice showsProduct />
 
       <header className="clh-header">
         <div className="clh-wrap">
@@ -382,12 +379,7 @@ export default function Sales() {
         </section>
       </main>
 
-      <footer className="clh-footer">
-        <div className="clh-wrap">
-          <BrandLogo />
-          <p>{SALES.footerNote}</p>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <MobileBar visible={showMobileBar} />
     </div>

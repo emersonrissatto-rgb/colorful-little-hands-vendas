@@ -133,7 +133,7 @@ export default function SampleForm() {
             {!sending && <ArrowRight size={19} aria-hidden />}
           </button>
           <p id="amostra-uso" className="clh-note">
-            {SALES.sampleEmailUse}
+            {SALES.sampleEmailUse} <a href="/privacidade">Política de&nbsp;privacidade</a>
           </p>
         </form>
       )}
