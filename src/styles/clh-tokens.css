@@ -630,7 +630,7 @@
 /* Produto no celular: a capa abre a página, pequena para o botão não descer muito */
 @media (max-width: 959px) {
   /* O título logo abaixo já diz o nome do livro. */
-  .clh-crumb-here { display: none; }
+  .clh-hero-book .clh-crumb-here { display: none; }
   .clh-hero-book .clh-wrap, .clh-hero-kit .clh-wrap { gap: 1rem; }
   .clh-hero-book .clh-hero-art, .clh-hero-kit .clh-hero-art { order: -1; }
   .clh-hero-book .clh-hero-art img { width: min(42vw, 16rem); }
