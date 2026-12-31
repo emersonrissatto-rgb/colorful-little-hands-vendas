@@ -7,6 +7,7 @@ import {
   SOON_BOOKS,
   booksOfLine,
   brl,
+  checkoutHref,
   drawingsOf,
   kitOfLine,
   packTag,
@@ -45,7 +46,7 @@ export function CheckoutLink({
 }) {
   return (
     <SiteLink
-      href={offer.checkoutUrl}
+      href={checkoutHref(offer)}
       aria-label={`${label}: ${offer.title}, ${brl(offer.priceCents)}`}
       onClick={() => trackBuyClickForUrl(offer.checkoutUrl)}
       className={`clh-btn clh-btn-${variant} ${className}`}
