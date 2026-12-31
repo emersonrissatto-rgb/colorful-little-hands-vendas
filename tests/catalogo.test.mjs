@@ -103,6 +103,9 @@ describe("livro novo", { concurrency: true }, () => {
 
     const book = pages["livro-ficticio-1"];
     assert.ok(book.html.includes("https://pay.kiwify.com.br/Teste1"));
+    // Todo botão de comprar abre a Kiwify no valor à vista, e não na parcela maior.
+    for (const page of Object.values(pages))
+      for (const [, href] of page.html.matchAll(/href="(https:\/\/pay\.kiwify[^"]*)"/g)) assert.match(href, /^https:\/\/pay\.kiwify\.com\.br\/\w+\?split=1$/, page.path);
     assert.doesNotMatch(text(book.html), /São mais \d+ livros/, "o kit não traz este livro");
     assert.ok(text(book.html).includes("Outros livros pedagógicos"));
     assert.ok(text(pages["kit-pedagogico"].html).includes("Vendidos à parte, fora do kit"));

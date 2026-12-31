@@ -504,6 +504,15 @@ export function sameDrawings(books: Book[]): number | null {
   return books.every((book) => book.drawings === books[0].drawings) ? books[0].drawings : null;
 }
 
+/**
+ * Link do botão de comprar. Sem `split=1` a Kiwify abre o cartão na parcela
+ * maior (10x de R$ 5,40), e o preço não bate com o anunciado. O cliente ainda
+ * pode parcelar no checkout.
+ */
+export function checkoutHref(offer: Offer): string {
+  return `${offer.checkoutUrl}?split=1`;
+}
+
 /** Código da Kiwify, usado como content_id nos eventos. */
 export function checkoutIdFromUrl(url: string | null | undefined): string | null {
   return url?.match(/pay\.kiwify\.com\.br\/([A-Za-z0-9]+)/)?.[1] ?? null;
