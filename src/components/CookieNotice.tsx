@@ -1,15 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SALES } from "../data/sales";
-import { startAnalytics, stopAnalytics, trackViewContent } from "../lib/analytics";
+import { startAnalytics, stopAnalytics, trackPageView, type PageView } from "../lib/analytics";
 import SiteLink from "./SiteLink";
 import { CONSENT_KEY, onOpenCookiePreferences, readChoice, saveChoice, type CookieChoice } from "../lib/consent";
 
 /**
  * Aviso de cookies e única porta de entrada da medição: Google e Meta só
  * carregam daqui, depois do aceite. Fica fora do HTML pré-renderizado, porque
- * a escolha só existe no navegador.
+ * a escolha só existe no navegador. `view` é a oferta da página, ou a lista
+ * de pacotes da home (sempre a mesma lista, para não medir de novo).
  */
-export default function CookieNotice({ productUrl }: { productUrl?: string }) {
+export default function CookieNotice({ view }: { view?: PageView }) {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<CookieChoice | null>(null);
   const [status, setStatus] = useState("");
@@ -24,7 +25,7 @@ export default function CookieNotice({ productUrl }: { productUrl?: string }) {
       setOpen(next === null);
       if (next === "aceito") {
         startAnalytics(SALES.analytics);
-        if (productUrl) trackViewContent(productUrl);
+        if (view) trackPageView(view);
       } else {
         stopAnalytics(SALES.analytics);
       }
@@ -47,7 +48,7 @@ export default function CookieNotice({ productUrl }: { productUrl?: string }) {
       window.removeEventListener("storage", onStorage);
       offOpen();
     };
-  }, [productUrl]);
+  }, [view]);
 
   // Só leva o foco ao aviso quando a pessoa pediu para abrir.
   useEffect(() => {
@@ -84,7 +85,7 @@ export default function CookieNotice({ productUrl }: { productUrl?: string }) {
     setChoice(next);
     if (next === "aceito") {
       startAnalytics(SALES.analytics);
-      if (productUrl) trackViewContent(productUrl);
+      if (view) trackPageView(view);
     } else {
       stopAnalytics(SALES.analytics);
     }

@@ -189,7 +189,8 @@
   inset: 100% 0 auto;
   z-index: 56;
   display: grid;
-  max-height: calc(100dvh - 5.25rem);
+  /* Topo e aviso de cookies continuam à vista; o resto rola aqui dentro. */
+  max-height: calc(100dvh - 5.25rem - var(--clh-cookie-h, 0px));
   padding: 0.5rem var(--clh-gutter) 1.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -250,10 +251,6 @@
   color: var(--clh-purple);
   white-space: nowrap;
 }
-.clh-price-large > p:first-child:not(.clh-price-kit) { font-size: 1.1875rem; }
-.clh-price-large .clh-price-kit { flex-basis: 100%; font-size: 1.375rem; }
-.clh-price-large strong { font-size: clamp(3.25rem, 2.6rem + 3vw, 4.75rem); }
-.clh-price-large .clh-saving { font-size: 1.1875rem; }
 
 /* Abertura */
 .clh-hero { overflow: hidden; }
@@ -504,12 +501,38 @@
 }
 .clh-how p { color: var(--clh-ink-soft); }
 
-/* Oferta */
-.clh-offer .clh-wrap { display: grid; gap: 2.25rem; padding-block: var(--clh-section); }
-.clh-offer ul { display: grid; gap: 0.625rem; margin-top: 1.5rem; font-size: 1.125rem; font-weight: 700; }
-.clh-offer li { display: flex; gap: 0.625rem; line-height: 1.4; }
-.clh-offer li svg { flex: none; margin-top: 0.15em; color: var(--clh-amber); }
-.clh-offer-buy { display: grid; gap: 1.25rem; align-content: center; }
+/* Pacotes da home. No celular: arte pequena ao lado do texto. No computador: três colunas. */
+.clh-packs { display: grid; gap: 0.875rem; margin-top: 1.5rem; }
+.clh-packs + .clh-note { margin-top: 1.25rem; }
+.clh-pack {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  gap: 0.625rem 0.875rem;
+  padding: 0.875rem;
+  border: 2px solid var(--clh-purple-border);
+  border-radius: var(--clh-radius-lg);
+  background-color: var(--clh-white);
+}
+.clh-pack-main { border-color: var(--clh-purple); background-color: var(--clh-purple); }
+.clh-pack-art { align-self: center; }
+.clh-pack-art .clh-square { border-radius: var(--clh-radius-sm); }
+.clh-page .clh-pack h3 { font-size: 1.25rem; }
+.clh-pack h3 a:hover { text-decoration: underline; text-decoration-color: var(--clh-amber); text-underline-offset: 0.2em; }
+.clh-pack-text p { font-size: 0.9375rem; line-height: 1.4; color: var(--clh-ink-soft); }
+.clh-pack .clh-badge { grid-column: 1 / -1; margin-bottom: 0; padding: 0.125rem 0.625rem; font-size: 0.875rem; font-weight: 800; background-color: var(--clh-purple-tint); color: var(--clh-purple); }
+.clh-pack .clh-price, .clh-pack-buy { grid-column: 1 / -1; }
+.clh-pack .clh-price { gap: 0.125rem 0.5rem; }
+.clh-pack .clh-price > p:first-child { font-size: 0.9375rem; color: var(--clh-ink-soft); }
+/* No celular, só o valor: o "No kit:" fica para o leitor de tela e para telas largas. */
+.clh-pack .clh-price-kit { gap: 0; font-size: 0; }
+.clh-page .clh-pack .clh-price-kit strong { font-size: 2rem; }
+.clh-pack .clh-saving { padding: 0.1875rem 0.5rem; font-size: 0.875rem; background-color: var(--clh-purple-tint); }
+.clh-pack-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; }
+.clh-pack-buy .clh-btn { flex: 1 1 auto; min-height: 3rem; gap: 0.375rem; padding-inline: 0.5rem; font-size: 1rem; }
+.clh-pack-more { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
+.clh-pack-main .clh-pack-text p, .clh-pack-main .clh-price > p:first-child { color: var(--clh-purple-tint); }
+.clh-pack-main .clh-badge, .clh-pack-main .clh-saving { background-color: var(--clh-white); }
+.clh-pack-main .clh-pack-more { color: var(--clh-white); }
 
 /* Dúvidas e garantia */
 .clh-faq { display: grid; gap: 2rem; }
@@ -675,15 +698,21 @@
   .clh-kits[data-count="1"] .clh-kit > a { grid-area: 1 / 1 / -1 / 2; }
   .clh-kits[data-count="1"] .clh-kit > h3 { align-self: end; }
   .clh-inside { grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 5vw, 4.5rem); }
-  .clh-offer .clh-wrap { grid-template: auto auto / 1fr 1.1fr; gap: 2rem clamp(2rem, 5vw, 4.5rem); }
-  .clh-offer .clh-square { grid-row: 1 / 3; align-self: center; }
-  .clh-offer .clh-wrap > div:nth-child(2) { align-self: end; }
-  .clh-offer-buy { align-content: start; justify-items: start; }
 }
 
 @media (min-width: 960px) {
   .clh-hero .clh-btn { padding-inline: 1.375rem; }
   .clh-hero .clh-wrap { grid-template-columns: 1.06fr 1fr; gap: 3rem; align-items: center; }
+  .clh-packs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.75rem; }
+  .clh-pack { position: relative; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; gap: 1rem; padding: 1.25rem; }
+  .clh-pack .clh-badge { position: absolute; top: 0; left: 1.25rem; padding: 0.25rem 0.875rem; font-size: 0.9375rem; box-shadow: var(--clh-shadow-sheet); transform: translateY(-50%); }
+  .clh-page .clh-pack h3 { margin-bottom: 0.25rem; font-size: 1.5rem; }
+  .clh-pack-text p { font-size: 1rem; }
+  .clh-pack .clh-price-kit { gap: 0.5rem; font-size: 1rem; }
+  .clh-page .clh-pack .clh-price-kit strong { font-size: 2.25rem; }
+  .clh-pack-main { box-shadow: var(--clh-shadow-fan); }
+  .clh-pack-buy { display: grid; justify-items: center; }
+  .clh-pack-buy .clh-btn { width: 100%; }
   .clh-cards[data-cols="4"] { gap: 3rem 2rem; }
   .clh-sheets[data-cols="7"] { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.25rem; }
   .clh-faq { grid-template-columns: 1fr 1.5fr; gap: 4rem; align-items: start; }
@@ -704,5 +733,5 @@
   .clh-hero .clh-wrap { padding-top: 1.75rem; }
   .clh-hero .clh-lead { margin-top: 0.75rem; }
   .clh-hero .clh-price, .clh-hero .clh-actions { margin-top: 1rem; }
-  .clh-price:not(.clh-price-large) strong { font-size: 2.5rem; }
+  .clh-price strong { font-size: 2.5rem; }
 }

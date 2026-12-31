@@ -11,28 +11,23 @@ import {
   FaqSection,
   HowItWorks,
   InsideFacts,
-  KitCard,
   MobileBar,
-  Price,
+  PackCard,
   SampleLink,
   Sheets,
   SquareImage,
-  buyLabel,
 } from "../components/shop";
 import SiteLink from "../components/SiteLink";
 import {
   BIBLIOTECA,
   BOOKS,
-  KITS,
   KIT_PEDAGOGICO,
   KIT_PERSONAGENS,
   LIBRARY_HAS_ALL,
   LINE_KITS,
+  PACKS,
   booksOf,
   brl,
-  countByLine,
-  drawingsOf,
-  perBookCents,
   sameDrawings,
   singlesPriceText,
 } from "../data/catalog";
@@ -43,10 +38,8 @@ import "../styles/clh-tokens.css";
 const inside = KIT_PEDAGOGICO.inside!;
 const book = (slug: string) => BOOKS.find((item) => item.slug === slug)!;
 
-/** O selo só aparece enquanto for verdade. */
-const libraryIsCheapest = KITS.every((kit) => kit === BIBLIOTECA || perBookCents(kit) > perBookCents(BIBLIOTECA));
 const libraryCount = BIBLIOTECA.bookSlugs.length;
-const kitsLead = LINE_KITS.map((kit, i) => `${i ? "outro" : "Um"} ${kit.pitch}`).join(", ");
+const packsLead = `${LINE_KITS.map((kit, i) => `${i ? "outro" : "Um"} ${kit.pitch}`).join(", ")}. A biblioteca junta ${LIBRARY_HAS_ALL ? "os " : ""}${libraryCount}\u00a0livros.`;
 
 export default function Home() {
   const drawings = sameDrawings(BOOKS);
@@ -56,7 +49,7 @@ export default function Home() {
       <a href="#conteudo" className="clh-skip">
         Pular para o conteúdo
       </a>
-      <CookieNotice productUrl={BIBLIOTECA.checkoutUrl} />
+      <CookieNotice view={PACKS} />
       <SiteHeader home />
 
       <main id="conteudo" tabIndex={-1}>
@@ -115,54 +108,20 @@ export default function Home() {
           <Sheets pages={SALES.samplePages} label={`As ${SALES.samplePages.length} páginas da amostra grátis`} />
         </section>
 
-        <section data-hide-bar id="biblioteca" className="clh-offer clh-on-purple" aria-labelledby="biblioteca-titulo">
-          <div className="clh-wrap">
-            <SquareImage src={BIBLIOTECA.image} alt={BIBLIOTECA.imageAlt} sizes="(min-width: 768px) 520px, 92vw" />
-            <div>
-              {libraryIsCheapest && <p className="clh-badge">Melhor custo por livro</p>}
-              <h2 id="biblioteca-titulo" className="clh-heading">
-                {BIBLIOTECA.name}: {LIBRARY_HAS_ALL && "os "}
-                {libraryCount} livros de uma&nbsp;vez
-              </h2>
-              <ul>
-                {[
-                  `${drawingsOf(BIBLIOTECA)} desenhos em PDF A4`,
-                  countByLine(BIBLIOTECA.bookSlugs),
-                  `Cada livro sai por ${brl(perBookCents(BIBLIOTECA))}`,
-                ].map((item) => (
-                  <li key={item}>
-                    <Check size={20} strokeWidth={3} aria-hidden />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="clh-offer-buy">
-              <Price offer={BIBLIOTECA} large />
-              <div className="clh-actions">
-                <CheckoutLink offer={BIBLIOTECA} label={buyLabel(BIBLIOTECA, "")} variant="amber" />
-                <SiteLink href={`/${BIBLIOTECA.slug}`} className="clh-btn clh-btn-ghost">
-                  Ver o que vem
-                </SiteLink>
-              </div>
-              <p className="clh-note">{SALES.offerNote}</p>
-            </div>
-          </div>
-        </section>
-
-        {/* #oferta era a oferta do kit na página antiga: links já publicados continuam caindo nos kits. */}
-        <section id="kits" className="clh-section" aria-labelledby="kits-titulo">
+        {/* #biblioteca fica no cartão dela. #oferta era a oferta do kit na página antiga. Links já publicados continuam valendo. */}
+        <section data-hide-bar id="kits" className="clh-section clh-packs-section" aria-labelledby="kits-titulo">
           <span id="oferta" />
           <div className="clh-wrap">
             <h2 id="kits-titulo" className="clh-heading">
-              Ou escolha um&nbsp;kit
+              Escolha seu&nbsp;pacote
             </h2>
-            <p className="clh-lead">{kitsLead}.</p>
-            <ul className="clh-kits">
-              {LINE_KITS.map((kit) => (
-                <KitCard key={kit.slug} kit={kit} />
+            <p className="clh-lead">{packsLead}</p>
+            <ul className="clh-packs">
+              {PACKS.map((kit) => (
+                <PackCard key={kit.slug} kit={kit} />
               ))}
             </ul>
+            <p className="clh-note">{SALES.offerNote}</p>
           </div>
         </section>
 

@@ -79,7 +79,7 @@ export const SALES = {
   sampleSuccessTitle: "Quase lá! Confirme no seu email para receber os\u00a0desenhos.",
   sampleSuccessHint:
     "Abra a mensagem que mandamos e toque no botão de confirmar. Não achou? Olhe também no spam e em promoções.",
-  sampleNote: "PDF em A4, 12\u00a0páginas, cerca de 1,5\u00a0MB",
+  sampleNote: "PDF em A4, 12\u00a0páginas, cerca de 1,7\u00a0MB",
   samplePages: SAMPLE_PAGES,
 
   insideTitle: "Desenho grande e traço grosso, para a mãozinha\u00a0acertar",

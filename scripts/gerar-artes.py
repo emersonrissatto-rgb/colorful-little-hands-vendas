@@ -7,11 +7,12 @@ vêm de src/data/catalog.ts.
 Uso, na raiz do projeto (o npm antes lê o catálogo):
   npm run artes                          refaz só o que mudou
   npm run artes -- og/home og/abc        refaz estas, mesmo sem mudança
+  npm run artes -- pdf/amostra           refaz a última página do PDF da amostra
   npm run artes -- --conferida vendas/kit-pedagogico
       a arte é do dono e já foi trocada à mão: só anota que está em dia
 O que cada arte mostra fica anotado em src/data/artes.json, e o build para se
 alguma estiver desatualizada.
-Precisa de: pip install playwright pillow && playwright install chromium
+Precisa de: pip install playwright pillow pymupdf && playwright install chromium
 """
 import argparse
 import io
@@ -21,6 +22,8 @@ import random
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+
+from pdf_amostra import trocar_ultima_pagina
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
@@ -214,6 +217,10 @@ def main():
 
         arquivos = {f"vendas/{k['slug']}": k["image"].rsplit("/", 1)[-1] for k in dados["kits"]}
         for nome in fazer:
+            if nome == "pdf/amostra":
+                trocar_ultima_pagina(browser, dados, PUB, op.saida)
+                print("feita:", nome)
+                continue
             imagem = foto(montar(nome, dados))
             pasta = (op.saida or PUB / "images") / nome.split("/")[0]
             pasta.mkdir(parents=True, exist_ok=True)

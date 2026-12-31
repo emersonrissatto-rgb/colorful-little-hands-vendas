@@ -155,7 +155,7 @@ export default function OfferPage({ offer }: { offer: Offer }) {
       <a href="#conteudo" className="clh-skip">
         Pular para o conteúdo
       </a>
-      <CookieNotice productUrl={offer.checkoutUrl} />
+      <CookieNotice view={offer} />
       <SiteHeader current={offer.slug} />
 
       <main id="conteudo" tabIndex={-1}>
