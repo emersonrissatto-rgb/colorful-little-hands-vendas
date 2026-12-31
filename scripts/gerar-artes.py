@@ -1,12 +1,21 @@
-"""Monta as capas dos kits novos e as imagens de compartilhamento (og).
+"""Monta as capas dos kits e as imagens de compartilhamento (og).
 
 Só composição: usa as capas e páginas reais que já estão em public/images,
-sempre inteiras. Nada aqui é ilustração nova.
+sempre inteiras. Nada aqui é ilustração nova. Livros, kits, títulos e contagens
+vêm de src/data/catalog.ts.
 
-Uso (na raiz do projeto): python scripts/gerar-artes.py
+Uso, na raiz do projeto (o npm antes lê o catálogo):
+  npm run artes                          refaz só o que mudou
+  npm run artes -- og/home og/abc        refaz estas, mesmo sem mudança
+  npm run artes -- --conferida vendas/kit-pedagogico
+      a arte é do dono e já foi trocada à mão: só anota que está em dia
+O que cada arte mostra fica anotado em src/data/artes.json, e o build para se
+alguma estiver desatualizada.
 Precisa de: pip install playwright pillow && playwright install chromium
 """
+import argparse
 import io
+import json
 import pathlib
 import random
 
@@ -16,16 +25,17 @@ from playwright.sync_api import sync_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 VENDAS = "images/vendas"
-PERSONAGENS = ["capivara", "axolote", "squish", "carrinhos"]
-PEDAGOGICOS = ["abc", "formas", "numeros"]
+ANOTADO = ROOT / "src/data/artes.json"
+# Montagem feita pelo dono: o script não refaz.
+DO_DONO = {"vendas/kit-pedagogico"}
 
 
 def uri(path):
-    return (PUB / path).as_uri()
+    return (PUB / path.lstrip("/")).as_uri()
 
 
-def capa(nome, altura):
-    return f'<img class="capa" src="{uri(f"{VENDAS}/capa-{nome}-720.jpg")}" style="height:{altura}px">'
+def capa(livro, altura):
+    return f'<img class="capa" src="{uri(livro["cover"] + "-720.jpg")}" style="height:{altura:.0f}px">'
 
 
 def confete(largura, altura, cores, semente, livre):
@@ -74,38 +84,49 @@ def og(titulo, etiqueta, visual):
     return 1200, 630, f'<div class="og"><div>{LOGO}<h1>{titulo}</h1><p>{etiqueta}</p></div>{visual}</div>'
 
 
-def fila(nomes, altura, vao):
-    return f'<div class="fila" style="gap:{vao}px">{"".join(capa(n, altura) for n in nomes)}</div>'
+def fila(livros, altura, vao):
+    return f'<div class="fila" style="gap:{vao}px">{"".join(capa(livro, altura) for livro in livros)}</div>'
 
 
-def grade(linhas, altura, vao):
-    return f'<div style="display:grid;gap:{vao}px;flex:none">{"".join(fila(n, altura, vao) for n in linhas)}</div>'
+def grade(livros, largura, altura, teto, vao):
+    """Capas em fileiras iguais, no maior tamanho que cabe em largura x altura."""
+    melhor = (0, [])
+    for por_fila in range(1, len(livros) + 1):
+        linhas = [livros[i : i + por_fila] for i in range(0, len(livros), por_fila)]
+        lados = [(largura - vao * (len(n) - 1)) / sum(720 / v["coverHeight"] for v in n) for n in linhas]
+        cabe = min(teto, (altura - vao * (len(linhas) - 1)) / len(linhas), *lados)
+        if cabe > melhor[0]:
+            melhor = (cabe, linhas)
+    return f'<div style="display:grid;gap:{vao}px;flex:none">{"".join(fila(n, melhor[0], vao) for n in melhor[1])}</div>'
 
 
-def kit_personagens():
-    fundo = "background:linear-gradient(#19b3a4,#0f8f88)"
+def etiqueta(livros):
+    return f'{sum(v["drawings"] for v in livros)} desenhos • {len(livros)} livros em PDF A4'
+
+
+def arte_kit(kit, livros):
+    nome = kit["name"].split(" ", 1)[-1].upper()
+    corpo = min(138, 138 * 11 / len(nome))
     borda = "color:#fff;-webkit-text-stroke:22px #0b5f63;paint-order:stroke fill"
     return 1080, 1080, (
-        f'<style>body{{{fundo}}}</style>'
+        "<style>body{background:linear-gradient(#19b3a4,#0f8f88)}</style>"
         + confete(1080, 1080, ["#f8b43f", "#ffffff", "#ff8a5c", "#c9b3f2"], 7, (150, 110, 930, 950))
         + f'<div class="kit" style="gap:44px"><h1 style="{borda}">'
-        '<div style="font-size:150px">KIT</div><div style="font-size:138px">PERSONAGENS</div>'
+        f'<div style="font-size:150px">KIT</div><div style="font-size:{corpo:.0f}px">{nome}</div>'
         '<div style="font-size:84px;margin-top:4px">PARA COLORIR</div></h1>'
-        + fila(PERSONAGENS, 338, 20)
-        + '<div class="pilula">200 desenhos • 4 livros em PDF A4</div></div>'
+        + grade(livros, 1016, 470, 338, 20)
+        + f'<div class="pilula">{etiqueta(livros)}</div></div>'
     )
 
 
-def biblioteca():
-    fundo = "background:linear-gradient(#fbc45c,#f59e0b)"
+def arte_biblioteca(livros):
     return 1080, 1080, (
-        f'<style>body{{{fundo}}}</style>'
+        "<style>body{background:linear-gradient(#fbc45c,#f59e0b)}</style>"
         + confete(1080, 1080, ["#ffffff", "#5b21b6", "#ff7a4d", "#fff3d6"], 11, (130, 60, 950, 1000))
         + '<div class="kit" style="gap:26px"><h1 style="color:#5b21b6;-webkit-text-stroke:18px #fff;paint-order:stroke fill">'
         '<div style="font-size:122px">BIBLIOTECA</div><div style="font-size:122px">COMPLETA</div></h1>'
-        + fila(PERSONAGENS, 306, 20)
-        + fila(PEDAGOGICOS, 306, 20)
-        + '<div class="pilula">350 desenhos • 7 livros em PDF A4</div></div>'
+        + grade(livros, 960, 632, 306, 20)
+        + f'<div class="pilula">{etiqueta(livros)}</div></div>'
     )
 
 
@@ -114,24 +135,53 @@ def folhas(numeros):
     return f'<div class="fila" style="gap:16px;flex:none">{imgs}</div>'
 
 
-ETIQUETA = "50 desenhos em PDF A4"
-OG = {
-    "home": og("Desenhos para colorir e&nbsp;imprimir", "7 livros em PDF A4", grade([PERSONAGENS, PEDAGOGICOS], 210, 14)),
-    "biblioteca-completa": og("Biblioteca Completa", "350 desenhos em PDF A4", grade([PERSONAGENS, PEDAGOGICOS], 196, 12)),
-    "kit-personagens": og("Kit Personagens para&nbsp;Colorir", "200 desenhos em PDF A4", grade([PERSONAGENS[:2], PERSONAGENS[2:]], 262, 18)),
-    "kit-pedagogico": og("Kit Pedagógico para&nbsp;Colorir", "150 desenhos em PDF A4", grade([PEDAGOGICOS], 244, 14)),
-    "amostra-gratis": og("10 desenhos grátis", "Receba o PDF por e-mail", folhas([1, 5]) ),
-    "capivara": og("Capivara e Amigos do&nbsp;Brasil", ETIQUETA, capa("capivara", 540)),
-    "axolote": og("Axolote Fofo com o&nbsp;Lote", ETIQUETA, capa("axolote", 540)),
-    "squish": og("Turma Squish&nbsp;BR", ETIQUETA, capa("squish", 540)),
-    "carrinhos": og("Carrinhos Heróis da&nbsp;Cidade", ETIQUETA, capa("carrinhos", 540)),
-    "abc": og("ABC Animais e&nbsp;Coisas", ETIQUETA, capa("abc", 520)),
-    "formas-letras-numeros": og("Formas, Letras e&nbsp;Números", ETIQUETA, capa("formas", 520)),
-    "colorir-por-numeros": og("Colorir por&nbsp;Números", ETIQUETA, capa("numeros", 520)),
-}
+def montar(nome, dados):
+    """nome: "og/<endereço>" ou "vendas/<endereço do kit>", como em artes.json."""
+    tipo, slug = nome.split("/")
+    livros = {livro["slug"]: livro for livro in dados["books"]}
+    if slug == "home":
+        todos = dados["books"]
+        return og("Desenhos para colorir e&nbsp;imprimir", f"{len(todos)} livros em PDF A4", grade(todos, 640, 440, 262, 14))
+    if slug == "amostra-gratis":
+        return og("10 desenhos grátis", "Receba o PDF por e-mail", folhas([1, 5]))
+    if slug in livros:
+        livro = livros[slug]
+        return og(livro["name"], f'{livro["drawings"]} desenhos em PDF A4', grade([livro], 402, 540, 540, 0))
+    kit = next(k for k in dados["kits"] if k["slug"] == slug)
+    dentro = [v for v in dados["books"] if v["slug"] in kit["bookSlugs"]]
+    if tipo == "og":
+        desenhos = sum(v["drawings"] for v in dentro)
+        return og(kit["title"].replace("Completa para Colorir", "Completa"), f"{desenhos} desenhos em PDF A4", grade(dentro, 600, 542, 262, 14))
+    return arte_biblioteca(dentro) if slug == "biblioteca-completa" else arte_kit(kit, dentro)
 
 
 def main():
+    opcoes = argparse.ArgumentParser()
+    opcoes.add_argument("artes", nargs="*")
+    opcoes.add_argument("--conferida", action="store_true")
+    opcoes.add_argument("--dados", type=pathlib.Path, default=ROOT / "dist-server/catalogo.json")
+    opcoes.add_argument("--saida", type=pathlib.Path, help="pasta de teste: não mexe em public/ nem em artes.json")
+    op = opcoes.parse_args()
+    dados = json.loads(op.dados.read_text("utf8"))
+    certo = dados["content"]
+    anotado = json.loads(ANOTADO.read_text("utf8")) if ANOTADO.exists() else {}
+    fazer = op.artes or [nome for nome in certo if anotado.get(nome) != certo[nome]]
+    estranhas = [n for n in fazer if n not in certo and n != "og/amostra-gratis"]
+    if estranhas:
+        raise SystemExit(f"arte desconhecida: {estranhas}. Existem: {list(certo)}")
+
+    def anotar(feitas):
+        novo = {n: certo[n] if n in feitas else anotado.get(n) for n in certo}
+        ANOTADO.write_text(json.dumps({n: v for n, v in novo.items() if v}, indent=2) + "\n", "utf8", newline="\n")
+
+    if op.conferida:
+        return anotar(op.artes)
+    if not op.saida:
+        for nome in DO_DONO & set(fazer):
+            print(f"{nome}: arte do dono. Troque o arquivo e rode npm run artes -- --conferida {nome}")
+    fazer = [n for n in fazer if n not in DO_DONO]
+    if not fazer:
+        return print("nenhuma arte para refazer")
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
@@ -162,13 +212,20 @@ def main():
                 raise SystemExit(f"{fora} elemento(s) fora da margem: {corpo[:400]}")
             return Image.open(io.BytesIO(page.screenshot())).convert("RGB")
 
-        for nome, arte in {"kit-personagens": kit_personagens(), "biblioteca-completa": biblioteca()}.items():
-            imagem = foto(arte)
-            for lado in (560, 1080):
-                imagem.resize((lado, lado), Image.LANCZOS).save(PUB / VENDAS / f"{nome}-{lado}.webp", quality=84, method=6)
-        for nome, arte in OG.items():
-            foto(arte).save(PUB / "images/og" / f"{nome}.jpg", quality=84, optimize=True, progressive=True)
+        arquivos = {f"vendas/{k['slug']}": k["image"].rsplit("/", 1)[-1] for k in dados["kits"]}
+        for nome in fazer:
+            imagem = foto(montar(nome, dados))
+            pasta = (op.saida or PUB / "images") / nome.split("/")[0]
+            pasta.mkdir(parents=True, exist_ok=True)
+            if nome in arquivos:
+                for lado in (560, 1080):
+                    imagem.resize((lado, lado), Image.LANCZOS).save(pasta / f"{arquivos[nome]}-{lado}.webp", quality=84, method=6)
+            else:
+                imagem.save(pasta / f"{nome.split('/')[1]}.jpg", quality=84, optimize=True, progressive=True)
+            print("feita:", nome)
         browser.close()
+    if not op.saida:
+        anotar(fazer)
 
 
 main()

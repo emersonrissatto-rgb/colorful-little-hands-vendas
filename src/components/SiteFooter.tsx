@@ -1,4 +1,4 @@
-import { KITS } from "../data/catalog";
+import { BIBLIOTECA, LINES, booksOfLine, kitOfLine } from "../data/catalog";
 import { INSTAGRAM, SALES } from "../data/sales";
 import { openCookiePreferences } from "../lib/consent";
 import BrandLogo from "./BrandLogo";
@@ -9,17 +9,46 @@ export default function SiteFooter() {
     <footer className="clh-footer">
       <div className="clh-wrap">
         <BrandLogo />
-        <div>
-          <ul className="clh-footer-links">
-            {KITS.map((kit) => (
-              <li key={kit.slug}>
-                <SiteLink href={`/${kit.slug}`}>{kit.name}</SiteLink>
+        <nav aria-label="Rodapé" className="clh-footer-map">
+          {LINES.map((line) => {
+            const kit = kitOfLine(line);
+            return (
+              <div key={line.slug}>
+                <h2>{line.name}</h2>
+                <ul>
+                  {kit && (
+                    <li>
+                      <SiteLink href={`/${kit.slug}`}>{kit.name}</SiteLink>
+                    </li>
+                  )}
+                  {booksOfLine(line).map((book) => (
+                    <li key={book.slug}>
+                      <SiteLink href={`/${book.slug}`}>{book.name}</SiteLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+          <div>
+            <h2>Loja</h2>
+            <ul>
+              <li>
+                <SiteLink href={`/${BIBLIOTECA.slug}`}>{BIBLIOTECA.name}</SiteLink>
               </li>
-            ))}
-            <li>
-              <SiteLink href="/amostra-gratis">Amostra grátis</SiteLink>
-            </li>
-          </ul>
+              <li>
+                <SiteLink href="/#livros">Todos os livros</SiteLink>
+              </li>
+              <li>
+                <SiteLink href="/amostra-gratis">Amostra grátis</SiteLink>
+              </li>
+              <li>
+                <SiteLink href="/#duvidas">Dúvidas</SiteLink>
+              </li>
+            </ul>
+          </div>
+        </nav>
+        <div className="clh-footer-legal">
           <p>{SALES.footerNote}</p>
           <p>{SALES.footerLicense}</p>
           <ul className="clh-footer-links">

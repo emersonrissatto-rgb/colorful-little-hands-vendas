@@ -4,8 +4,8 @@ import SampleForm from "../components/SampleForm";
 import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
 import {
-  BookGrid,
   BookSheets,
+  Catalog,
   CheckoutLink,
   Cover,
   FaqSection,
@@ -17,16 +17,39 @@ import {
   SampleLink,
   Sheets,
   SquareImage,
+  buyLabel,
 } from "../components/shop";
 import SiteLink from "../components/SiteLink";
-import { BIBLIOTECA, BOOKS, KIT_PEDAGOGICO, KIT_PERSONAGENS, booksOf, brl, drawingsOf } from "../data/catalog";
+import {
+  BIBLIOTECA,
+  BOOKS,
+  KITS,
+  KIT_PEDAGOGICO,
+  KIT_PERSONAGENS,
+  LIBRARY_HAS_ALL,
+  LINE_KITS,
+  booksOf,
+  brl,
+  countByLine,
+  drawingsOf,
+  perBookCents,
+  sameDrawings,
+  singlesPriceText,
+} from "../data/catalog";
 import { HOME_FAQS, SALES } from "../data/sales";
 import "../styles/clh-tokens.css";
 
+/** A foto "Por dentro" da home é a do Kit Pedagógico, de onde sai a amostra. */
+const inside = KIT_PEDAGOGICO.inside!;
 const book = (slug: string) => BOOKS.find((item) => item.slug === slug)!;
 
+/** O selo só aparece enquanto for verdade. */
+const libraryIsCheapest = KITS.every((kit) => kit === BIBLIOTECA || perBookCents(kit) > perBookCents(BIBLIOTECA));
+const libraryCount = BIBLIOTECA.bookSlugs.length;
+const kitsLead = LINE_KITS.map((kit, i) => `${i ? "outro" : "Um"} ${kit.pitch}`).join(", ");
+
 export default function Home() {
-  const perBook = Math.round(BIBLIOTECA.priceCents / BIBLIOTECA.bookSlugs.length);
+  const drawings = sameDrawings(BOOKS);
 
   return (
     <div className="clh-page">
@@ -47,7 +70,7 @@ export default function Home() {
               <div className="clh-actions">
                 <SampleLink href="#amostra" label={SALES.heroSampleLabel} variant="amber" />
                 <a href="#livros" className="clh-btn clh-btn-ghost">
-                  Ver os 7 livros
+                  Ver os {BOOKS.length} livros
                 </a>
               </div>
               <ul className="clh-facts" aria-label="Pagamento, entrega e garantia">
@@ -89,22 +112,23 @@ export default function Home() {
               <SampleForm />
             </div>
           </div>
-          <Sheets pages={SALES.samplePages} label="As 10 páginas da amostra grátis" />
+          <Sheets pages={SALES.samplePages} label={`As ${SALES.samplePages.length} páginas da amostra grátis`} />
         </section>
 
         <section data-hide-bar id="biblioteca" className="clh-offer clh-on-purple" aria-labelledby="biblioteca-titulo">
           <div className="clh-wrap">
             <SquareImage src={BIBLIOTECA.image} alt={BIBLIOTECA.imageAlt} sizes="(min-width: 768px) 520px, 92vw" />
             <div>
-              <p className="clh-badge">Melhor custo por livro</p>
+              {libraryIsCheapest && <p className="clh-badge">Melhor custo por livro</p>}
               <h2 id="biblioteca-titulo" className="clh-heading">
-                Biblioteca Completa: os 7 livros de uma&nbsp;vez
+                {BIBLIOTECA.name}: {LIBRARY_HAS_ALL && "os "}
+                {libraryCount} livros de uma&nbsp;vez
               </h2>
               <ul>
                 {[
                   `${drawingsOf(BIBLIOTECA)} desenhos em PDF A4`,
-                  "3 livros pedagógicos e 4 de personagens",
-                  `Cada livro sai por ${brl(perBook)}`,
+                  countByLine(BIBLIOTECA.bookSlugs),
+                  `Cada livro sai por ${brl(perBookCents(BIBLIOTECA))}`,
                 ].map((item) => (
                   <li key={item}>
                     <Check size={20} strokeWidth={3} aria-hidden />
@@ -116,7 +140,7 @@ export default function Home() {
             <div className="clh-offer-buy">
               <Price offer={BIBLIOTECA} large />
               <div className="clh-actions">
-                <CheckoutLink offer={BIBLIOTECA} label="Comprar os 7 livros" variant="amber" />
+                <CheckoutLink offer={BIBLIOTECA} label={buyLabel(BIBLIOTECA, "")} variant="amber" />
                 <SiteLink href={`/${BIBLIOTECA.slug}`} className="clh-btn clh-btn-ghost">
                   Ver o que vem
                 </SiteLink>
@@ -133,10 +157,11 @@ export default function Home() {
             <h2 id="kits-titulo" className="clh-heading">
               Ou escolha um&nbsp;kit
             </h2>
-            <p className="clh-lead">Um para aprender letras e números, outro para brincar com os&nbsp;personagens.</p>
+            <p className="clh-lead">{kitsLead}.</p>
             <ul className="clh-kits">
-              <KitCard kit={KIT_PEDAGOGICO} />
-              <KitCard kit={KIT_PERSONAGENS} />
+              {LINE_KITS.map((kit) => (
+                <KitCard key={kit.slug} kit={kit} />
+              ))}
             </ul>
           </div>
         </section>
@@ -147,15 +172,22 @@ export default function Home() {
               Só um livro? Também&nbsp;pode
             </h2>
             <p className="clh-lead">
-              Cada livro tem 50 desenhos em PDF A4 e custa {brl(BOOKS[0].priceCents)}.
+              Cada livro {drawings ? `tem ${drawings} desenhos em PDF A4 e ` : "vem em PDF A4 e "}
+              custa {singlesPriceText()}.
             </p>
-            <BookGrid kit={BIBLIOTECA} withLibrary />
+            <Catalog />
+            <p className="clh-catalog-end">
+              {LIBRARY_HAS_ALL ? "Quer todos os livros?" : "Quer levar mais livros?"}{" "}
+              <SiteLink href={`/${BIBLIOTECA.slug}`}>
+                {BIBLIOTECA.name}: {libraryCount} livros por {brl(BIBLIOTECA.priceCents)}
+              </SiteLink>
+            </p>
           </div>
         </section>
 
         <section id="por-dentro" className="clh-section" aria-labelledby="dentro-titulo">
           <div className="clh-wrap clh-inside">
-            <SquareImage src={SALES.insideImage} alt={SALES.insideImageAlt} sizes="(min-width: 768px) 520px, 92vw" />
+            <SquareImage src={inside.image} alt={inside.alt} sizes="(min-width: 768px) 520px, 92vw" />
             <div>
               <h2 id="dentro-titulo" className="clh-heading">
                 {SALES.insideTitle}
@@ -177,7 +209,7 @@ export default function Home() {
 
       <MobileBar>
         <SampleLink href="#amostra" label="Amostra grátis" variant="secondary" />
-        <CheckoutLink offer={BIBLIOTECA} label={`7 livros ${brl(BIBLIOTECA.priceCents)}`} variant="primary" />
+        <CheckoutLink offer={BIBLIOTECA} label={`${libraryCount} livros ${brl(BIBLIOTECA.priceCents)}`} variant="primary" />
       </MobileBar>
     </div>
   );

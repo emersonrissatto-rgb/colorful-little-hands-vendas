@@ -5,12 +5,38 @@
  * O JSON-LD sai destes mesmos dados no build, então preço e perguntas nunca
  * ficam diferentes entre a página e o Google.
  */
-import { SAMPLE_PAGES, drawingsOf, type Offer } from "./catalog";
+import {
+  BOOKS,
+  LINES,
+  NBSP,
+  SAMPLE_PAGES,
+  booksOf,
+  booksOfLine,
+  drawingsOf,
+  listOf,
+  plain,
+  type Book,
+  type Offer,
+} from "./catalog";
 
 export interface SalesFaq {
   question: string;
   answer: string;
 }
+
+/** Livros que cederam páginas para a amostra: "dos 3 livros pedagógicos". */
+const sampleBooks = BOOKS.filter((book) => book.inSample);
+const sampleLines = LINES.filter((line) => sampleBooks.some((book) => book.line === line.slug));
+const sampleFrom = `${sampleLines.flatMap(booksOfLine).length === sampleBooks.length ? "dos" : "de"} ${sampleBooks.length} livros ${listOf(sampleLines.map((line) => line.many))}`;
+
+/** Assuntos dos livros à venda, sem repetir. Com muitos livros, para no sexto. */
+const themes = [...new Set(BOOKS.map((book) => book.theme))];
+const themesText = themes.length > 6 ? `${themes.slice(0, 6).join(", ")} e mais` : listOf(themes);
+
+const youngest = Math.min(...BOOKS.map((book) => book.ages[0]));
+const oldest = Math.max(...BOOKS.map((book) => book.ages[1]));
+/** Faixa de idade de todos os livros à venda. */
+export const ALL_AGES = `${youngest} a ${oldest} anos`;
 
 export const SITE_URL = "https://colorfullittlehands.emersonrdsgn.com.br/";
 
@@ -31,14 +57,14 @@ export const SALES = {
 
   heroTitle: "Desenhos para colorir e imprimir em casa, sem tela e sem\u00a0frustração",
   tagline:
-    "São 7 livros em PDF com desenhos grandes e traço grosso: alfabeto, números, capivara, axolote, comidinhas e carrinhos. Para crianças de 3\u00a0a\u00a07\u00a0anos.",
+    `São ${BOOKS.length} livros em PDF com desenhos grandes e traço grosso: ${themesText}. Para crianças de ${ALL_AGES.replace(/ /g, NBSP)}.`,
   heroSampleLabel: "Quero 10 desenhos grátis",
   heroFacts: ["Pix, cartão ou boleto", "PDFs no seu e-mail", "7\u00a0dias de garantia"],
 
   // Amostra grátis: as 10 páginas reais de dentro do PDF (páginas 2 a 11).
   sampleTitle: "Imprima 10 desenhos grátis e teste em\u00a0casa",
   sampleBody:
-    "São páginas de verdade dos 3 livros pedagógicos. Deixe seu e-mail, receba o PDF e veja se a criança gosta antes de\u00a0comprar.",
+    `São páginas de verdade ${sampleFrom}. Deixe seu e-mail, receba o PDF e veja se a criança gosta antes de\u00a0comprar.`,
   sampleCtaLabel: "Quero a amostra grátis",
   // Formulário "Amostra grátis" do Brevo. Ele confirma o endereço e manda o PDF.
   sampleFormUrl:
@@ -57,10 +83,6 @@ export const SALES = {
   samplePages: SAMPLE_PAGES,
 
   insideTitle: "Desenho grande e traço grosso, para a mãozinha\u00a0acertar",
-  // Montagem do dono, com as páginas reais do sol e do leão nas telas.
-  insideImage: "/images/vendas/por-dentro-kit",
-  insideImageAlt:
-    "Por dentro do Kit Pedagógico: três tablets com a letra C e uma capivara, um sol sorrindo e um leão para colorir por números. Na mesa, folhas com tartaruga, elefante e foguete",
   insideFacts: [
     {
       title: "Uma atividade por página",
@@ -107,6 +129,24 @@ export const SALES = {
     "Licença de impressão: imprima quantas cópias quiser para as suas crianças ou para a sua turma.",
 };
 
+/** "Um e Outro são para 3 a 5 anos. Mais um é para 4 a 7 anos." Agrupa por faixa de idade. */
+function agesAnswer(books: Book[]): string {
+  const groups = new Map<string, Book[]>();
+  for (const book of [...books].sort((a, b) => a.ages[0] - b.ages[0] || a.ages[1] - b.ages[1]))
+    groups.set(book.age, [...(groups.get(book.age) ?? []), book]);
+  return [...groups]
+    .map(([age, group]) => {
+      const note = group.length === 1 && group[0].ageNote ? `, ${group[0].ageNote}` : "";
+      return `${listOf(group.map((book) => plain(book.name)))} ${group.length > 1 ? "são" : "é"} para ${age}${note}.`;
+    })
+    .join(" ");
+}
+
+const agesFaq = (books: Book[]): SalesFaq => ({
+  question: "Para que idade é cada livro?",
+  answer: agesAnswer(books),
+});
+
 const FAQ = {
   digital: {
     question: "Os livros são físicos ou digitais?",
@@ -128,11 +168,6 @@ const FAQ = {
     answer:
       "Não. Os desenhos são em preto e branco, feitos para imprimir em qualquer impressora doméstica ou da escola, em folha A4 comum.",
   },
-  ages: {
-    question: "Para que idade é cada livro?",
-    answer:
-      "ABC Animais e Coisas, Formas, Letras e Números e Carrinhos Heróis da Cidade são para 3 a 5 anos. Capivara e Amigos do Brasil, Axolote Fofo com o Lote e Turma Squish BR são para 3 a 6 anos. Colorir por Números é para 4 a 7 anos, quando a criança já reconhece os números e segue a legenda de cores sozinha.",
-  },
   outline: {
     question: "Meu filho ainda sai do contorno. Serve para ele?",
     answer:
@@ -141,7 +176,7 @@ const FAQ = {
   sample: {
     question: "Posso testar antes de comprar?",
     answer:
-      "Pode: peça a amostra grátis com 10 desenhos dos 3 livros pedagógicos. O PDF chega por e-mail, depois que você confirma o endereço. Imprima e veja se combina com seu pequeno antes de decidir.",
+      `Pode: peça a amostra grátis com 10 desenhos ${sampleFrom}. O PDF chega por e-mail, depois que você confirma o endereço. Imprima e veja se combina com seu pequeno antes de decidir.`,
   },
   refund: {
     question: "E se eu não gostar?",
@@ -155,7 +190,7 @@ export const HOME_FAQS: SalesFaq[] = [
   FAQ.receive,
   FAQ.reprint,
   FAQ.printer,
-  FAQ.ages,
+  agesFaq(BOOKS),
   FAQ.outline,
   FAQ.sample,
   FAQ.refund,
@@ -164,7 +199,7 @@ export const HOME_FAQS: SalesFaq[] = [
 export function offerFaqs(offer: Offer): SalesFaq[] {
   const age: SalesFaq =
     offer.kind === "kit"
-      ? FAQ.ages
+      ? agesFaq(booksOf(offer))
       : {
           question: "Para que idade é este livro?",
           answer: `${offer.title} é para crianças de ${offer.age}. São ${drawingsOf(offer)} desenhos, com traço grosso.`,
