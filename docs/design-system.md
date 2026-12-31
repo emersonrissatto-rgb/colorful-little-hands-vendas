@@ -79,8 +79,8 @@ alteração do pacote final do dono, todos em paths (sem `<text>`).
   versão de fundo claro sobre roxo.
 - Alt padrão: `Colorful Little Hands`.
 - Arquivo de imagem alterado ganha nome novo: `/images/*` fica em cache.
-- `/images/email/*` ainda tem a logo anterior e não muda: há e-mails enviados
-  que apontam para lá.
+- E-mail: `/images/email/email-logo-mao.png`. A anterior, `email-logo.png`, fica
+  no ar porque há e-mails enviados que apontam para ela.
 
 ## Contraste (WCAG AA, medido sobre os pares usados)
 

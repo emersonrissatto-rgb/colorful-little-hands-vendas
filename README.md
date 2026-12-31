@@ -77,7 +77,9 @@ O contato de privacidade fica em `src/data/privacy.ts`.
   livro saem dos PDFs por `scripts/gerar-paginas.py`: só imagem leve, nunca o PDF
 - `public/images/email/`: imagens dos e-mails do Brevo (`email-logo.png`,
   `email-amostra.jpg`, `email-livros.jpg`). O site não usa, mas os e-mails já
-  enviados apontam para `/images/email/...`: não renomear, mover nem apagar
+  enviados apontam para `/images/email/...`: não renomear, mover nem apagar.
+  `email-logo-mao.png` é a logo nova (mão pintada), para os próximos e-mails;
+  `email-logo.png` é a anterior e continua no ar
 - `public/fonts/`: Baloo 2 e Nunito (licença OFL)
 
 ## Aviso de cookies
