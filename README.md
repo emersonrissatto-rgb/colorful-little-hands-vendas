@@ -4,7 +4,7 @@ Loja da marca: 7 livros de colorir em PDF, 2 kits e a Biblioteca Completa.
 
 | Endereço | Página |
 |---|---|
-| `/` | Amostra, Biblioteca, kits e os 7 avulsos |
+| `/` | Amostra, Biblioteca, kits e o catálogo por linha (`#pedagogicos`, `#personagens`) |
 | `/biblioteca-completa`, `/kit-pedagogico`, `/kit-personagens` | Kits |
 | `/capivara`, `/axolote`, `/squish`, `/carrinhos` | Livros de personagens |
 | `/abc`, `/formas-letras-numeros`, `/colorir-por-numeros` | Livros pedagógicos |
@@ -22,7 +22,39 @@ npm install
 npm run dev      # http://localhost:5173/
 npm run build    # tipos, build e prerender -> dist/
 npm run preview  # serve dist/
+npm test         # catálogo de hoje e com livros de mentira
 ```
+
+## Como adicionar um livro novo
+
+Tudo fica em `src/data/catalog.ts`. Contagens, somas, economia, idades, menu,
+rodapé, grades, dúvidas, sitemap, dados do Google e eventos se ajustam sozinhos.
+
+1. **Kiwify:** criar o produto e copiar o link de compra.
+2. **Imagens:** capa em `public/images/vendas/` (`capa-nome-480` e `-720`, em
+   `.webp` e `.jpg`) e páginas de dentro com `scripts/gerar-paginas.py`.
+3. **Catálogo:** copiar um livro de `CATALOG` e trocar os dados. `line` é a linha
+   (`pedagogicos` ou `personagens`). `coverHeight` é a altura da capa com 720 de
+   largura. Nos textos, usar `{desenhos}`, `{preco}` e `{idade}`.
+4. **Kit ou Biblioteca:** o livro novo fica **só avulso**. Para entrar, primeiro
+   colocar o PDF no produto do kit na Kiwify, depois o endereço dele em
+   `bookSlugs` do kit ou em `LIBRARY_BOOKS`. Enquanto a Biblioteca não tiver
+   tudo, o site para de dizer "todos os livros" sozinho.
+5. **Artes:** `npm run artes` refaz as imagens de compartilhamento e as capas dos
+   kits que mudaram. A do Kit Pedagógico é montagem do dono: trocar o arquivo e
+   rodar `npm run artes -- --conferida vendas/kit-pedagogico`.
+6. `npm test && npm run build`. O build para e diz o motivo se houver checkout ou
+   endereço repetido, imagem faltando, preço incoerente, livro sem linha, número
+   errado no texto ou arte desatualizada.
+
+**Em breve:** com `soon: true` e só endereço, linha, títulos, idade e capa, o
+livro aparece no catálogo sem preço, compra, página nem sitemap.
+
+**Linha nova:** um item em `LINES` já cria o grupo, o menu e o rodapé. Kit novo:
+`defineKit` e um lugar em `LINE_KITS`.
+
+**Ver antes com livros de mentira:** `node tests/servir-ficticio.mjs 13` abre o site
+com 20 livros em `http://localhost:5199/`. Nada disso vai para o ar.
 
 ## Deploy (Cloudflare Workers)
 
@@ -45,7 +77,7 @@ O contato de privacidade fica em `src/data/privacy.ts`.
 - `dist/404.html`: gerado no build; endereço que não existe responde 404.
 - `src/worker.ts`: 301 do endereço antigo (`colorfullh.`) para o novo e de http
   para https, num salto só, com caminho e parâmetros. `/images`, `/assets`,
-  `/fonts` e os PDFs não redirecionam: e-mails enviados e a última página da amostra usam o antigo.
+  `/fonts` e os PDFs não redirecionam: e-mails enviados e amostras já baixadas usam o antigo.
   **Não remover o domínio antigo.** Para desligar o 301, trocar
   `REDIRECT_OLD_HOST` para `off` no `wrangler.json` e publicar.
 - `dist/sitemap.xml`: gerado no build, com todas as rotas.
@@ -55,8 +87,11 @@ O contato de privacidade fica em `src/data/privacy.ts`.
 
 - `src/routes.tsx`: todas as páginas, com title, description, imagem de
   compartilhamento e JSON-LD de cada uma
-- `src/data/catalog.ts`: livros, kits, preços, links da Kiwify e capas. Soma dos
-  avulsos, economia e total de desenhos são calculados daqui
+- `src/data/catalog.ts`: linhas, livros, kits, preços, links da Kiwify e capas. É a
+  fonte única: o resto do site calcula daqui
+- `src/data/validate.ts`: conferência do catálogo, que para o build
+- `src/data/artes.json`: o que cada arte pronta mostra. Quem grava é o `npm run artes`
+- `tests/`: testes e o site com livros de mentira
 - `src/data/sales.ts`: textos comuns, amostra, dúvidas, rodapé e IDs de eventos
 - `src/pages/Home.tsx`, `OfferPage.tsx` (livro e kit) e `Sample.tsx`
 - `src/components/shop.tsx`: cartões, preço, botões, dúvidas e barra do celular
@@ -194,5 +229,4 @@ e em `/amostra-gratis`.
 | Colorir por Números | R$ 12,90 | | https://pay.kiwify.com.br/l2Ky5YC |
 
 O valor riscado é sempre a soma real dos avulsos, calculada em `catalog.ts`.
-Mudou preço na Kiwify, mude lá também (o preço aparece ainda nas
-`metaDescription` e na description da home, em `routes.tsx`).
+Mudou preço na Kiwify, mude só lá: textos, Google e eventos acompanham.

@@ -2,18 +2,31 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowRight, ChevronDown, ShieldCheck } from "lucide-react";
 import {
   BIBLIOTECA,
-  booksOf,
+  LIBRARY_HAS_ALL,
+  LINES,
+  SOON_BOOKS,
+  booksOfLine,
   brl,
   drawingsOf,
+  kitOfLine,
   singlesCents,
   type Book,
   type Kit,
+  type Line,
   type Offer,
   type Page,
+  type SoonBook,
 } from "../data/catalog";
 import { SALES, type SalesFaq } from "../data/sales";
 import { trackBuyClickForUrl } from "../lib/analytics";
 import SiteLink from "./SiteLink";
+
+/** "Comprar os 7 livros" só quando a biblioteca tem mesmo todos. */
+export const buyLabel = (offer: Offer, kitLabel: string) => {
+  if (offer.kind === "book") return "Comprar este livro";
+  if (offer !== BIBLIOTECA) return kitLabel;
+  return LIBRARY_HAS_ALL ? `Comprar os ${BIBLIOTECA.bookSlugs.length} livros` : "Comprar a biblioteca";
+};
 
 export type ButtonVariant = "primary" | "secondary" | "amber" | "ghost";
 
@@ -65,7 +78,7 @@ export function Cover({
   eager = false,
   decorative = false,
 }: {
-  book: Book;
+  book: Book | SoonBook;
   sizes: string;
   eager?: boolean;
   /** O nome do livro já está escrito ao lado: o leitor de tela não repete. */
@@ -139,7 +152,7 @@ export function Price({ offer, large = false }: { offer: Offer; large?: boolean 
         {"\u00a0"}livros avulsos: <s>{brl(singles)}</s>
       </p>
       <p className="clh-price-kit">
-        {offer === BIBLIOTECA ? "Todos:" : "No\u00a0kit:"} <strong>{brl(offer.priceCents)}</strong>
+        {offer === BIBLIOTECA ? (LIBRARY_HAS_ALL ? "Todos:" : "Juntos:") : "No\u00a0kit:"} <strong>{brl(offer.priceCents)}</strong>
       </p>
       <p className="clh-saving">Economize {brl(singles - offer.priceCents)}</p>
     </div>
@@ -147,16 +160,17 @@ export function Price({ offer, large = false }: { offer: Offer; large?: boolean 
 }
 
 /** Livro avulso na grade: capa inteira, idade, preço e compra. */
-export function BookCard({ book }: { book: Book }) {
+export function BookCard({ book, level = 3 }: { book: Book; level?: 3 | 4 }) {
+  const Heading = `h${level}` as const;
   return (
     <li className="clh-card">
       <SiteLink href={`/${book.slug}`} className="clh-card-cover" tabIndex={-1} aria-hidden="true">
         <Cover book={book} decorative sizes="(min-width: 960px) 230px, (min-width: 640px) 200px, 38vw" />
       </SiteLink>
       <div className="clh-card-text">
-        <h3>
+        <Heading>
           <SiteLink href={`/${book.slug}`}>{book.name}</SiteLink>
-        </h3>
+        </Heading>
         <p className="clh-book-age">{book.age}</p>
         <p>{book.drawings} desenhos</p>
       </div>
@@ -168,19 +182,97 @@ export function BookCard({ book }: { book: Book }) {
   );
 }
 
-/** Último quadro da grade, do mesmo tamanho dos livros. */
-export function LibraryCard() {
+/** Livro anunciado: sem preço, sem página e sem compra. */
+function SoonCard({ book }: { book: SoonBook }) {
+  return (
+    <li className="clh-card clh-card-soon">
+      <div className="clh-card-cover">
+        <Cover book={book} decorative sizes="(min-width: 960px) 230px, (min-width: 640px) 200px, 38vw" />
+      </div>
+      <div className="clh-card-text">
+        <h4>{book.name}</h4>
+        <p className="clh-book-age">{book.age}</p>
+        <p>Em breve</p>
+      </div>
+    </li>
+  );
+}
+
+/** Quadro do kit ou da biblioteca no meio dos livros, do mesmo tamanho deles. */
+function OfferTile({ kit, title, button }: { kit: Kit; title: string; button: string }) {
   return (
     <li className="clh-card clh-card-library clh-on-purple">
-      <h3>Quer todos os livros?</h3>
+      <h4>{title}</h4>
       <p>
-        Os {BIBLIOTECA.bookSlugs.length} juntos por {brl(BIBLIOTECA.priceCents)}, com {drawingsOf(BIBLIOTECA)}
+        {kit.bookSlugs.length} livros juntos por {brl(kit.priceCents)}, com{"\u00a0"}
+        {drawingsOf(kit)}
         {"\u00a0"}desenhos
       </p>
-      <SiteLink href={`/${BIBLIOTECA.slug}`} className="clh-btn clh-btn-amber">
-        Ver a biblioteca
+      <SiteLink href={`/${kit.slug}`} className="clh-btn clh-btn-amber">
+        {button}
       </SiteLink>
     </li>
+  );
+}
+
+/** Acima disto, o resto da linha fica atrás de "Ver mais". Par, para fechar as fileiras. */
+const LINE_LIMIT = 8;
+
+function CatalogLine({ line }: { line: Line }) {
+  const books = booksOfLine(line);
+  const soon = SOON_BOOKS.filter((book) => book.line === line.slug);
+  const kit = kitOfLine(line);
+  const first = books.slice(0, LINE_LIMIT);
+  const rest = books.slice(LINE_LIMIT);
+  if (!books.length && !soon.length) return null;
+  const title = `${line.slug}-titulo`;
+  return (
+    <section id={line.slug} className="clh-line" aria-labelledby={title}>
+      <div className="clh-line-head">
+        <h3 id={title}>{line.title}</h3>
+        {kit && (
+          <SiteLink href={`/${kit.slug}`}>
+            {kit.name}: {kit.bookSlugs.length} livros por {brl(kit.priceCents)}
+          </SiteLink>
+        )}
+      </div>
+      <ul className="clh-cards" data-cols="4">
+        {first.map((book) => (
+          <BookCard key={book.slug} book={book} level={4} />
+        ))}
+        {!rest.length && soon.map((book) => <SoonCard key={book.slug} book={book} />)}
+        {/* Número ímpar deixaria um vazio no fim da fileira. */}
+        {kit && !rest.length && (first.length + soon.length) % 2 === 1 && (
+          <OfferTile kit={kit} title={"Quer levar o\u00a0kit?"} button="Ver o kit" />
+        )}
+      </ul>
+      {rest.length > 0 && (
+        <details className="clh-more">
+          <summary className="clh-btn clh-btn-secondary">
+            Ver mais {rest.length} {rest.length === 1 ? `livro ${line.one}` : `livros ${line.many}`}
+          </summary>
+          <ul className="clh-cards" data-cols="4">
+            {rest.map((book) => (
+              <BookCard key={book.slug} book={book} level={4} />
+            ))}
+            {soon.map((book) => (
+              <SoonCard key={book.slug} book={book} />
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
+  );
+}
+
+/** Todos os livros, um grupo por linha. */
+export function Catalog() {
+  return (
+    <>
+      {LINES.map((line) => (
+        <CatalogLine key={line.slug} line={line} />
+      ))}
+    </>
   );
 }
 
@@ -199,7 +291,7 @@ export function KitCard({ kit, extra }: { kit: Kit; extra?: string }) {
       </p>
       <Price offer={kit} />
       <div className="clh-actions">
-        <CheckoutLink offer={kit} label={kit === BIBLIOTECA ? "Comprar os 7 livros" : "Comprar o kit"} variant="primary" />
+        <CheckoutLink offer={kit} label={buyLabel(kit, "Comprar o kit")} variant="primary" />
         <SiteLink href={`/${kit.slug}`} className="clh-btn clh-btn-secondary">
           Ver os livros
         </SiteLink>
@@ -222,11 +314,14 @@ function Sheet({ page }: { page: Page }) {
   );
 }
 
+/** Folhas por fileira no computador: 4, 5, ou 7 na tela larga. */
+const sheetCols = (count: number) => (count === 7 ? 7 : count <= 4 || count === 8 ? 4 : 5);
+
 /** Folhas reais em fila: rolagem lateral no celular, grade no computador. */
 export function Sheets({ pages, label }: { pages: Page[]; label: string }) {
   return (
     <div className="clh-sheets-scroll" role="region" aria-label={label} tabIndex={0}>
-      <ul className="clh-sheets" data-count={pages.length}>
+      <ul className="clh-sheets" data-cols={sheetCols(pages.length)}>
         {pages.map((page) => (
           <li key={page.src}>
             <Sheet page={page} />
@@ -241,7 +336,7 @@ export function Sheets({ pages, label }: { pages: Page[]; label: string }) {
 export function BookSheets({ books, label }: { books: Book[]; label: string }) {
   return (
     <div className="clh-sheets-scroll" role="region" aria-label={label} tabIndex={0}>
-      <ul className="clh-sheets" data-count={books.length}>
+      <ul className="clh-sheets" data-cols={sheetCols(books.length)}>
         {books.map((book) => (
           <li key={book.slug}>
             <Sheet page={book.pages[0]} />
@@ -351,15 +446,13 @@ export function MobileBar({ children }: { children: ReactNode }) {
   );
 }
 
-/** Livros do kit, na ordem do catálogo. */
-export function BookGrid({ kit, withLibrary = false }: { kit: Kit; withLibrary?: boolean }) {
-  const books = booksOf(kit);
+/** Livros em grade. As colunas saem da quantidade, para a última fileira não ficar com um livro só. */
+export function BookGrid({ books }: { books: Book[] }) {
   return (
-    <ul className="clh-cards" data-count={books.length}>
+    <ul className="clh-cards" data-cols={[1, 2, 3, 5, 6, 9].includes(books.length) ? 3 : 4}>
       {books.map((book) => (
         <BookCard key={book.slug} book={book} />
       ))}
-      {withLibrary && <LibraryCard />}
     </ul>
   );
 }

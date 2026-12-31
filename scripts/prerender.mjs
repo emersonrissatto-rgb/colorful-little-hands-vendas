@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -6,7 +6,15 @@ const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = resolve(rootDir, "dist");
 const serverEntry = resolve(rootDir, "dist-server", "entry-server.js");
 
-const { renderPages, renderNotFound } = await import(pathToFileURL(serverEntry).href);
+const { renderPages, renderNotFound, catalogProblems } = await import(pathToFileURL(serverEntry).href);
+
+// Catálogo com problema não vira site.
+const art = JSON.parse(readFileSync(resolve(rootDir, "src/data/artes.json"), "utf8"));
+const problems = catalogProblems((path) => existsSync(resolve(rootDir, "public", `.${path}`)), art);
+if (problems.length) {
+  console.error(`\nCatálogo com ${problems.length} problema(s):\n- ${problems.join("\n- ")}\n`);
+  process.exit(1);
+}
 
 const escapeHtml = (value) =>
   value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

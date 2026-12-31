@@ -118,7 +118,13 @@ preenchimento com texto tinta em cima) e âmbar/roxo sobre âmbar =
 - `.clh-square`: quadros prontos do dono (anúncio do kit na oferta, "Por dentro do
   kit" na seção por dentro).
 - `.clh-cards`: livros avulsos. Capa inteira sobre quadro tint, todas na mesma
-  altura, com idade, preço e compra. O último quadro da home leva à Biblioteca.
+  altura, com idade, preço e compra. `data-cols` (3 ou 4) sai da quantidade.
+- `.clh-line`: grupo do catálogo, um por linha, com o link do kit no título. Número
+  ímpar de livros ganha o quadro roxo do kit no fim; acima de 8, o resto abre em
+  "Ver mais". Livro "Em breve" não tem preço nem botão.
+- `.clh-nav` e `.clh-menu`: links diretos a partir de 1024px; abaixo, botão Menu
+  (`<details>`), com kits, livros por linha e biblioteca. Alvos de 44px ou mais.
+- `.clh-footer-map`: rodapé com todos os livros, uma coluna por linha.
 - `.clh-kits`: kits lado a lado, com arte quadrada, preço e dois botões.
 - `.clh-badge`: selo branco sobre roxo, só para fato conferível.
 - Artes dos kits: `scripts/gerar-artes.py`, com as capas reais.

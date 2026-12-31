@@ -30,7 +30,7 @@ export default function Sample() {
               <SampleForm />
             </div>
           </div>
-          <Sheets pages={SALES.samplePages} label="As 10 páginas da amostra grátis" />
+          <Sheets pages={SALES.samplePages} label={`As ${SALES.samplePages.length} páginas da amostra grátis`} />
         </section>
 
         <section className="clh-section clh-tinted" aria-labelledby="mais-titulo">

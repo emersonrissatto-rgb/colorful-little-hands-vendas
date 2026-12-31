@@ -17,15 +17,21 @@ import {
   SampleLink,
   Sheets,
   SquareImage,
+  buyLabel,
 } from "../components/shop";
 import {
   BIBLIOTECA,
-  KIT_PEDAGOGICO,
-  KIT_PERSONAGENS,
+  LIBRARY_HAS_ALL,
   booksOf,
+  booksOfLine,
   brl,
   drawingsOf,
-  kitOf,
+  includesOffer,
+  kitOfLine,
+  lineHref,
+  lineOf,
+  lineOfKit,
+  sameDrawings,
   type Kit,
   type Offer,
 } from "../data/catalog";
@@ -64,12 +70,12 @@ function PagesSection({ offer }: { offer: Offer }) {
 }
 
 function InsideSection({ offer }: { offer: Offer }) {
-  const pedagogico = offer === KIT_PEDAGOGICO;
+  const inside = offer.kind === "kit" ? offer.inside : undefined;
   return (
     <section className="clh-section" aria-labelledby="dentro-titulo">
-      <div className={`clh-wrap ${pedagogico ? "clh-inside" : "clh-inside-wide"}`}>
-        {pedagogico && (
-          <SquareImage src={SALES.insideImage} alt={SALES.insideImageAlt} sizes="(min-width: 768px) 520px, 92vw" />
+      <div className={`clh-wrap ${inside ? "clh-inside" : "clh-inside-wide"}`}>
+        {inside && (
+          <SquareImage src={inside.image} alt={inside.alt} sizes="(min-width: 768px) 520px, 92vw" />
         )}
         <div>
           <h2 id="dentro-titulo" className="clh-heading">
@@ -84,19 +90,28 @@ function InsideSection({ offer }: { offer: Offer }) {
 
 function CrossSell({ offer }: { offer: Offer }) {
   if (offer === BIBLIOTECA) return null;
-  const more = (kit: Kit, base: Offer, count: number) =>
-    `São mais ${count} livros por ${brl(kit.priceCents - base.priceCents)} a\u00a0mais.`;
   const count = (item: Offer) => (item.kind === "kit" ? item.bookSlugs.length : 1);
-  const kits = offer.kind === "book" ? [kitOf(offer), BIBLIOTECA] : [BIBLIOTECA];
+  // A conta só vale se o kit trouxer tudo o que está nesta página.
+  const more = (kit: Kit) => {
+    if (!includesOffer(kit, offer)) return undefined;
+    const extra = count(kit) - count(offer);
+    return `${extra === 1 ? "É mais 1 livro" : `São mais ${extra} livros`} por ${brl(kit.priceCents - offer.priceCents)} a\u00a0mais.`;
+  };
+  const lineKit = offer.kind === "book" ? kitOfLine(lineOf(offer)) : undefined;
+  const kits = lineKit ? [lineKit, BIBLIOTECA] : [BIBLIOTECA];
+  const inAll = kits.every((kit) => includesOffer(kit, offer));
+  let title = "Conheça também";
+  if (inAll && offer.kind === "book") title = "Leve mais livros e pague menos em\u00a0cada";
+  else if (inAll) title = `Leve ${LIBRARY_HAS_ALL ? "os " : ""}${count(BIBLIOTECA)} livros de uma\u00a0vez`;
   return (
     <section className="clh-section clh-tinted" aria-labelledby="mais-titulo">
       <div className="clh-wrap">
         <h2 id="mais-titulo" className="clh-heading">
-          {offer.kind === "book" ? "Leve mais livros e pague menos em\u00a0cada" : "Leve os 7 livros de uma\u00a0vez"}
+          {title}
         </h2>
         <ul className="clh-kits" data-count={kits.length}>
           {kits.map((kit) => (
-            <KitCard key={kit.slug} kit={kit} extra={more(kit, offer, count(kit) - count(offer))} />
+            <KitCard key={kit.slug} kit={kit} extra={more(kit)} />
           ))}
         </ul>
       </div>
@@ -104,7 +119,30 @@ function CrossSell({ offer }: { offer: Offer }) {
   );
 }
 
+/** Livro: outros da mesma linha. Kit: livros da linha que não vêm nele. */
+function SameLine({ offer }: { offer: Offer }) {
+  const line = offer.kind === "book" ? lineOf(offer) : lineOfKit(offer);
+  if (!line) return null;
+  const all = booksOfLine(line).filter((book) => (offer.kind === "kit" ? !includesOffer(offer, book) : book !== offer));
+  const books = offer.kind === "book" ? all.slice(0, 4) : all;
+  if (!books.length) return null;
+  return (
+    <section className="clh-section clh-same-line" aria-labelledby="linha-titulo">
+      <div className="clh-wrap">
+        <h2 id="linha-titulo" className="clh-heading">
+          {offer.kind === "book"
+            ? `${books.length === 1 ? "Outro livro" : "Outros livros"} ${books.length === 1 ? line.one : line.many}`
+            : "Vendidos à parte, fora do\u00a0kit"}
+        </h2>
+        <BookGrid books={books} />
+      </div>
+    </section>
+  );
+}
+
 export default function OfferPage({ offer }: { offer: Offer }) {
+  const line = offer.kind === "book" ? lineOf(offer) : undefined;
+  const drawingsEach = offer.kind === "kit" ? sameDrawings(booksOf(offer)) : null;
   const facts = [
     `${drawingsOf(offer)} desenhos em PDF A4`,
     `Para crianças de ${offer.age.replace(/ /g, "\u00a0")}`,
@@ -118,7 +156,7 @@ export default function OfferPage({ offer }: { offer: Offer }) {
         Pular para o conteúdo
       </a>
       <CookieNotice productUrl={offer.checkoutUrl} />
-      <SiteHeader />
+      <SiteHeader current={offer.slug} />
 
       <main id="conteudo" tabIndex={-1}>
         <section
@@ -131,11 +169,13 @@ export default function OfferPage({ offer }: { offer: Offer }) {
               <nav aria-label="Você está em" className="clh-crumbs">
                 <SiteLink href="/">Início</SiteLink>
                 <span aria-hidden>/</span>
-                {offer.kind === "book" ? (
-                  <SiteLink href="/#livros">Livros</SiteLink>
-                ) : (
-                  <SiteLink href="/#kits">Kits</SiteLink>
+                {line && (
+                  <>
+                    <SiteLink href={lineHref(line)}>{line.name}</SiteLink>
+                    <span aria-hidden className="clh-crumb-here">/</span>
+                  </>
                 )}
+                <span aria-current="page" className="clh-crumb-here">{offer.name}</span>
               </nav>
               <h1 id="titulo" className="clh-title">
                 {offer.title}
@@ -153,13 +193,7 @@ export default function OfferPage({ offer }: { offer: Offer }) {
               <div className="clh-actions">
                 <CheckoutLink
                   offer={offer}
-                  label={
-                    offer.kind === "book"
-                      ? "Comprar este livro"
-                      : offer === BIBLIOTECA
-                        ? "Comprar os 7 livros"
-                        : "Comprar o kit completo"
-                  }
+                  label={buyLabel(offer, "Comprar o kit completo")}
                   variant="amber"
                 />
                 <SampleLink href="/amostra-gratis" label="Quero a amostra grátis" variant="ghost" />
@@ -185,19 +219,19 @@ export default function OfferPage({ offer }: { offer: Offer }) {
                 Os {offer.bookSlugs.length} livros que vêm {offer === BIBLIOTECA ? "na\u00a0biblioteca" : "no\u00a0kit"}
               </h2>
               <p className="clh-lead">
-                {offer === KIT_PERSONAGENS
-                  ? "Cada personagem tem o seu livro. Se preferir, leve só\u00a0um."
-                  : "Cada livro tem 50 desenhos. Se preferir, leve só\u00a0um."}
+                {offer.booksLead ??
+                  `${drawingsEach ? `Cada livro tem ${drawingsEach} desenhos. ` : ""}Se preferir, leve só\u00a0um.`}
               </p>
-              <BookGrid kit={offer} />
+              <BookGrid books={booksOf(offer)} />
             </div>
           </section>
         )}
 
-        {/* O Kit Pedagógico já mostra as páginas na montagem "Por dentro do kit". */}
-        {offer.kind === "kit" && offer !== KIT_PEDAGOGICO && <PagesSection offer={offer} />}
+        {/* Kit com foto "Por dentro" já mostra as páginas nela. */}
+        {offer.kind === "kit" && !offer.inside && <PagesSection offer={offer} />}
 
         <CrossSell offer={offer} />
+        <SameLine offer={offer} />
         <InsideSection offer={offer} />
         <HowItWorks />
         <FaqSection faqs={offerFaqs(offer)} />

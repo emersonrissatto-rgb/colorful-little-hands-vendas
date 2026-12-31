@@ -1,7 +1,19 @@
 import type { ReactElement } from "react";
-import { BIBLIOTECA, OFFERS, brl, drawingsOf, type Offer } from "./data/catalog";
+import {
+  BIBLIOTECA,
+  BOOKS,
+  LIBRARY_HAS_ALL,
+  OFFERS,
+  brl,
+  drawingsOf,
+  lineHref,
+  lineOf,
+  plain,
+  singlesPriceText,
+  type Offer,
+} from "./data/catalog";
 import { PRIVACY_META } from "./data/privacy";
-import { HOME_FAQS, SALES, SITE_URL, offerFaqs, type SalesFaq } from "./data/sales";
+import { ALL_AGES, HOME_FAQS, SALES, SITE_URL, offerFaqs, type SalesFaq } from "./data/sales";
 import Home from "./pages/Home";
 import OfferPage from "./pages/OfferPage";
 import Privacy from "./pages/Privacy";
@@ -18,7 +30,17 @@ export interface Route {
   jsonLd: object[];
 }
 
-const plain = (value: string) => value.replace(/\u00a0/g, " ");
+const HOME_IMAGE_ALT = `As capas dos ${BOOKS.length} livros de colorir da Colorful Little Hands`;
+
+/** Migalhas do Google, iguais às da página: Início > linha > livro, ou Início > kit. */
+function crumbs(offer: Offer) {
+  const line = offer.kind === "book" ? lineOf(offer) : null;
+  return [
+    { name: "Início", item: SITE_URL },
+    ...(line ? [{ name: line.name, item: `${SITE_URL}${lineHref(line).slice(1)}` }] : []),
+    { name: offer.title, item: `${SITE_URL}${offer.slug}` },
+  ];
+}
 
 function faqLd(faqs: SalesFaq[]) {
   return {
@@ -61,10 +83,7 @@ function offerRoute(offer: Offer): Route {
       {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Início", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: offer.title, item: url },
-        ],
+        itemListElement: crumbs(offer).map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
       },
       faqLd(offerFaqs(offer)),
     ],
@@ -76,9 +95,11 @@ export const ROUTES: Route[] = [
     path: "",
     element: <Home />,
     title: "Desenhos para colorir e imprimir em PDF | Colorful Little Hands",
-    description: `7 livros de colorir em PDF A4 para imprimir em casa, de 3 a 7 anos. Avulsos por R$ 12,90 ou os 7 por ${plain(brl(BIBLIOTECA.priceCents))}. Peça a amostra grátis!`,
+    description: plain(
+      `${BOOKS.length} livros de colorir em PDF A4 para imprimir em casa, de ${ALL_AGES}. Avulsos ${singlesPriceText().replace(/^R/, "por R")} ou ${LIBRARY_HAS_ALL ? "os " : ""}${BIBLIOTECA.bookSlugs.length}${LIBRARY_HAS_ALL ? "" : " juntos"} por ${brl(BIBLIOTECA.priceCents)}. Peça a amostra grátis!`,
+    ),
     image: "images/og/home.jpg",
-    imageAlt: "As capas dos 7 livros de colorir da Colorful Little Hands",
+    imageAlt: HOME_IMAGE_ALT,
     jsonLd: [
       {
         "@context": "https://schema.org",
@@ -117,7 +138,7 @@ export const ROUTES: Route[] = [
     title: PRIVACY_META.title,
     description: PRIVACY_META.description,
     image: "images/og/home.jpg",
-    imageAlt: "As capas dos 7 livros de colorir da Colorful Little Hands",
+    imageAlt: HOME_IMAGE_ALT,
     jsonLd: [],
   },
 ];
