@@ -63,12 +63,11 @@ body > svg {{ position: absolute; }}
 .og {{ position: relative; height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 48px; padding: 0 72px; background: #5b21b6; color: #fff; }}
 .og h1 {{ font-size: 66px; line-height: 1.04; text-wrap: balance; }}
 .og p {{ width: fit-content; margin-top: 28px; padding: 9px 28px 5px; border-radius: 99px; background: #f59e0b; color: #111; font-size: 32px; line-height: 1.3; white-space: nowrap; }}
-.logo {{ position: relative; display: block; height: 104px; aspect-ratio: 554/418; overflow: hidden; margin-bottom: 26px; }}
-.logo img {{ position: absolute; top: -9.09%; left: -53.79%; width: 207.58%; }}
+.logo {{ display: block; height: 132px; margin-bottom: 34px; }}
 .folha {{ height: 390px; background: #fff; border-radius: 3px; box-shadow: 0 14px 28px rgb(24 6 56 / .35); }}
 """
 
-LOGO = f'<span class="logo"><img src="{uri("images/logo/logo-negativa-branca.svg")}"></span>'
+LOGO = f'<img class="logo" src="{uri("images/logo/mao-empilhada-negativa.svg")}">'
 
 
 def og(titulo, etiqueta, visual):

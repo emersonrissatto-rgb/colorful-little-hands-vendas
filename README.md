@@ -70,7 +70,7 @@ O contato de privacidade fica em `src/data/privacy.ts`.
 - `index.html`: modelo do HTML; o build troca os valores de cada página
 - `src/styles/clh-tokens.css`: design system (tokens e componentes)
 - `docs/design-system.md`: tokens, variantes de logo, contrastes e regras
-- `public/images/logo/`: logo em paths (principal, negativa, mono preta, ícone)
+- `public/images/logo/`: logo "mão pintada" em paths e ícones do site
 - `public/images/vendas/`: capas dos livros e fotos do kit
 - `public/images/paginas/`: as 10 páginas reais da amostra, tiradas do PDF.
   Se o PDF mudar, gerar de novo. `capivara-1.webp` e as outras com nome de
