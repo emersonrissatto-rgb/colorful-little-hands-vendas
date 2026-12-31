@@ -113,24 +113,10 @@
   color: var(--clh-ink-soft);
 }
 
-/* Logo: a moldura corta a margem vazia do arquivo (desenho em 298,38 554x418) */
-.clh-logo {
-  position: relative;
-  display: block;
-  flex: none;
-  height: 3.75rem;
-  aspect-ratio: 554 / 418;
-  overflow: hidden;
-}
-
-.clh-logo img {
-  position: absolute;
-  top: -9.09%;
-  left: -53.79%;
-  width: 207.58%;
-  max-width: none;
-  height: auto;
-}
+/* Logo horizontal: 44px, 52px no computador, 36px (reduzida) abaixo de 360px.
+   Respiro em volta: um terço da altura (o H de HANDS). */
+.clh-logo { display: block; flex: none; }
+.clh-logo img { display: block; width: auto; max-width: none; height: 2.75rem; }
 
 /* Botões */
 .clh-btn {
@@ -187,8 +173,8 @@
 .clh-header .clh-wrap {
   display: flex;
   align-items: center;
-  gap: 2rem;
-  padding-block: 0.75rem;
+  gap: 1rem;
+  padding-block: 1.25rem;
 }
 
 .clh-header nav { display: none; }
@@ -273,12 +259,13 @@
   aspect-ratio: 1 / 0.92;
 }
 
-/* O "C" da logo, na mesma geometria, em tom sobre tom */
+/* Círculo em tom sobre tom atrás do leque */
 .clh-fan::before {
   content: "";
   position: absolute;
-  inset: -4% -4% -10%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='32 66 380 380'%3E%3Cpath d='M336.4 370.9A150 150 0 1 1 336.4 141.1' fill='none' stroke='%234b1b95' stroke-width='76' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  inset: -1% 2% -5%;
+  border-radius: 50%;
+  background-color: var(--clh-purple-deep);
 }
 
 .clh-fan > * { position: absolute; }
@@ -590,6 +577,7 @@
   text-align: center;
 }
 .clh-404 .clh-lead { margin-top: 0; }
+.clh-404 .clh-logo { margin-bottom: 0.5rem; }
 
 /* Produto no celular: a capa abre a página, pequena para o botão não descer muito */
 @media (max-width: 959px) {
@@ -597,6 +585,10 @@
   .clh-hero-book .clh-hero-art, .clh-hero-kit .clh-hero-art { order: -1; }
   .clh-hero-book .clh-hero-art img { width: min(42vw, 16rem); }
   .clh-hero-kit .clh-hero-art img { width: min(66vw, 24rem); }
+}
+
+@media (max-width: 359px) {
+  .clh-logo img { height: 2.25rem; }
 }
 
 @media (min-width: 480px) {
@@ -616,9 +608,10 @@
   .clh-mobile-bar { display: none; }
   .clh-cookies .clh-wrap { grid-template-columns: 1fr auto; align-items: center; gap: 2rem; }
   .clh-cookies .clh-btn { min-width: 8rem; }
+  .clh-header .clh-wrap { gap: 2rem; }
   .clh-header nav { display: flex; gap: 2rem; margin-left: auto; }
   .clh-header-cta { margin-left: 0; }
-  .clh-logo { height: 4.25rem; }
+  .clh-logo img { height: 3.25rem; }
   .clh-sample-head { grid-template-columns: minmax(0, 1fr) min(27rem, 50%); align-items: center; gap: 3rem; }
   .clh-sheets-scroll { max-width: calc(72rem + 2 * var(--clh-gutter)); margin-inline: auto; overflow: visible; }
   .clh-sheets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.75rem); width: auto; padding-block: 1.5rem 0; }

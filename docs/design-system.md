@@ -1,6 +1,6 @@
 # Colorful Little Hands: design system da página de vendas
 
-Sistema enxuto construído a partir das cores reais da logo. Implementação:
+Sistema enxuto construído a partir do roxo e do âmbar da marca. Implementação:
 `src/styles/clh-tokens.css` (tokens e componentes) e `src/data/sales.ts`
 (conteúdo).
 
@@ -17,7 +17,7 @@ reais fazem o papel de ilustração; a interface em volta fica quieta.
 | `--clh-purple-border` | `#D9C9F2` | Bordas brandadas suaves |
 | `--clh-purple-wash` | `#F7F3FC` | Fundo da seção dos livros |
 | `--clh-purple-control` | `#8F6BCF` | Contorno de botão secundário (3:1 sobre branco) |
-| `--clh-amber` | `#F59E0B` | Acento/estrela: preenchimentos e botão sobre faixa roxa |
+| `--clh-amber` | `#F59E0B` | Acento: preenchimentos e botão sobre faixa roxa |
 | `--clh-amber-hover` | `#F8B43F` | Hover do botão âmbar (tint com branco) |
 | `--clh-paper` | `#FFFDF7` | Fundo da página (branco quente derivado) |
 | `--clh-white` | `#FFFFFF` | Cartões |
@@ -55,23 +55,32 @@ para nunca sobrar palavra sozinha.
 
 ## Logo: variantes e quando usar
 
-Arquivos em `public/images/logo/` (arquivos corrigidos do dono em paths —
-sem `<text>`, portanto independentes de fonte; desenho = arco roxo
-`#5B21B6` + estrela âmbar `#F59E0B` + wordmark em outline). Logotipo é
-exceção de contraste (WCAG isenta logotipos), mas mesmo assim o uso abaixo
-evita texto de logo ilegível por tamanho.
+Logo "mão pintada", de 31/12/2026: mão roxa com a ponta de cada dedo em uma cor
+e o nome em letras cheias. Arquivos em `public/images/logo/`, cópias sem
+alteração do pacote final do dono, todos em paths (sem `<text>`).
 
-| Variante | Usada em | Quando usar |
+| Arquivo | Usado em | Quando usar |
 |---|---|---|
-| `logo-principal.svg` (1150×520 empilhada, paths) | Topo e rodapé, pelo componente `BrandLogo`, que corta a margem vazia do arquivo sem alterar o SVG | Lockup principal em fundos claros/papel |
-| `logo-icone.svg` (símbolo, 512×512) | Favicon e `apple-touch-icon.png` | Avatar, favicon, marca pequena sem texto |
-| `logo-negativa-branca.svg` (empilhada branca, paths) | Disponível (`<BrandLogo negative />`) | Sobre fundos roxos/escuros em tamanho de selo |
-| `logo-mono-preta.svg` (empilhada 1 cor tinta, paths) | Arquivada para usos 1 cor | Impressão/docs em preto puro, carimbo |
-| `logo-mono-roxa.svg` | **Não copiada**: a versão do zip era `<text>` dependente de fonte | Somente quando o dono enviar a versão em paths |
-| `logo-horizontal.svg` | **Removida do repo**: versão do zip era `<text>` dependente da Baloo e renderizava errado | Não usar; aguardar horizontal em paths se precisar |
+| `mao-horizontal.svg` | Topo, rodapé e 404, pelo componente `BrandLogo` | Fundo claro, com 40px de altura ou mais |
+| `mao-horizontal-reduzida.svg` | O mesmo componente, em tela de menos de 360px | Fundo claro, de 24 a 39px de altura |
+| `mao-horizontal-negativa.svg` | Disponível | Só sobre roxo ou fundo escuro |
+| `mao-empilhada-negativa.svg` | Imagens de compartilhamento (`scripts/gerar-artes.py`) | Capa, post e selo sobre roxo, com 64px ou mais |
+| `mao-favicon.svg` | Favicon, junto de `/favicon.ico` | Só ícone de aba |
+| `mao-icone-192.png`, `-512.png`, `-maskable-512.png` | `/site.webmanifest` | Atalho na tela inicial. No iPhone, `/apple-touch-icon.png` |
 
-As demais variantes do zip original em `<text>` não foram copiadas: copiar
-somente arquivos em paths. Alt padrão: `Colorful Little Hands`.
+- **Tamanho no site:** 44px no celular, 52px a partir de 768px, 36px (reduzida)
+  abaixo de 360px. O topo tem 84px e 92px de altura, iguais aos de antes.
+- **Respiro:** a altura do H de HANDS, cerca de um terço da altura da horizontal,
+  livre nos quatro lados.
+- **Dedos** (polegar, indicador, médio, anelar, mínimo): `#F59E0B`, `#E93D8F`,
+  `#16A34A`, `#0EA5E9`, `#E5352B` no claro; `#FBBF24`, `#FF7AB8`, `#4ADE80`,
+  `#5CC8FF`, `#FF6A55` no roxo. São cores só da logo: não entram na interface.
+- **Não fazer:** esticar, girar, espelhar a mão, colorir letra por letra ou usar a
+  versão de fundo claro sobre roxo.
+- Alt padrão: `Colorful Little Hands`.
+- Arquivo de imagem alterado ganha nome novo: `/images/*` fica em cache.
+- E-mail: `/images/email/email-logo-mao.png`. A anterior, `email-logo.png`, fica
+  no ar porque há e-mails enviados que apontam para ela.
 
 ## Contraste (WCAG AA, medido sobre os pares usados)
 
@@ -89,7 +98,7 @@ somente arquivos em paths. Alt padrão: `Colorful Little Hands`.
 | Tinta sobre âmbar `#F59E0B` | Botão sobre a faixa roxa | **8,79:1** |
 
 **Evitar:** âmbar sobre branco = **2,15:1** (nunca texto pequeno; âmbar é
-preenchimento/estrela com texto tinta em cima) e âmbar/roxo sobre âmbar =
+preenchimento com texto tinta em cima) e âmbar/roxo sobre âmbar =
 4,18:1 (somente desenho grande/ícone, nunca texto corrido).
 
 ## Componentes

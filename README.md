@@ -70,14 +70,16 @@ O contato de privacidade fica em `src/data/privacy.ts`.
 - `index.html`: modelo do HTML; o build troca os valores de cada página
 - `src/styles/clh-tokens.css`: design system (tokens e componentes)
 - `docs/design-system.md`: tokens, variantes de logo, contrastes e regras
-- `public/images/logo/`: logo em paths (principal, negativa, mono preta, ícone)
+- `public/images/logo/`: logo "mão pintada" em paths e ícones do site
 - `public/images/vendas/`: capas dos livros e fotos do kit
 - `public/images/paginas/`: as 10 páginas reais da amostra, tiradas do PDF.
   Se o PDF mudar, gerar de novo. `capivara-1.webp` e as outras com nome de
   livro saem dos PDFs por `scripts/gerar-paginas.py`: só imagem leve, nunca o PDF
 - `public/images/email/`: imagens dos e-mails do Brevo (`email-logo.png`,
   `email-amostra.jpg`, `email-livros.jpg`). O site não usa, mas os e-mails já
-  enviados apontam para `/images/email/...`: não renomear, mover nem apagar
+  enviados apontam para `/images/email/...`: não renomear, mover nem apagar.
+  `email-logo-mao.png` é a logo nova (mão pintada), para os próximos e-mails;
+  `email-logo.png` é a anterior e continua no ar
 - `public/fonts/`: Baloo 2 e Nunito (licença OFL)
 
 ## Aviso de cookies
