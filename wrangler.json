@@ -7,7 +7,7 @@
     "directory": "dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/images/*", "!/*.pdf"]
+    "run_worker_first": ["/*", "!/fonts/*", "!/images/*", "!/*.pdf"]
   },
   "vars": { "REDIRECT_OLD_HOST": "on" },
   "routes": [

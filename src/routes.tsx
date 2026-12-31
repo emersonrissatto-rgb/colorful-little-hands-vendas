@@ -5,6 +5,7 @@ import {
   LIBRARY_HAS_ALL,
   OFFERS,
   brl,
+  checkoutIdFromUrl,
   drawingsOf,
   lineHref,
   lineOf,
@@ -13,7 +14,7 @@ import {
   type Offer,
 } from "./data/catalog";
 import { PRIVACY_META } from "./data/privacy";
-import { ALL_AGES, HOME_FAQS, SALES, SITE_URL, offerFaqs, type SalesFaq } from "./data/sales";
+import { ALL_AGES, HOME_FAQS, INSTAGRAM, SALES, SITE_URL, offerFaqs, type SalesFaq } from "./data/sales";
 import Home from "./pages/Home";
 import OfferPage from "./pages/OfferPage";
 import Privacy from "./pages/Privacy";
@@ -28,9 +29,36 @@ export interface Route {
   image: string;
   imageAlt: string;
   jsonLd: object[];
+  /** Tags de produto (preço, moeda, código) para Meta, Pinterest e WhatsApp. */
+  product?: Record<string, string>;
 }
 
 const HOME_IMAGE_ALT = `As capas dos ${BOOKS.length} livros de colorir da Colorful Little Hands`;
+
+const ORGANIZATION_ID = `${SITE_URL}#marca`;
+const ORGANIZATION = {
+  "@type": "Organization",
+  "@id": ORGANIZATION_ID,
+  name: SALES.brandName,
+  url: SITE_URL,
+  logo: `${SITE_URL}images/logo/mao-icone-512.png`,
+  sameAs: [INSTAGRAM.href],
+};
+
+/** Os 7 dias de garantia da Kiwify. */
+const RETURN_POLICY = {
+  "@type": "MerchantReturnPolicy",
+  applicableCountry: "BR",
+  returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+  merchantReturnDays: 7,
+  returnFees: "https://schema.org/FreeReturn",
+};
+
+/** O Google corta perto de 65 letras: título longo usa o nome curto do livro. */
+function pageTitle(offer: Offer): string {
+  const full = `${offer.title} em PDF | ${SALES.brandName}`;
+  return full.length > 65 ? `${plain(offer.name)} em PDF | ${SALES.brandName}` : full;
+}
 
 /** Migalhas do Google, iguais às da página: Início > linha > livro, ou Início > kit. */
 function crumbs(offer: Offer) {
@@ -57,27 +85,47 @@ function faqLd(faqs: SalesFaq[]) {
 function offerRoute(offer: Offer): Route {
   const image = `images/og/${offer.slug}.jpg`;
   const url = `${SITE_URL}${offer.slug}`;
+  const sku = checkoutIdFromUrl(offer.checkoutUrl)!;
+  const price = (offer.priceCents / 100).toFixed(2);
   return {
     path: offer.slug,
     element: <OfferPage offer={offer} />,
-    title: `${offer.title} em PDF | Colorful Little Hands`,
+    title: pageTitle(offer),
     description: offer.metaDescription,
     image,
     imageAlt: offer.kind === "book" ? offer.alt : offer.imageAlt,
+    product: {
+      "product:price:amount": price,
+      "product:price:currency": "BRL",
+      "product:availability": "in stock",
+      "product:condition": "new",
+      "product:brand": SALES.brandName,
+      "product:retailer_item_id": sku,
+    },
     jsonLd: [
       {
         "@context": "https://schema.org",
         "@type": "Product",
+        "@id": `${url}#produto`,
+        sku,
+        url,
+        category: "Livros de colorir em PDF",
         name: `${offer.title}: ${drawingsOf(offer)} desenhos em PDF A4`,
         description: offer.metaDescription,
         brand: { "@type": "Brand", name: SALES.brandName },
-        image: `${SITE_URL}${image}`,
+        image: [
+          `${SITE_URL}${image}`,
+          `${SITE_URL}${(offer.kind === "book" ? `${offer.cover}-720.jpg` : `${offer.image}-1080.webp`).slice(1)}`,
+        ],
         offers: {
           "@type": "Offer",
           url,
           priceCurrency: "BRL",
-          price: (offer.priceCents / 100).toFixed(2),
+          price,
           availability: "https://schema.org/InStock",
+          itemCondition: "https://schema.org/NewCondition",
+          seller: ORGANIZATION,
+          hasMerchantReturnPolicy: RETURN_POLICY,
         },
       },
       {
@@ -107,7 +155,9 @@ export const ROUTES: Route[] = [
         name: SALES.brandName,
         url: SITE_URL,
         inLanguage: "pt-BR",
+        publisher: { "@id": ORGANIZATION_ID },
       },
+      { "@context": "https://schema.org", ...ORGANIZATION },
       {
         "@context": "https://schema.org",
         "@type": "ItemList",

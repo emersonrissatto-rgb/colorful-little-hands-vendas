@@ -10,6 +10,9 @@ export default function NotFound() {
       <a href="/" className="clh-btn clh-btn-primary">
         Ir para a página inicial
       </a>
+      <a href="/#livros" className="clh-btn clh-btn-secondary">
+        Ver todos os livros
+      </a>
     </main>
   );
 }

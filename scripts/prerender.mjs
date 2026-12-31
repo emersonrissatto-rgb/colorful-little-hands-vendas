@@ -29,6 +29,7 @@ function swap(html, target, value) {
 
 const ROOT = '<div id="root"></div>';
 const JSONLD = "<!--jsonld-->";
+const PRODUCT = "<!--product-->";
 const template = readFileSync(resolve(distDir, "index.html"), "utf8");
 
 // Uma página por rota de src/routes.tsx: /capivara sai de dist/capivara.html
@@ -38,11 +39,19 @@ for (const page of pages) {
     .map((data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`)
     .join("\n    ");
   let html = swap(template, ROOT, `<div id="root">${page.html}</div>`);
+  html = swap(
+    html,
+    PRODUCT,
+    Object.entries(page.product ?? {})
+      .map(([property, value]) => `<meta property="${property}" content="${escapeHtml(value)}" />`)
+      .join("\n    "),
+  );
   html = swap(html, JSONLD, scripts);
   for (const [pattern, value] of [
     [/(<title>)[^<]*(<\/title>)/, page.title],
     [/(<meta name="description" content=")[^"]*(")/, page.description],
     [/(<link rel="canonical" href=")[^"]*(")/, page.url],
+    [/(<meta property="og:type" content=")[^"]*(")/, page.product ? "product" : "website"],
     [/(<meta property="og:title" content=")[^"]*(")/, page.title],
     [/(<meta property="og:description" content=")[^"]*(")/, page.description],
     [/(<meta property="og:url" content=")[^"]*(")/, page.url],
@@ -67,6 +76,7 @@ writeFileSync(
 
 // 404: página estática, sem JS e fora do Google
 let notFound = swap(template, ROOT, `<div id="root">${renderNotFound()}</div>`);
+notFound = swap(notFound, PRODUCT, "").replace(/\s*<meta name="robots"[^>]*>/, "");
 notFound = swap(notFound, JSONLD, '<meta name="robots" content="noindex" />')
   .replace(/<title>[^<]*<\/title>/, "<title>Página não encontrada | Colorful Little Hands</title>")
   .replace(/\s*<link rel="canonical"[^>]*>/, "")

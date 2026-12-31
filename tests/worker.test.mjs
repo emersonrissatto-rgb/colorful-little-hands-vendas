@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import worker from "../src/worker.ts";
+
+const NEW = "https://colorfullittlehands.emersonrdsgn.com.br";
+const OLD = "colorfullh.emersonrdsgn.com.br";
+const env = (status = 200) => ({
+  REDIRECT_OLD_HOST: "on",
+  ASSETS: { fetch: async () => new Response("ok", { status, headers: { "Cache-Control": "public, max-age=31536000, immutable" } }) },
+});
+
+it("endereço único com 301 em um salto", async () => {
+  for (const [from, to] of [
+    [`http://${OLD}/abc/?utm_source=x`, `${NEW}/abc?utm_source=x`],
+    [`https://${OLD}/`, `${NEW}/`],
+    [`${NEW.replace("https", "http")}/capivara`, `${NEW}/capivara`],
+    [`${NEW}/abc.html`, `${NEW}/abc`],
+    [`${NEW}/ABC`, `${NEW}/abc`],
+    [`${NEW}/index.html`, `${NEW}/`],
+    [`${NEW}//outro.site/`, `${NEW}//outro.site/`],
+  ]) {
+    const response = await worker.fetch(new Request(from), env());
+    if (from === to) assert.equal(response.status, 200, from);
+    else assert.deepEqual([response.status, response.headers.get("Location")], [301, to], from);
+  }
+});
+
+it("endereço certo, arquivos e localhost não redirecionam", async () => {
+  for (const url of [`${NEW}/`, `${NEW}/abc?utm_source=X`, `${NEW}/favicon.ico`, `${NEW}/robots.txt`, `${NEW}/sitemap.xml`, `https://${OLD}/assets/a.js`, "http://localhost:8787/abc"])
+    assert.equal((await worker.fetch(new Request(url), env())).status, 200, url);
+});
+
+it("asset que não existe nunca fica guardado no navegador", async () => {
+  const missing = await worker.fetch(new Request(`${NEW}/assets/velho.js`), env(404));
+  assert.deepEqual([missing.status, missing.headers.get("Cache-Control")], [404, "no-store"]);
+  const found = await worker.fetch(new Request(`${NEW}/assets/novo.js`), env());
+  assert.match(found.headers.get("Cache-Control"), /immutable/);
+});
