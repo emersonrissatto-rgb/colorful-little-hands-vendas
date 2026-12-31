@@ -7,15 +7,16 @@
  * com `startAnalytics` e `stopAnalytics`. Com aceite e IDs preenchidos,
  * carrega leve (stub + script async) e dispara:
  * - ViewContent ao abrir a página de um livro ou kit, com o código e o preço
- *   dele. Na home, vale a oferta em destaque (Biblioteca Completa)
+ *   dele. A home mostra vários pacotes: só o GA4 recebe, como lista
  * - AddToCart em qualquer CTA de checkout Kiwify (content_id + preço). O
  *   InitiateCheckout é da página da Kiwify, que usa o mesmo Pixel: mandar
  *   daqui também contaria dobrado
  * - Lead quando o pedido da amostra grátis é aceito, sem nenhum dado da pessoa
- * No GA4 os equivalentes são view_item, begin_checkout e generate_lead.
+ * No GA4 os equivalentes são view_item (view_item_list na home),
+ * begin_checkout e generate_lead.
  */
 
-import { OFFERS, checkoutIdFromUrl, drawingsOf } from "../data/catalog";
+import { OFFERS, checkoutIdFromUrl, drawingsOf, type Offer } from "../data/catalog";
 
 interface MetaPixelStub {
   (...args: unknown[]): void;
@@ -62,7 +63,7 @@ let active = false;
 /**
  * Cada ferramenta conta a visita uma vez só, mesmo que a pessoa aceite, retire
  * e aceite de novo. `started`: PageView/page_view já pedido. `viewed`:
- * ViewContent/view_item já pedido.
+ * ViewContent, view_item ou view_item_list já pedido.
  */
 const meta = { started: false, viewed: false };
 const ga = { started: false, viewed: false };
@@ -193,7 +194,31 @@ function trackGa(event: string, params: Record<string, unknown>) {
   }
 }
 
-export function trackViewContent(checkoutUrl: string) {
+/** O que a página mostra: uma oferta (livro ou kit) ou a lista de pacotes da home. */
+export type PageView = Offer | readonly Offer[];
+
+export function trackPageView(view: PageView) {
+  if ("kind" in view) trackViewContent(view.checkoutUrl);
+  else trackViewList(view);
+}
+
+/** Só GA4. O Pixel não recebe ViewContent aqui: a home não é de uma oferta só. */
+function trackViewList(offers: readonly Offer[]) {
+  if (!active || ga.viewed) return;
+  ga.viewed = true;
+  trackGa("view_item_list", {
+    item_list_id: "pacotes_home",
+    item_list_name: "Escolha seu pacote",
+    currency: "BRL",
+    items: offers.map((offer, index) => {
+      const id = checkoutIdFromUrl(offer.checkoutUrl)!;
+      const { name, value } = CHECKOUT_EVENTS.get(id)!;
+      return { item_id: id, item_name: name, price: value, quantity: 1, index };
+    }),
+  });
+}
+
+function trackViewContent(checkoutUrl: string) {
   const id = checkoutIdFromUrl(checkoutUrl);
   const info = id && CHECKOUT_EVENTS.get(id);
   if (!active || !info) return;

@@ -9,6 +9,8 @@ import {
   brl,
   drawingsOf,
   kitOfLine,
+  packTag,
+  perBookCents,
   singlesCents,
   type Book,
   type Kit,
@@ -134,7 +136,7 @@ export function SquareImage({
 }
 
 /** Kit: soma dos avulsos (riscada), preço e economia, nessa ordem. Livro: só o preço. */
-export function Price({ offer, large = false }: { offer: Offer; large?: boolean }) {
+export function Price({ offer }: { offer: Offer }) {
   if (offer.kind === "book") {
     return (
       <div className="clh-price">
@@ -146,7 +148,7 @@ export function Price({ offer, large = false }: { offer: Offer; large?: boolean 
   }
   const singles = singlesCents(offer);
   return (
-    <div className={`clh-price ${large ? "clh-price-large" : ""}`}>
+    <div className={"clh-price"}>
       <p>
         {offer.bookSlugs.length}
         {"\u00a0"}livros avulsos: <s>{brl(singles)}</s>
@@ -294,6 +296,38 @@ export function KitCard({ kit, extra }: { kit: Kit; extra?: string }) {
         <CheckoutLink offer={kit} label={buyLabel(kit, "Comprar o kit")} variant="primary" />
         <SiteLink href={`/${kit.slug}`} className="clh-btn clh-btn-secondary">
           Ver os livros
+        </SiteLink>
+      </div>
+    </li>
+  );
+}
+
+/** Pacote da home: compacto no celular (arte pequena ao lado), coluna no computador. */
+export function PackCard({ kit }: { kit: Kit }) {
+  const library = kit === BIBLIOTECA;
+  const tag = packTag(kit);
+  const count = kit.bookSlugs.length;
+  return (
+    <li id={library ? "biblioteca" : undefined} className={`clh-pack ${library ? "clh-pack-main clh-on-purple" : ""}`}>
+      {tag && <p className="clh-badge">{tag}</p>}
+      <SiteLink href={`/${kit.slug}`} className="clh-pack-art" tabIndex={-1} aria-hidden="true">
+        <SquareImage src={kit.image} alt="" sizes="(min-width: 960px) 330px, 92px" />
+      </SiteLink>
+      <div className="clh-pack-text">
+        <h3>
+          <SiteLink href={`/${kit.slug}`}>{kit.name}</SiteLink>
+        </h3>
+        <p>
+          {count} livros, {drawingsOf(kit)} desenhos
+        </p>
+        <p>De {kit.age}</p>
+        <p>{brl(perBookCents(kit))} por livro</p>
+      </div>
+      <Price offer={kit} />
+      <div className="clh-pack-buy">
+        <CheckoutLink offer={kit} label={buyLabel(kit, "Comprar o kit")} variant={library ? "amber" : "primary"} />
+        <SiteLink href={`/${kit.slug}`} className="clh-pack-more" aria-label={`Ver livros: ${kit.name}`}>
+          Ver livros
         </SiteLink>
       </div>
     </li>

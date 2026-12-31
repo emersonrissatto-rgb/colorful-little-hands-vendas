@@ -1,6 +1,6 @@
 /** npm test: o site de hoje e o site com livros de mentira. */
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fakeBook, fakeSoon, root, startServer } from "./ficticio.mjs";
@@ -58,6 +58,17 @@ describe("catálogo de hoje", { concurrency: true }, () => {
     for (const part of ["São 7 livros", "Ver os 7 livros", "350 desenhos", "R$ 90,30", "Economize R$ 45,40", "R$ 6,41", "Comprar os 7 livros"])
       assert.ok(home.includes(part), part);
     assert.match(text(pages["biblioteca-completa"].html), /Todos os livros da Colorful Little Hands de uma vez: os 3 pedagógicos e os 4 de personagens\./);
+  });
+
+  it("home mostra os três pacotes, com o Kit Pedagógico primeiro, e o tamanho certo da amostra", async () => {
+    const { pages } = await load([]);
+    const home = pages.home.html;
+    const block = home.slice(home.indexOf('id="kits"'), home.indexOf('id="livros"'));
+    const names = [...block.matchAll(/<h3><a [^>]*>([^<]+)/g)].map((match) => match[1]);
+    assert.deepEqual(names, ["Kit Pedagógico", "Kit Personagens", "Biblioteca Completa"]);
+    assert.match(text(block), /Para quem gostou da amostra.*Kit Pedagógico.*Kit Personagens.*Melhor custo por livro.*Biblioteca Completa/s);
+    const size = statSync(join(root, "public/amostra-gratis-10-desenhos.pdf")).size / 1e6;
+    assert.ok(text(home).includes(`cerca de ${size.toFixed(1).replace(".", ",")} MB`), `o PDF tem ${size.toFixed(2)} MB`);
   });
 
   it("toda página leva a todos os livros, kits e biblioteca, e nenhum link interno quebra", async () => {

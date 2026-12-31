@@ -451,6 +451,8 @@ export const BIBLIOTECA = defineKit({
 /** Kits, sem a biblioteca, na ordem do menu e da home. */
 export const LINE_KITS: Kit[] = [KIT_PEDAGOGICO, KIT_PERSONAGENS];
 export const KITS: Kit[] = [BIBLIOTECA, ...LINE_KITS];
+/** "Escolha seu pacote", na home: a biblioteca fecha a lista, em destaque. */
+export const PACKS: Kit[] = [...LINE_KITS, BIBLIOTECA];
 export const OFFERS: Offer[] = [...KITS, ...BOOKS];
 
 export const booksOf = (kit: Kit): Book[] => pick(kit.bookSlugs);
@@ -481,6 +483,14 @@ export function singlesCents(kit: Kit): number {
 }
 
 export const perBookCents = (kit: Kit) => Math.round(kit.priceCents / kit.bookSlugs.length);
+
+/** Etiqueta do pacote na home. Só aparece enquanto for verdade. */
+export function packTag(kit: Kit): string | null {
+  if (kit === BIBLIOTECA)
+    return LINE_KITS.every((other) => perBookCents(other) > perBookCents(kit)) ? "Melhor custo por livro" : null;
+  const sample = BOOKS.filter((book) => book.inSample);
+  return sample.length > 0 && sample.every((book) => kit.bookSlugs.includes(book.slug)) ? "Para quem gostou da amostra" : null;
+}
 
 /** "R$ 12,90" quando todos os avulsos custam o mesmo, senão "a partir de R$ 9,90". */
 export function singlesPriceText(): string {

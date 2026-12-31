@@ -6,6 +6,7 @@ import {
   BIBLIOTECA,
   BOOKS,
   KITS,
+  KIT_PEDAGOGICO,
   LINES,
   OFFERS,
   SAMPLE_PAGES,
@@ -20,12 +21,16 @@ import {
   type Offer,
 } from "./catalog";
 
+/** Última página do PDF da amostra: os livros e os preços impressos nela. */
+const samplePdf = [...booksOf(KIT_PEDAGOGICO), KIT_PEDAGOGICO].map((offer) => `${offer.slug} ${offer.priceCents}`).join("+");
+
 /** O que está escrito e desenhado em cada arte pronta. gerar-artes.py grava em artes.json. */
 export function expectedArt(): Record<string, string> {
   const slugs = (books: Book[]) => books.map((book) => book.slug).sort().join("+");
   const content = (offer: Offer) =>
     offer.kind === "kit" ? `${slugs(booksOf(offer))} ${drawingsOf(offer)}` : `${offer.slug} ${offer.drawings}`;
   return Object.fromEntries([
+    ["pdf/amostra", samplePdf],
     ["og/home", slugs(BOOKS)],
     ...OFFERS.map((offer) => [`og/${offer.slug}`, content(offer)]),
     ...KITS.map((kit) => [`vendas/${kit.slug}`, content(kit)]),
@@ -105,7 +110,7 @@ export function validateCatalog({
   for (const [name, content] of Object.entries(expectedArt()))
     check(
       art[name] === content,
-      `arte desatualizada: images/${name} (rode npm run artes; as do dono, ver README)`,
+      `arte desatualizada: ${name} (rode npm run artes; as do dono, ver README)`,
     );
   return problems;
 }

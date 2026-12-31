@@ -42,7 +42,9 @@ rodapé, grades, dúvidas, sitemap, dados do Google e eventos se ajustam sozinho
    tudo, o site para de dizer "todos os livros" sozinho.
 5. **Artes:** `npm run artes` refaz as imagens de compartilhamento e as capas dos
    kits que mudaram. A do Kit Pedagógico é montagem do dono: trocar o arquivo e
-   rodar `npm run artes -- --conferida vendas/kit-pedagogico`.
+   rodar `npm run artes -- --conferida vendas/kit-pedagogico`. O mesmo comando refaz
+   a última página do PDF da amostra se livro ou preço do Kit Pedagógico mudar. Se
+   o arquivo mudar de tamanho, `npm test` pede para acertar `sampleNote`.
 6. `npm test && npm run build`. O build para e diz o motivo se houver checkout ou
    endereço repetido, imagem faltando, preço incoerente, livro sem linha, número
    errado no texto ou arte desatualizada.
@@ -146,7 +148,8 @@ direto pelo `gtag.js`, sem GTM. O site dispara (ver `src/lib/analytics.ts`):
 
 | Ação | Meta Pixel | GA4 | Valor |
 |---|---|---|---|
-| Abrir livro ou kit | `ViewContent` | `view_item` | O preço e o código daquela oferta. Na home, a Biblioteca (44,90, `PvDxxPm`) |
+| Abrir livro ou kit | `ViewContent` | `view_item` | O preço e o código daquela oferta |
+| Abrir a home | nada além do `PageView` | `view_item_list` | Os pacotes de "Escolha seu pacote" (`pacotes_home`), com código e preço de cada um |
 | Clicar em qualquer CTA Kiwify | `AddToCart` | `begin_checkout` | Preço da oferta clicada, com `content_ids` (código da Kiwify) e `content_name`, vindos de `catalog.ts` |
 | Pedir a amostra (só quando o Brevo aceita o envio) | `Lead` | `generate_lead` | `content_category: amostra_gratis` |
 
@@ -154,7 +157,8 @@ O mesmo Pixel está nos produtos da Kiwify, e a página de compra dela já manda
 `InitiateCheckout` ao abrir. Por isso o site manda `AddToCart` no clique: **não
 voltar para `InitiateCheckout`**, senão a Meta conta dobrado.
 
-`/privacidade` e `/amostra-gratis` não mandam `ViewContent` nem `view_item`.
+`/privacidade` e `/amostra-gratis` não mandam nenhum desses. A home não manda
+`ViewContent` nem `view_item`, porque mostra três pacotes e não uma oferta só.
 
 O `page_view` sai sozinho do `gtag("config")`: não criar outro no código. A
 medição otimizada do GA4 está ligada e soma eventos próprios (`scroll`,
