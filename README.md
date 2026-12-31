@@ -57,7 +57,7 @@ Publicar sempre a partir da `main`, depois do merge.
 Configuração única em `src/data/sales.ts` → `SALES.analytics`:
 
 - `gaMeasurementId`: GA4 da Colorful, **ligado** (`G-DSRZWZW6HV`).
-- `metaPixelId`: ID do Meta Pixel (só números). **Vazio**, ainda não existe.
+- `metaPixelId`: Pixel da Meta da Colorful, **ligado** (`1532324778749041`).
 
 ID vazio = o script daquela ferramenta não carrega e nada dispara. O GA4 entra
 direto pelo `gtag.js`, sem GTM. O site dispara (ver `src/lib/analytics.ts`):
@@ -81,14 +81,27 @@ medição otimizada do GA4 está ligada e soma eventos próprios (`scroll`,
    `epn.value` o valor e `pr1` o item. O GA4 junta eventos por até 5 segundos.
 3. O `generate_lead` sai no envio do formulário: simular a resposta do Brevo,
    para não criar cadastro de teste.
-4. Para o Pixel, usar um `metaPixelId` de teste e nunca commitar assim.
+4. Para o Pixel, interceptar também `www.facebook.com/tr`: `ev` é o evento,
+   `cd[content_ids]`, `cd[value]` e `cd[currency]` são os dados.
+5. A CSP faz parte da proteção do e-mail (abaixo): testar com ela aplicada.
 
 O e-mail da pessoa nunca vai nos eventos. Os painéis têm coletas automáticas
 que leem campos de formulário, e elas devem ficar desligadas:
 
 - GA4: Administrador, Coleta de dados, dados fornecidos pelo usuário. Estava
   ligada em 31/12/2026. Nos testes nada saiu, mas o Google pode mudar isso.
-- Meta: correspondência avançada automática.
+- Meta: correspondência avançada automática. Estava desligada em 31/12/2026.
+
+No Pixel, três proteções que não podem sair:
+
+- `fbq("set", "autoConfig", false, ID)` antes do `init` desliga os eventos
+  automáticos de botão e formulário.
+- A CSP libera só `/en_US/fbevents.js`, `/signals/config/` e
+  `/signals/plugins/` de `connect.facebook.net`. **Não liberar o domínio
+  inteiro:** no clique do botão, o Pixel lê o e-mail digitado e tenta mandar uma
+  consulta cifrada feita com ele para `/signals/pdl/query`, mesmo com o
+  `autoConfig` desligado. O aviso de CSP no console nessa hora é esperado.
+- `fbq.disablePushState = true` evita um `PageView` a mais por clique em âncora.
 
 ### Barra fixa do celular
 

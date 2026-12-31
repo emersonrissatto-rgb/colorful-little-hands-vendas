@@ -10,10 +10,20 @@
  * No GA4 os equivalentes são view_item, begin_checkout e generate_lead.
  */
 
+interface MetaPixelStub {
+  (...args: unknown[]): void;
+  callMethod?: { apply(self: unknown, args: IArguments): void };
+  push: unknown;
+  loaded: boolean;
+  version: string;
+  queue: IArguments[];
+  disablePushState?: boolean;
+}
+
 declare global {
   interface Window {
-    fbq?: ((...args: unknown[]) => void) & { queue?: unknown[][] };
-    _fbq?: Window["fbq"];
+    fbq?: MetaPixelStub;
+    _fbq?: MetaPixelStub;
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
   }
@@ -49,21 +59,27 @@ export function checkoutIdFromUrl(url: string | null | undefined): string | null
 let loaded = false;
 
 function loadMetaPixel(id: string) {
-  // Stub oficial leve: enfileira as chamadas até o fbevents.js carregar.
-  const fbq = function (this: unknown, ...args: unknown[]) {
-    (fbq as Window["fbq"] & { queue: unknown[][] }).queue =
-      (fbq as Window["fbq"] & { queue?: unknown[][] }).queue ?? [];
-    (fbq as Window["fbq"] & { queue: unknown[][] }).queue.push(args);
-  } as Window["fbq"] & { queue: unknown[][]; loaded?: boolean; version?: string };
-  fbq.queue = [];
+  // Mesmo stub do código oficial da Meta. Antes de o fbevents.js carregar, as
+  // chamadas entram na fila; depois, `callMethod` as entrega. Sem ele, os
+  // eventos feitos após o carregamento ficam parados na fila.
+  const fbq = function () {
+    if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+    else fbq.queue.push(arguments);
+  } as unknown as MetaPixelStub;
+  fbq.push = fbq;
   fbq.loaded = true;
   fbq.version = "2.0";
+  fbq.queue = [];
+  // Página única: sem isto, cada clique em âncora (#amostra) conta outro PageView.
+  fbq.disablePushState = true;
   window.fbq = fbq;
   window._fbq = fbq;
   const script = document.createElement("script");
   script.async = true;
   script.src = "https://connect.facebook.net/en_US/fbevents.js";
   document.head.appendChild(script);
+  // Antes do init: desliga os eventos automáticos, que leem botões e formulários.
+  fbq("set", "autoConfig", false, id);
   fbq("init", id);
   fbq("track", "PageView");
 }
