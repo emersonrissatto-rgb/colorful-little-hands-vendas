@@ -43,9 +43,9 @@ O contato de privacidade fica em `src/data/privacy.ts`.
   O Web Analytics da Cloudflare, ligado no painel, já está liberado.
   Script de terceiro novo precisa ser liberado na CSP desse arquivo.
 - `dist/404.html`: gerado no build; endereço que não existe responde 404.
-- `src/worker.ts`: 301 do endereço antigo (`colorfullh.`) para o novo, com
-  caminho e parâmetros. `/images`, `/assets`, `/fonts` e os PDFs não
-  redirecionam: e-mails enviados e a última página da amostra usam o antigo.
+- `src/worker.ts`: 301 do endereço antigo (`colorfullh.`) para o novo e de http
+  para https, num salto só, com caminho e parâmetros. `/images`, `/assets`,
+  `/fonts` e os PDFs não redirecionam: e-mails enviados e a última página da amostra usam o antigo.
   **Não remover o domínio antigo.** Para desligar o 301, trocar
   `REDIRECT_OLD_HOST` para `off` no `wrangler.json` e publicar.
 - `dist/sitemap.xml`: gerado no build, com todas as rotas.
