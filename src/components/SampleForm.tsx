@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, CircleAlert, MailCheck } from "lucide-react";
 import { SALES } from "../data/sales";
 import { trackLeadAmostra } from "../lib/analytics";
+import SiteLink from "./SiteLink";
 
 type Status = "idle" | "sending" | "invalid" | "failed" | "success";
 
@@ -133,7 +134,7 @@ export default function SampleForm() {
             {!sending && <ArrowRight size={19} aria-hidden />}
           </button>
           <p id="amostra-uso" className="clh-note">
-            {SALES.sampleEmailUse} <a href="/privacidade">Política de&nbsp;privacidade</a>
+            {SALES.sampleEmailUse} <SiteLink href="/privacidade">Política de&nbsp;privacidade</SiteLink>
           </p>
         </form>
       )}

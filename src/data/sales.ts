@@ -1,28 +1,23 @@
 /**
- * Conteúdo do site de vendas (Kit Pedagógico para Colorir).
- *
- * Edite por aqui: textos, preços, garantia, FAQ, imagens e links do checkout.
- * O JSON-LD (Product e FAQPage) sai destes mesmos dados no build, então preço
- * e perguntas nunca ficam diferentes entre a página e o Google.
- * Title, description e Open Graph ficam no index.html.
+ * Textos comuns do site: abertura, amostra, dúvidas, garantia e rodapé.
+ * Livros, kits, preços e links da Kiwify ficam em catalog.ts.
+ * Title, description e Open Graph de cada página ficam em src/routes.tsx.
+ * O JSON-LD sai destes mesmos dados no build, então preço e perguntas nunca
+ * ficam diferentes entre a página e o Google.
  */
-
-export interface SalesBook {
-  title: string;
-  age: string;
-  body: string;
-  price: string;
-  checkoutUrl: string;
-  cover: string;
-  alt: string;
-}
+import { drawingsOf, type Offer } from "./catalog";
 
 export interface SalesFaq {
   question: string;
   answer: string;
 }
 
-export const SITE_URL = "https://colorfullh.emersonrdsgn.com.br/";
+export const SITE_URL = "https://colorfullittlehands.emersonrdsgn.com.br/";
+
+export const INSTAGRAM = {
+  label: "@colorfullittlehandsbr",
+  href: "https://www.instagram.com/colorfullittlehandsbr/",
+};
 
 export const SALES = {
   brandName: "Colorful Little Hands",
@@ -34,24 +29,16 @@ export const SALES = {
     gaMeasurementId: "G-DSRZWZW6HV",
   },
 
-  productName: "Desenhos para colorir e imprimir em casa, sem tela e sem\u00a0frustração",
+  heroTitle: "Desenhos para colorir e imprimir em casa, sem tela e sem\u00a0frustração",
   tagline:
-    "São 150 desenhos grandes, de traço grosso, em 3 livros de PDF: alfabeto, formas e números, e colorir por números. Para crianças de 3\u00a0a\u00a07\u00a0anos.",
-  heroCtaLabel: "Quero o kit por R$\u00a024,90",
+    "São 7 livros em PDF com desenhos grandes e traço grosso: alfabeto, números, capivara, axolote, comidinhas e carrinhos. Para crianças de 3\u00a0a\u00a07\u00a0anos.",
+  heroSampleLabel: "Quero 10 desenhos grátis",
   heroFacts: ["Pix, cartão ou boleto", "PDFs no seu e-mail", "7\u00a0dias de garantia"],
-
-  // Preço do kit. O valor riscado é a soma dos 3 avulsos (3 x R$ 12,90).
-  singlesLabel: "3\u00a0livros avulsos:",
-  singlesTotal: "R$\u00a038,70",
-  kitLabel: "No\u00a0kit:",
-  savingsLabel: "Economize R$\u00a013,80",
-  priceLabel: "R$\u00a024,90",
-  priceValue: "24.90",
 
   // Amostra grátis: as 10 páginas reais de dentro do PDF (páginas 2 a 11).
   sampleTitle: "Imprima 10 desenhos grátis e teste em\u00a0casa",
   sampleBody:
-    "São páginas de verdade dos 3 livros. Deixe seu e-mail, receba o PDF e veja se a criança gosta antes de comprar o\u00a0kit.",
+    "São páginas de verdade dos 3 livros pedagógicos. Deixe seu e-mail, receba o PDF e veja se a criança gosta antes de\u00a0comprar.",
   sampleCtaLabel: "Quero a amostra grátis",
   // Formulário "Amostra grátis" do Brevo. Ele confirma o endereço e manda o PDF.
   sampleFormUrl:
@@ -66,7 +53,7 @@ export const SALES = {
   sampleSuccessTitle: "Quase lá! Confirme no seu email para receber os\u00a0desenhos.",
   sampleSuccessHint:
     "Abra a mensagem que mandamos e toque no botão de confirmar. Não achou? Olhe também no spam e em promoções.",
-  sampleNote: "PDF em A4, 12\u00a0páginas, cerca de 1,6\u00a0MB",
+  sampleNote: "PDF em A4, 12\u00a0páginas, cerca de 1,5\u00a0MB",
   samplePages: [
     "Letra C com uma capivara sentada",
     "Letra L com um leão",
@@ -83,43 +70,11 @@ export const SALES = {
     alt,
   })),
 
-  booksTitle: "Três livros, um para cada\u00a0fase",
-  booksBody: "Cada livro tem 50 desenhos em PDF A4. Leve os três no kit ou escolha um só.",
-  books: [
-    {
-      title: "ABC Animais e Coisas",
-      age: "3 a 5 anos",
-      body: "O alfabeto em letras bem grandes, cada uma com um desenho que começa com ela. A de abelha, C de capivara, O de onça.",
-      price: "R$\u00a012,90",
-      checkoutUrl: "https://pay.kiwify.com.br/Klv55cT",
-      cover: "/images/vendas/capa-abc",
-      alt: "Capa do livro ABC Animais e Coisas, com abelha, baleia e capivara",
-    },
-    {
-      title: "Formas, Letras e\u00a0Números",
-      age: "3 a 5 anos",
-      body: "Formas que viram desenho, números de 1 a 10 com a quantidade certinha, vogais, grande e pequeno, dentro e fora.",
-      price: "R$\u00a012,90",
-      checkoutUrl: "https://pay.kiwify.com.br/Ihul0im",
-      cover: "/images/vendas/capa-formas",
-      alt: "Capa do livro Meu Primeiro Livro: Formas, Letras e Números, com sol, triângulo, quadrado, coração e estrela sorrindo",
-    },
-    {
-      title: "Colorir por\u00a0Números",
-      age: "4 a 7 anos",
-      body: "Páginas numeradas de 1 a 5 com guia de cores. A criança segue a legenda sozinha e treina número, cor e atenção.",
-      price: "R$\u00a012,90",
-      checkoutUrl: "https://pay.kiwify.com.br/l2Ky5YC",
-      cover: "/images/vendas/capa-numeros",
-      alt: "Capa do livro Colorir por Números: Animais e Veículos, com leão, peixe e carrinho",
-    },
-  ] as SalesBook[],
-
   insideTitle: "Desenho grande e traço grosso, para a mãozinha\u00a0acertar",
   // Montagem do dono, com as páginas reais do sol e do leão nas telas.
   insideImage: "/images/vendas/por-dentro-kit",
   insideImageAlt:
-    "Por dentro do kit: três tablets com a letra C e uma capivara, um sol sorrindo e um leão para colorir por números. Na mesa, folhas com tartaruga, elefante e foguete",
+    "Por dentro do Kit Pedagógico: três tablets com a letra C e uma capivara, um sol sorrindo e um leão para colorir por números. Na mesa, folhas com tartaruga, elefante e foguete",
   insideFacts: [
     {
       title: "Uma atividade por página",
@@ -143,7 +98,7 @@ export const SALES = {
     },
     {
       title: "Abra o seu e-mail",
-      body: "Os 3 PDFs chegam depois da confirmação do pagamento.",
+      body: "O acesso aos PDFs chega depois da confirmação do pagamento.",
     },
     {
       title: "Imprima e entregue os lápis",
@@ -151,71 +106,82 @@ export const SALES = {
     },
   ],
 
-  offerTitle: "Leve os 3 livros no kit\u00a0completo",
-  offerItems: [
-    "150 desenhos em PDF A4",
-    "ABC, Formas e Colorir por Números",
-    "7\u00a0dias de garantia pela Kiwify",
-  ],
-  offerImage: "/images/vendas/anuncio-kit",
-  offerImageAlt:
-    "Kit Pedagógico para Colorir: os 3 livros em tablets e folhas com dinossauro, foguete e borboleta. 150 desenhos, 3 livros em PDF A4",
-  offerCtaLabel: "Comprar o kit completo",
-  offerNote: "Pague com Pix, cartão ou boleto. Você recebe os 3 PDFs por e-mail depois da confirmação do pagamento. Não tem frete.",
+  offerNote:
+    "Pague com Pix, cartão ou boleto. Os PDFs chegam por e-mail depois da confirmação do pagamento. Não tem\u00a0frete.",
 
   guaranteeTitle: "7 dias de garantia",
   guaranteeBody:
-    "Se não gostar, peça o reembolso pela Kiwify dentro do prazo e devolvemos seu dinheiro.",
+    "Se não gostar, peça o reembolso pela Kiwify dentro do prazo e devolvemos seu\u00a0dinheiro.",
 
   faqTitle: "Dúvidas frequentes",
-  faqs: [
-    {
-      question: "O kit é físico ou digital?",
-      answer:
-        "É 100% digital: você recebe os livros em PDF A4 e imprime em casa ou na escola, quantas vezes quiser. Não tem frete.",
-    },
-    {
-      question: "Como recebo depois de pagar?",
-      answer:
-        "Logo após a confirmação do pagamento, o acesso aos PDFs é liberado na área de membros e enviado para o seu e-mail. Com Pix, a liberação é praticamente imediata. Com boleto, é preciso esperar a compensação.",
-    },
-    {
-      question: "Posso imprimir mais de uma vez?",
-      answer:
-        "Pode. O arquivo é seu: imprima para irmãos, para a turma inteira ou de novo quando a criança quiser refazer o desenho favorito.",
-    },
-    {
-      question: "Preciso de impressora colorida?",
-      answer:
-        "Não. Os desenhos são em preto e branco, feitos para imprimir em qualquer impressora doméstica ou da escola, em folha A4 comum.",
-    },
-    {
-      question: "Para que idade é cada livro?",
-      answer:
-        "ABC Animais e Coisas e Formas, Letras e Números são para 3 a 5 anos. Colorir por Números é para 4 a 7 anos, quando a criança já reconhece os números e segue a legenda de cores sozinha.",
-    },
-    {
-      question: "Meu filho ainda sai do contorno. Serve para ele?",
-      answer:
-        "Serve justamente por isso: os desenhos são grandes e o traço é bem grosso, o que ajuda a mãozinha a ficar dentro das formas e terminar a página sem frustração.",
-    },
-    {
-      question: "Posso testar antes de comprar?",
-      answer:
-        "Pode: peça a amostra grátis com 10 desenhos dos 3 livros. O PDF chega por e-mail, depois que você confirma o endereço. Imprima e veja se combina com seu pequeno antes de decidir.",
-    },
-    {
-      question: "E se eu não gostar?",
-      answer:
-        "Você tem 7 dias de garantia. Se não for o que esperava, é só pedir o reembolso dentro do prazo.",
-    },
-  ] as SalesFaq[],
 
   footerNote:
-    "Colorful Little Hands © 2026. Kit digital em PDF, não é livro físico. Ilustrações produzidas com auxílio de ferramentas digitais e revisadas manualmente, página por página.",
-
-  // Checkout do kit na Kiwify (Pix, cartão e boleto).
-  checkoutUrl: "https://pay.kiwify.com.br/JDhKajU",
+    "Colorful Little Hands © 2026. Livros digitais em PDF, não são livros físicos. Ilustrações criadas com ajuda de inteligência artificial e revisadas por nós, página por página.",
+  footerLicense:
+    "Licença de impressão: imprima quantas cópias quiser para as suas crianças ou para a sua turma.",
 };
 
-export const SALES_CHECKOUT_URL = SALES.checkoutUrl;
+const FAQ = {
+  digital: {
+    question: "Os livros são físicos ou digitais?",
+    answer:
+      "São 100% digitais: você recebe os livros em PDF A4 e imprime em casa ou na escola, quantas vezes quiser. Não tem frete.",
+  },
+  receive: {
+    question: "Como recebo depois de pagar?",
+    answer:
+      "Logo após a confirmação do pagamento, o acesso aos PDFs é liberado na área de membros e enviado para o seu e-mail. Com Pix, a liberação é praticamente imediata. Com boleto, é preciso esperar a compensação.",
+  },
+  reprint: {
+    question: "Posso imprimir mais de uma vez?",
+    answer:
+      "Pode. O arquivo é seu: imprima para irmãos, para a turma inteira ou de novo quando a criança quiser refazer o desenho favorito.",
+  },
+  printer: {
+    question: "Preciso de impressora colorida?",
+    answer:
+      "Não. Os desenhos são em preto e branco, feitos para imprimir em qualquer impressora doméstica ou da escola, em folha A4 comum.",
+  },
+  ages: {
+    question: "Para que idade é cada livro?",
+    answer:
+      "ABC Animais e Coisas, Formas, Letras e Números e Carrinhos Heróis da Cidade são para 3 a 5 anos. Capivara e Amigos do Brasil, Axolote Fofo com o Lote e Turma Squish BR são para 3 a 6 anos. Colorir por Números é para 4 a 7 anos, quando a criança já reconhece os números e segue a legenda de cores sozinha.",
+  },
+  outline: {
+    question: "Meu filho ainda sai do contorno. Serve para ele?",
+    answer:
+      "Serve justamente por isso: os desenhos são grandes e o traço é bem grosso, o que ajuda a mãozinha a ficar dentro das formas e terminar a página sem frustração.",
+  },
+  sample: {
+    question: "Posso testar antes de comprar?",
+    answer:
+      "Pode: peça a amostra grátis com 10 desenhos dos 3 livros pedagógicos. O PDF chega por e-mail, depois que você confirma o endereço. Imprima e veja se combina com seu pequeno antes de decidir.",
+  },
+  refund: {
+    question: "E se eu não gostar?",
+    answer:
+      "Você tem 7 dias de garantia. Se não for o que esperava, é só pedir o reembolso dentro do prazo.",
+  },
+} satisfies Record<string, SalesFaq>;
+
+export const HOME_FAQS: SalesFaq[] = [
+  FAQ.digital,
+  FAQ.receive,
+  FAQ.reprint,
+  FAQ.printer,
+  FAQ.ages,
+  FAQ.outline,
+  FAQ.sample,
+  FAQ.refund,
+];
+
+export function offerFaqs(offer: Offer): SalesFaq[] {
+  const age: SalesFaq =
+    offer.kind === "kit"
+      ? FAQ.ages
+      : {
+          question: "Para que idade é este livro?",
+          answer: `${offer.title} é para crianças de ${offer.age}. São ${drawingsOf(offer)} desenhos, com traço grosso.`,
+        };
+  return [FAQ.digital, FAQ.receive, FAQ.reprint, FAQ.printer, age, FAQ.sample, FAQ.refund];
+}

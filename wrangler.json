@@ -1,12 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "colorful-little-hands-vendas",
+  "main": "src/worker.ts",
   "compatibility_date": "2024-03-20",
   "assets": {
     "directory": "dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/*", "!/assets/*", "!/fonts/*", "!/images/*", "!/*.pdf"]
   },
+  "vars": { "REDIRECT_OLD_HOST": "on" },
   "routes": [
+    { "pattern": "colorfullittlehands.emersonrdsgn.com.br", "custom_domain": true },
     { "pattern": "colorfullh.emersonrdsgn.com.br", "custom_domain": true }
   ]
 }

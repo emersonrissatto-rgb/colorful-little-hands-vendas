@@ -1,5 +1,5 @@
-import BrandLogo from "../components/BrandLogo";
 import CookieNotice from "../components/CookieNotice";
+import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import { PRIVACY_CONTACT, PRIVACY_META } from "../data/privacy";
 import { openCookiePreferences } from "../lib/consent";
@@ -13,14 +13,7 @@ export default function Privacy() {
       </a>
       <CookieNotice />
 
-      <header className="clh-header">
-        <div className="clh-wrap">
-          <BrandLogo />
-          <a href="/" className="clh-header-cta">
-            Voltar ao site
-          </a>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="conteudo" tabIndex={-1} className="clh-wrap clh-policy">
         <h1 className="clh-heading">Política de&nbsp;privacidade</h1>
@@ -58,6 +51,11 @@ export default function Privacy() {
         <button type="button" className="clh-btn clh-btn-secondary" onClick={openCookiePreferences}>
           Preferências de cookies
         </button>
+
+        <p>
+          Se você chegar por um link de campanha nosso, o nome da campanha (parâmetros “utm”) segue no endereço até a
+          página de compra da Kiwify. Ele não identifica&nbsp;você.
+        </p>
 
         <h2>Quando você compra</h2>
         <p>

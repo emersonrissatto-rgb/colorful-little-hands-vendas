@@ -6,13 +6,16 @@
  * Nada carrega sem o aceite de cookies: quem liga e desliga é o CookieNotice,
  * com `startAnalytics` e `stopAnalytics`. Com aceite e IDs preenchidos,
  * carrega leve (stub + script async) e dispara:
- * - ViewContent ao abrir a página (kit, R$ 24,90 BRL)
+ * - ViewContent ao abrir a página de um livro ou kit, com o código e o preço
+ *   dele. Na home, vale a oferta em destaque (Biblioteca Completa)
  * - AddToCart em qualquer CTA de checkout Kiwify (content_id + preço). O
  *   InitiateCheckout é da página da Kiwify, que usa o mesmo Pixel: mandar
  *   daqui também contaria dobrado
  * - Lead quando o pedido da amostra grátis é aceito, sem nenhum dado da pessoa
  * No GA4 os equivalentes são view_item, begin_checkout e generate_lead.
  */
+
+import { OFFERS, checkoutIdFromUrl, drawingsOf } from "../data/catalog";
 
 interface MetaPixelStub {
   (...args: unknown[]): void;
@@ -40,27 +43,18 @@ export interface AnalyticsIds {
   gaMeasurementId: string;
 }
 
-interface CheckoutEventInfo {
-  name: string;
-  value: number;
-}
+/** content_id (código Kiwify) -> nome e preço de cada oferta do catálogo. */
+const CHECKOUT_EVENTS = new Map(
+  OFFERS.map((offer) => [
+    checkoutIdFromUrl(offer.checkoutUrl)!,
+    {
+      name: offer.kind === "kit" ? `${offer.title}: ${drawingsOf(offer)} desenhos em PDF A4` : offer.title,
+      value: offer.priceCents / 100,
+    },
+  ]),
+);
 
-/** content_id (código Kiwify) -> nome e preço dos 4 produtos. */
-const CHECKOUT_EVENTS: Record<string, CheckoutEventInfo> = {
-  JDhKajU: { name: "Kit Pedagógico para Colorir: 150 desenhos em PDF A4", value: 24.9 },
-  Klv55cT: { name: "ABC Animais e Coisas", value: 12.9 },
-  Ihul0im: { name: "Meu Primeiro Livro: Formas, Letras e Números", value: 12.9 },
-  l2Ky5YC: { name: "Colorir por Números: Animais e Veículos", value: 12.9 },
-};
-
-export const KIT_CHECKOUT_ID = "JDhKajU";
 export const AMOSTRA_FILENAME = "amostra-gratis-10-desenhos.pdf";
-
-export function checkoutIdFromUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
-  const match = url.match(/pay\.kiwify\.com\.br\/([A-Za-z0-9]+)/);
-  return match ? match[1] : null;
-}
 
 /** Só fica ligado enquanto o aceite vale. Nenhum evento sai com ele desligado. */
 let active = false;
@@ -92,7 +86,7 @@ function createMetaPixel() {
   fbq.loaded = true;
   fbq.version = "2.0";
   fbq.queue = [];
-  // Página única: sem isto, cada clique em âncora (#amostra) conta outro PageView.
+  // Sem isto, cada clique em âncora (#amostra) conta outro PageView.
   fbq.disablePushState = true;
   window.fbq = fbq;
   window._fbq = fbq;
@@ -199,13 +193,14 @@ function trackGa(event: string, params: Record<string, unknown>) {
   }
 }
 
-export function trackViewContent() {
-  if (!active) return;
-  const info = CHECKOUT_EVENTS[KIT_CHECKOUT_ID];
+export function trackViewContent(checkoutUrl: string) {
+  const id = checkoutIdFromUrl(checkoutUrl);
+  const info = id && CHECKOUT_EVENTS.get(id);
+  if (!active || !info) return;
   if (!meta.viewed) {
     meta.viewed = true;
     trackMeta("ViewContent", {
-      content_ids: [KIT_CHECKOUT_ID],
+      content_ids: [id],
       content_type: "product",
       content_name: info.name,
       value: info.value,
@@ -217,17 +212,16 @@ export function trackViewContent() {
     trackGa("view_item", {
       currency: "BRL",
       value: info.value,
-      items: [{ item_id: KIT_CHECKOUT_ID, item_name: info.name, price: info.value, quantity: 1 }],
+      items: [{ item_id: id, item_name: info.name, price: info.value, quantity: 1 }],
     });
   }
 }
 
-export function trackBuyClickForUrl(url: string | null | undefined) {
-  if (!active) return;
-  const id = checkoutIdFromUrl(url) ?? KIT_CHECKOUT_ID;
-  const info = CHECKOUT_EVENTS[id];
-  const name = info?.name ?? "Produto Colorful Little Hands";
-  const value = info?.value ?? 0;
+export function trackBuyClickForUrl(url: string) {
+  const id = checkoutIdFromUrl(url);
+  const info = id && CHECKOUT_EVENTS.get(id);
+  if (!active || !info) return;
+  const { name, value } = info;
   trackMeta("AddToCart", {
     content_ids: [id],
     content_type: "product",
