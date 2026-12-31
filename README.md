@@ -78,10 +78,12 @@ O contato de privacidade fica em `src/data/privacy.ts`.
   Script de terceiro novo precisa ser liberado na CSP desse arquivo.
 - `dist/404.html`: gerado no build; endereço que não existe responde 404.
 - `src/worker.ts`: 301 do endereço antigo (`colorfullh.`) para o novo e de http
-  para https, num salto só, com caminho e parâmetros. `/images`, `/assets`,
-  `/fonts` e os PDFs não redirecionam: e-mails enviados e amostras já baixadas usam o antigo.
+  para https, e de `/abc/`, `/abc.html` e `/ABC` para `/abc`, num salto só, com os
+  parâmetros. Arquivo de `/assets` que não existe sai sem cache. `/images`, `/fonts` e os PDFs não redirecionam: e-mails enviados e amostras já baixadas usam o antigo.
   **Não remover o domínio antigo.** Para desligar o 301, trocar
   `REDIRECT_OLD_HOST` para `off` no `wrangler.json` e publicar.
+- `scripts/manter-assets.mjs`: roda no deploy e leva junto o JS e o CSS da versão que
+  está no ar, para quem abriu o site segundos antes da troca.
 - `dist/sitemap.xml`: gerado no build, com todas as rotas.
 - `netlify.toml`: só para preview no Netlify.
 

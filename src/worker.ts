@@ -1,9 +1,13 @@
 /**
- * Só redireciona, com 301 e um salto só, mantendo caminho e parâmetros (utm):
- * endereço antigo (colorfullh) -> novo, e http -> https. O resto são os
- * arquivos de dist/.
+ * Duas tarefas; o resto são os arquivos de dist/.
  *
- * /images, /assets, /fonts e os PDFs nem passam por aqui (run_worker_first no
+ * 1. Endereço único, com 301 e um salto só, mantendo os parâmetros (utm):
+ *    colorfullh -> novo, http -> https, /abc/ e /abc.html -> /abc, /ABC -> /abc.
+ * 2. Arquivo de /assets que não existe (troca de versão no ar) sai sem cache. O
+ *    _headers mandaria o navegador guardar o erro por 1 ano, e a página ficaria
+ *    sem JavaScript para aquela pessoa.
+ *
+ * /images, /fonts e os PDFs nem passam por aqui (run_worker_first no
  * wrangler.json): continuam respondendo nos dois endereços, porque e-mails já
  * enviados apontam para o antigo.
  */
@@ -16,19 +20,38 @@ interface Env {
 const OLD_HOST = "colorfullh.emersonrdsgn.com.br";
 const NEW_HOST = "colorfullittlehands.emersonrdsgn.com.br";
 
+/** Forma única do caminho de uma página: minúsculo, sem .html e sem barra no fim. */
+function pagePath(path: string): string {
+  const page = path.replace(/\.html$/i, "").replace(/\/+$/, "").replace(/^\/+/, "/").replace(/^\/index$/i, "");
+  // Com ponto é arquivo (favicon.ico, robots.txt): fica como veio.
+  return page.includes(".") ? path : page.toLowerCase() || "/";
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname.startsWith("/assets/")) {
+      const response = await env.ASSETS.fetch(request);
+      if (response.status !== 404) return response;
+      return new Response("Arquivo não encontrado", {
+        status: 404,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+
     const host = url.hostname === OLD_HOST && env.REDIRECT_OLD_HOST === "on" ? NEW_HOST : url.hostname;
     // Só os dois domínios do site: em localhost não há https.
-    const toHttps = url.protocol === "http:" && (host === NEW_HOST || host === OLD_HOST);
-    if (host !== url.hostname || toHttps) {
+    const protocol = host === NEW_HOST || host === OLD_HOST ? "https:" : url.protocol;
+    const path = pagePath(url.pathname);
+    if (host !== url.hostname || protocol !== url.protocol || path !== url.pathname) {
+      const target = new URL(url);
+      target.protocol = protocol;
+      target.hostname = host;
+      target.pathname = path;
       return new Response(null, {
         status: 301,
-        headers: {
-          Location: `https://${host}${url.pathname}${url.search}`,
-          "Cache-Control": "public, max-age=86400",
-        },
+        headers: { Location: target.href, "Cache-Control": "public, max-age=86400" },
       });
     }
     return env.ASSETS.fetch(request);
