@@ -5,6 +5,7 @@ import SiteHeader from "../components/SiteHeader";
 import SiteLink from "../components/SiteLink";
 import {
   BookGrid,
+  BookSheets,
   CheckoutLink,
   Cover,
   FaqSection,
@@ -14,13 +15,14 @@ import {
   MobileBar,
   Price,
   SampleLink,
-  SampleSheets,
+  Sheets,
   SquareImage,
 } from "../components/shop";
 import {
   BIBLIOTECA,
   KIT_PEDAGOGICO,
   KIT_PERSONAGENS,
+  booksOf,
   brl,
   drawingsOf,
   kitOf,
@@ -30,22 +32,38 @@ import {
 import { SALES, offerFaqs } from "../data/sales";
 import "../styles/clh-tokens.css";
 
-function InsideSection({ offer }: { offer: Offer }) {
-  // Só há páginas de dentro dos livros pedagógicos (as da amostra grátis).
-  const range = offer.kind === "book" ? offer.sampleRange : undefined;
-  if (range) {
+/** Páginas reais: várias do livro, ou uma de cada livro nos kits. */
+function PagesSection({ offer }: { offer: Offer }) {
+  if (offer.kind === "kit") {
     return (
-      <section className="clh-section" aria-labelledby="dentro-titulo">
+      <section id="por-dentro" className="clh-section clh-pages-kit" aria-labelledby="paginas-titulo">
         <div className="clh-wrap">
-          <h2 id="dentro-titulo" className="clh-heading">
-            Páginas de verdade deste&nbsp;livro
+          <h2 id="paginas-titulo" className="clh-heading">
+            Uma página de cada&nbsp;livro
           </h2>
-          <p className="clh-lead">Elas fazem parte da amostra grátis. Imprima e teste antes de&nbsp;comprar.</p>
         </div>
-        <SampleSheets range={range} label={`Páginas do livro ${offer.title}`} />
+        <BookSheets books={booksOf(offer)} label="Uma página de cada livro" />
       </section>
     );
   }
+  return (
+    <section id="por-dentro" className="clh-section" aria-labelledby="paginas-titulo">
+      <div className="clh-wrap">
+        <h2 id="paginas-titulo" className="clh-heading">
+          Por dentro do&nbsp;livro
+        </h2>
+        <p className="clh-lead">
+          {offer.inSample
+            ? "Páginas de verdade, que também vêm na amostra grátis. Imprima e teste antes de\u00a0comprar."
+            : `Páginas de verdade, do jeito que saem na impressora. São ${offer.drawings} desenhos como\u00a0estes.`}
+        </p>
+      </div>
+      <Sheets pages={offer.pages} label={`Páginas do livro ${offer.title}`} />
+    </section>
+  );
+}
+
+function InsideSection({ offer }: { offer: Offer }) {
   const pedagogico = offer === KIT_PEDAGOGICO;
   return (
     <section className="clh-section" aria-labelledby="dentro-titulo">
@@ -158,6 +176,8 @@ export default function OfferPage({ offer }: { offer: Offer }) {
           </div>
         </section>
 
+        {offer.kind === "book" && <PagesSection offer={offer} />}
+
         {offer.kind === "kit" && (
           <section id="livros" className="clh-section" aria-labelledby="livros-titulo">
             <div className="clh-wrap">
@@ -173,6 +193,9 @@ export default function OfferPage({ offer }: { offer: Offer }) {
             </div>
           </section>
         )}
+
+        {/* O Kit Pedagógico já mostra as páginas na montagem "Por dentro do kit". */}
+        {offer.kind === "kit" && offer !== KIT_PEDAGOGICO && <PagesSection offer={offer} />}
 
         <CrossSell offer={offer} />
         <InsideSection offer={offer} />

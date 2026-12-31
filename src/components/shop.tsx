@@ -9,6 +9,7 @@ import {
   type Book,
   type Kit,
   type Offer,
+  type Page,
 } from "../data/catalog";
 import { SALES, type SalesFaq } from "../data/sales";
 import { trackBuyClickForUrl } from "../lib/analytics";
@@ -207,21 +208,46 @@ export function KitCard({ kit, extra }: { kit: Kit; extra?: string }) {
   );
 }
 
-export function SampleSheets({ range = [0, 10], label }: { range?: [number, number]; label: string }) {
+function Sheet({ page }: { page: Page }) {
+  return (
+    <img
+      className="clh-sheet"
+      src={page.src}
+      alt={page.alt}
+      width={560}
+      height={792}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
+/** Folhas reais em fila: rolagem lateral no celular, grade no computador. */
+export function Sheets({ pages, label }: { pages: Page[]; label: string }) {
   return (
     <div className="clh-sheets-scroll" role="region" aria-label={label} tabIndex={0}>
-      <ul className="clh-sheets">
-        {SALES.samplePages.slice(...range).map((page) => (
+      <ul className="clh-sheets" data-count={pages.length}>
+        {pages.map((page) => (
           <li key={page.src}>
-            <img
-              className="clh-sheet"
-              src={page.src}
-              alt={page.alt}
-              width={560}
-              height={792}
-              loading="lazy"
-              decoding="async"
-            />
+            <Sheet page={page} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Uma página de cada livro, com o nome dele embaixo. */
+export function BookSheets({ books, label }: { books: Book[]; label: string }) {
+  return (
+    <div className="clh-sheets-scroll" role="region" aria-label={label} tabIndex={0}>
+      <ul className="clh-sheets" data-count={books.length}>
+        {books.map((book) => (
+          <li key={book.slug}>
+            <Sheet page={book.pages[0]} />
+            <SiteLink href={`/${book.slug}`} className="clh-sheet-name">
+              {book.name}
+            </SiteLink>
           </li>
         ))}
       </ul>

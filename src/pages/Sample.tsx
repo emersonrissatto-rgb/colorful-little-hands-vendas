@@ -2,7 +2,7 @@ import CookieNotice from "../components/CookieNotice";
 import SampleForm from "../components/SampleForm";
 import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
-import { KitCard, SampleSheets } from "../components/shop";
+import { KitCard, Sheets } from "../components/shop";
 import { BIBLIOTECA, KIT_PEDAGOGICO } from "../data/catalog";
 import { SALES } from "../data/sales";
 import "../styles/clh-tokens.css";
@@ -30,7 +30,7 @@ export default function Sample() {
               <SampleForm />
             </div>
           </div>
-          <SampleSheets label="As 10 páginas da amostra grátis" />
+          <Sheets pages={SALES.samplePages} label="As 10 páginas da amostra grátis" />
         </section>
 
         <section className="clh-section clh-tinted" aria-labelledby="mais-titulo">

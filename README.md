@@ -73,7 +73,8 @@ O contato de privacidade fica em `src/data/privacy.ts`.
 - `public/images/logo/`: logo em paths (principal, negativa, mono preta, ícone)
 - `public/images/vendas/`: capas dos livros e fotos do kit
 - `public/images/paginas/`: as 10 páginas reais da amostra, tiradas do PDF.
-  Se o PDF mudar, gerar de novo
+  Se o PDF mudar, gerar de novo. `capivara-1.webp` e as outras com nome de
+  livro saem dos PDFs por `scripts/gerar-paginas.py`: só imagem leve, nunca o PDF
 - `public/images/email/`: imagens dos e-mails do Brevo (`email-logo.png`,
   `email-amostra.jpg`, `email-livros.jpg`). O site não usa, mas os e-mails já
   enviados apontam para `/images/email/...`: não renomear, mover nem apagar
