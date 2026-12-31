@@ -27,11 +27,11 @@ export const SITE_URL = "https://colorfullh.emersonrdsgn.com.br/";
 export const SALES = {
   brandName: "Colorful Little Hands",
 
-  // Eventos: preencher com os IDs reais do dono.
-  // Vazios = nenhum script de rastreamento é carregado e nada dispara.
+  // Eventos: IDs reais do dono (são públicos).
+  // Vazio = o script daquela ferramenta não carrega e nada dispara.
   analytics: {
     metaPixelId: "",
-    gaMeasurementId: "",
+    gaMeasurementId: "G-DSRZWZW6HV",
   },
 
   productName: "Desenhos para colorir e imprimir em casa, sem tela e sem\u00a0frustração",

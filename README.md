@@ -56,12 +56,11 @@ Publicar sempre a partir da `main`, depois do merge.
 
 Configuração única em `src/data/sales.ts` → `SALES.analytics`:
 
-- `metaPixelId` — ID do Meta Pixel (só números).
-- `gaMeasurementId` — ID do GA4 (`G-...`).
+- `gaMeasurementId`: GA4 da Colorful, **ligado** (`G-DSRZWZW6HV`).
+- `metaPixelId`: ID do Meta Pixel (só números). **Vazio**, ainda não existe.
 
-**Vazios (estado atual) = nenhum script de tracking é carregado, nenhum evento
-dispara e nenhum erro acontece.** Quando o dono preencher os IDs reais, o site
-carrega leve (stub + script async, ver `src/lib/analytics.ts`) e dispara:
+ID vazio = o script daquela ferramenta não carrega e nada dispara. O GA4 entra
+direto pelo `gtag.js`, sem GTM. O site dispara (ver `src/lib/analytics.ts`):
 
 | Ação | Meta Pixel | GA4 | Valor |
 |---|---|---|---|
@@ -69,24 +68,27 @@ carrega leve (stub + script async, ver `src/lib/analytics.ts`) e dispara:
 | Clicar em qualquer CTA Kiwify | `InitiateCheckout` | `begin_checkout` | Kit 24,90 (`JDhKajU`); ABC, Formas e Números 12,90 (`Klv55cT`, `Ihul0im`, `l2Ky5YC`), com `content_ids` e `content_name` |
 | Pedir a amostra (só quando o Brevo aceita o envio) | `Lead` | `generate_lead` | `content_category: amostra_gratis` |
 
-### Como testar com IDs dummy (sem publicar)
+O `page_view` sai sozinho do `gtag("config")`: não criar outro no código. A
+medição otimizada do GA4 está ligada e soma eventos próprios (`scroll`,
+`form_start`, `click`). Os links de âncora (`#amostra`) não geram `page_view`.
 
-1. Em `src/data/sales.ts`, pôr temporariamente `metaPixelId: "1234567890"` e
-   `gaMeasurementId: "G-DUMMYTESTE"` (nunca commitar assim).
-2. `npm run build && npm run preview`, abrir a página no navegador.
-3. No DevTools: em Rede aparecem pedidos para `connect.facebook.net` e
-   `www.googletagmanager.com`; no Console, `window.fbq.queue` lista
-   `PageView`/`ViewContent` e, após clicar nos CTAs, `InitiateCheckout`
-   com os valores da tabela. O `Lead` sai no envio do formulário: simular a
-   resposta do Brevo, para não criar cadastro de teste. No GA4, usar o DebugView.
-4. Voltar os IDs para `""`, rebuildar e conferir que nenhum pedido de tracking
-   sai.
+### Como testar sem sujar a conta
 
-Só o dono preenche: os IDs reais do Pixel e do GA4 dele. Sem eles, nada muda
-para o visitante.
+1. `npm run build && npm run preview` e abrir a página com os pedidos para
+   `*.google-analytics.com` interceptados (Playwright `route`) ou bloqueados
+   no DevTools. O `npm run preview` não aplica a CSP de `public/_headers`.
+2. Conferir os pedidos `/g/collect`: `en` é o evento, `cu` a moeda,
+   `epn.value` o valor e `pr1` o item. O GA4 junta eventos por até 5 segundos.
+3. O `generate_lead` sai no envio do formulário: simular a resposta do Brevo,
+   para não criar cadastro de teste.
+4. Para o Pixel, usar um `metaPixelId` de teste e nunca commitar assim.
 
-O e-mail da pessoa nunca vai nos eventos. No painel do Meta, manter desligada
-a correspondência avançada automática, que lê campos de formulário.
+O e-mail da pessoa nunca vai nos eventos. Os painéis têm coletas automáticas
+que leem campos de formulário, e elas devem ficar desligadas:
+
+- GA4: Administrador, Coleta de dados, dados fornecidos pelo usuário. Estava
+  ligada em 31/12/2026. Nos testes nada saiu, mas o Google pode mudar isso.
+- Meta: correspondência avançada automática.
 
 ### Barra fixa do celular
 
