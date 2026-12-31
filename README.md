@@ -1,7 +1,15 @@
 # Colorful Little Hands — site de vendas
 
-Site separado e próprio da página de vendas do **Kit Pedagógico para Colorir**.
-A Home (`/`) é a página de vendas. `/privacidade` é a política de privacidade.
+Loja da marca: 7 livros de colorir em PDF, 2 kits e a Biblioteca Completa.
+
+| Endereço | Página |
+|---|---|
+| `/` | Amostra, Biblioteca, kits e os 7 avulsos |
+| `/biblioteca-completa`, `/kit-pedagogico`, `/kit-personagens` | Kits |
+| `/capivara`, `/axolote`, `/squish`, `/carrinhos` | Livros de personagens |
+| `/abc`, `/formas-letras-numeros`, `/colorir-por-numeros` | Livros pedagógicos |
+| `/amostra-gratis` | Pedido da amostra |
+| `/privacidade` | Política de privacidade |
 
 Fonte: código aprovado no PR #1 do repositório `Portfolio` (que permanece
 aberto e intocado por esta migração). Stack Vite + React + TypeScript,
@@ -19,7 +27,7 @@ npm run preview  # serve dist/
 ## Deploy (Cloudflare Workers)
 
 Produção em **Workers · Assets**, servindo `dist/` (ver `wrangler.json`), no
-domínio `https://colorfullh.emersonrdsgn.com.br/`. A publicação é manual, de
+domínio `https://colorfullittlehands.emersonrdsgn.com.br/`. A publicação é manual, de
 uma máquina logada na conta Cloudflare do dono (`npx wrangler login`):
 
 ```sh
@@ -35,18 +43,31 @@ O contato de privacidade fica em `src/data/privacy.ts`.
   O Web Analytics da Cloudflare, ligado no painel, já está liberado.
   Script de terceiro novo precisa ser liberado na CSP desse arquivo.
 - `dist/404.html`: gerado no build; endereço que não existe responde 404.
+- `src/worker.ts`: 301 do endereço antigo (`colorfullh.`) para o novo, com
+  caminho e parâmetros. `/images`, `/assets`, `/fonts` e os PDFs não
+  redirecionam: e-mails enviados e a última página da amostra usam o antigo.
+  **Não remover o domínio antigo.** Para desligar o 301, trocar
+  `REDIRECT_OLD_HOST` para `off` no `wrangler.json` e publicar.
+- `dist/sitemap.xml`: gerado no build, com todas as rotas.
 - `netlify.toml`: só para preview no Netlify.
 
 ## Estrutura
 
-- `src/pages/Sales.tsx`: página completa
+- `src/routes.tsx`: todas as páginas, com title, description, imagem de
+  compartilhamento e JSON-LD de cada uma
+- `src/data/catalog.ts`: livros, kits, preços, links da Kiwify e capas. Soma dos
+  avulsos, economia e total de desenhos são calculados daqui
+- `src/data/sales.ts`: textos comuns, amostra, dúvidas, rodapé e IDs de eventos
+- `src/pages/Home.tsx`, `OfferPage.tsx` (livro e kit) e `Sample.tsx`
+- `src/components/shop.tsx`: cartões, preço, botões, dúvidas e barra do celular
+- `src/lib/campaign.ts`: leva `utm_*` nos links internos e nos da Kiwify
+- `scripts/gerar-artes.py`: monta as capas do Kit Personagens e da Biblioteca e
+  as imagens de `public/images/og/`, com as capas reais
 - `src/components/SampleForm.tsx`: pedido da amostra por e-mail
 - `src/pages/Privacy.tsx` e `src/data/privacy.ts`: política, contato e data
 - `src/components/CookieNotice.tsx` e `src/lib/consent.ts`: aviso de cookies
 - `src/pages/NotFound.tsx`: página 404
-- `src/data/sales.ts`: conteúdo editável (textos, preços, links da Kiwify,
-  imagens e IDs de eventos). O JSON-LD do Google sai daqui no build
-- `index.html`: title, description e Open Graph
+- `index.html`: modelo do HTML; o build troca os valores de cada página
 - `src/styles/clh-tokens.css`: design system (tokens e componentes)
 - `docs/design-system.md`: tokens, variantes de logo, contrastes e regras
 - `public/images/logo/`: logo em paths (principal, negativa, mono preta, ícone)
@@ -87,15 +108,15 @@ direto pelo `gtag.js`, sem GTM. O site dispara (ver `src/lib/analytics.ts`):
 
 | Ação | Meta Pixel | GA4 | Valor |
 |---|---|---|---|
-| Abrir a página | `ViewContent` | `view_item` | Kit R$ 24,90 BRL (`JDhKajU`) |
-| Clicar em qualquer CTA Kiwify | `AddToCart` | `begin_checkout` | Kit 24,90 (`JDhKajU`); ABC, Formas e Números 12,90 (`Klv55cT`, `Ihul0im`, `l2Ky5YC`), com `content_ids` e `content_name` |
+| Abrir livro ou kit | `ViewContent` | `view_item` | O preço e o código daquela oferta. Na home, a Biblioteca (44,90, `PvDxxPm`) |
+| Clicar em qualquer CTA Kiwify | `AddToCart` | `begin_checkout` | Preço da oferta clicada, com `content_ids` (código da Kiwify) e `content_name`, vindos de `catalog.ts` |
 | Pedir a amostra (só quando o Brevo aceita o envio) | `Lead` | `generate_lead` | `content_category: amostra_gratis` |
 
-O mesmo Pixel está nos 4 produtos da Kiwify, e a página de compra dela já manda
+O mesmo Pixel está nos produtos da Kiwify, e a página de compra dela já manda
 `InitiateCheckout` ao abrir. Por isso o site manda `AddToCart` no clique: **não
 voltar para `InitiateCheckout`**, senão a Meta conta dobrado.
 
-A página `/privacidade` manda só `PageView` e `page_view`.
+`/privacidade` e `/amostra-gratis` não mandam `ViewContent` nem `view_item`.
 
 O `page_view` sai sozinho do `gtag("config")`: não criar outro no código. A
 medição otimizada do GA4 está ligada e soma eventos próprios (`scroll`,
@@ -136,14 +157,15 @@ No Pixel, três proteções que não podem sair:
 
 ### Barra fixa do celular
 
-Até 767 px, com "Amostra grátis" e "Kit R$ 24,90". Some na abertura, na
-amostra e na oferta, onde os mesmos botões já estão na tela.
+Até 767 px, com "Amostra grátis" e a compra da página. Some enquanto um trecho
+com `data-hide-bar` está na tela, porque ali os mesmos botões já aparecem.
 
 ## Amostra grátis (Brevo)
 
 `src/components/SampleForm.tsx` envia o e-mail para o formulário "Amostra
 grátis" do Brevo (`SALES.sampleFormUrl`). O Brevo pede a confirmação do
-endereço e só depois manda o PDF. Os outros botões de amostra levam a `#amostra`.
+endereço e só depois manda o PDF. O formulário está na home (`#amostra`)
+e em `/amostra-gratis`.
 
 - `MARKETING_CONSENT=1` só vai quando a pessoa marca o aceite de ofertas.
 - O Brevo responde sucesso até para e-mail inválido: a conferência é no site.
@@ -155,11 +177,19 @@ endereço e só depois manda o PDF. Os outros botões de amostra levam a `#amost
 
 ## Checkouts (Kiwify)
 
-- Kit completo R$ 24,90 — https://pay.kiwify.com.br/JDhKajU
-- ABC Animais e Coisas R$ 12,90 — https://pay.kiwify.com.br/Klv55cT
-- Formas, Letras e Números R$ 12,90 — https://pay.kiwify.com.br/Ihul0im
-- Colorir por Números R$ 12,90 — https://pay.kiwify.com.br/l2Ky5YC
+| Oferta | Preço | Soma dos avulsos | Link |
+|---|---|---|---|
+| Biblioteca Completa | R$ 44,90 | R$ 90,30 | https://pay.kiwify.com.br/PvDxxPm |
+| Kit Pedagógico | R$ 24,90 | R$ 38,70 | https://pay.kiwify.com.br/JDhKajU |
+| Kit Personagens | R$ 29,90 | R$ 51,60 | https://pay.kiwify.com.br/yBVfRdl |
+| Capivara | R$ 12,90 | | https://pay.kiwify.com.br/BhxZ6bT |
+| Axolote | R$ 12,90 | | https://pay.kiwify.com.br/mhGEzvx |
+| Squish | R$ 12,90 | | https://pay.kiwify.com.br/TV32bY6 |
+| Carrinhos | R$ 12,90 | | https://pay.kiwify.com.br/VBPhNqp |
+| ABC | R$ 12,90 | | https://pay.kiwify.com.br/Klv55cT |
+| Formas, Letras e Números | R$ 12,90 | | https://pay.kiwify.com.br/Ihul0im |
+| Colorir por Números | R$ 12,90 | | https://pay.kiwify.com.br/l2Ky5YC |
 
-O valor riscado na página é a soma dos 3 avulsos: 3 × R$ 12,90 = R$ 38,70.
-Kit R$ 24,90, economia de R$ 13,80. Se um preço mudar, atualizar os três em
-`src/data/sales.ts`.
+O valor riscado é sempre a soma real dos avulsos, calculada em `catalog.ts`.
+Mudou preço na Kiwify, mude lá também (o preço aparece ainda nas
+`metaDescription` e na description da home, em `routes.tsx`).

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SALES } from "../data/sales";
 import { startAnalytics, stopAnalytics, trackViewContent } from "../lib/analytics";
+import SiteLink from "./SiteLink";
 import { CONSENT_KEY, onOpenCookiePreferences, readChoice, saveChoice, type CookieChoice } from "../lib/consent";
 
 /**
@@ -8,7 +9,7 @@ import { CONSENT_KEY, onOpenCookiePreferences, readChoice, saveChoice, type Cook
  * carregam daqui, depois do aceite. Fica fora do HTML pré-renderizado, porque
  * a escolha só existe no navegador.
  */
-export default function CookieNotice({ showsProduct = false }: { showsProduct?: boolean }) {
+export default function CookieNotice({ productUrl }: { productUrl?: string }) {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<CookieChoice | null>(null);
   const [status, setStatus] = useState("");
@@ -23,7 +24,7 @@ export default function CookieNotice({ showsProduct = false }: { showsProduct?: 
       setOpen(next === null);
       if (next === "aceito") {
         startAnalytics(SALES.analytics);
-        if (showsProduct) trackViewContent();
+        if (productUrl) trackViewContent(productUrl);
       } else {
         stopAnalytics(SALES.analytics);
       }
@@ -46,7 +47,7 @@ export default function CookieNotice({ showsProduct = false }: { showsProduct?: 
       window.removeEventListener("storage", onStorage);
       offOpen();
     };
-  }, [showsProduct]);
+  }, [productUrl]);
 
   // Só leva o foco ao aviso quando a pessoa pediu para abrir.
   useEffect(() => {
@@ -83,7 +84,7 @@ export default function CookieNotice({ showsProduct = false }: { showsProduct?: 
     setChoice(next);
     if (next === "aceito") {
       startAnalytics(SALES.analytics);
-      if (showsProduct) trackViewContent();
+      if (productUrl) trackViewContent(productUrl);
     } else {
       stopAnalytics(SALES.analytics);
     }
@@ -112,7 +113,7 @@ export default function CookieNotice({ showsProduct = false }: { showsProduct?: 
             <p>
               Podemos usar cookies do Google e da Meta para medir visitas e&nbsp;anúncios?{" "}
               {choice && <>Sua escolha atual: {choice}. </>}
-              <a href="/privacidade">Política de&nbsp;privacidade</a>
+              <SiteLink href="/privacidade">Política de&nbsp;privacidade</SiteLink>
             </p>
             <div className="clh-cookies-actions">
               <button type="button" className="clh-btn clh-btn-secondary" onClick={() => choose("recusado")}>

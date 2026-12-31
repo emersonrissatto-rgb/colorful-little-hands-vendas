@@ -6,7 +6,10 @@ const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = resolve(rootDir, "dist");
 const serverEntry = resolve(rootDir, "dist-server", "entry-server.js");
 
-const { render, renderPrivacy, privacyMeta, renderNotFound, jsonLd } = await import(pathToFileURL(serverEntry).href);
+const { renderPages, renderNotFound } = await import(pathToFileURL(serverEntry).href);
+
+const escapeHtml = (value) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Troca um trecho obrigatório do HTML; falha o build se ele não existir. */
 function swap(html, target, value) {
@@ -20,32 +23,39 @@ const ROOT = '<div id="root"></div>';
 const JSONLD = "<!--jsonld-->";
 const template = readFileSync(resolve(distDir, "index.html"), "utf8");
 
-// Home
-const appHtml = render();
-const scripts = jsonLd()
-  .map((data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`)
-  .join("\n    ");
-let home = swap(template, ROOT, `<div id="root">${appHtml}</div>`);
-home = swap(home, JSONLD, scripts);
-writeFileSync(resolve(distDir, "index.html"), home, "utf8");
-
-// Privacidade: /privacidade (a Cloudflare serve privacidade.html sem a extensão)
-let privacy = swap(template, ROOT, `<div id="root">${renderPrivacy()}</div>`);
-privacy = swap(privacy, JSONLD, "");
-for (const [pattern, value] of [
-  [/(<title>)[^<]*(<\/title>)/, privacyMeta.title],
-  [/(<meta name="description" content=")[^"]*(")/, privacyMeta.description],
-  [/(<link rel="canonical" href=")[^"]*(")/, privacyMeta.url],
-  [/(<meta property="og:title" content=")[^"]*(")/, privacyMeta.title],
-  [/(<meta property="og:description" content=")[^"]*(")/, privacyMeta.description],
-  [/(<meta property="og:url" content=")[^"]*(")/, privacyMeta.url],
-  [/(<meta name="twitter:title" content=")[^"]*(")/, privacyMeta.title],
-  [/(<meta name="twitter:description" content=")[^"]*(")/, privacyMeta.description],
-]) {
-  if (!pattern.test(privacy)) throw new Error(`prerender: ${pattern} não encontrado em dist/index.html`);
-  privacy = privacy.replace(pattern, (_, before, after) => before + value + after);
+// Uma página por rota de src/routes.tsx: /capivara sai de dist/capivara.html
+const pages = renderPages();
+for (const page of pages) {
+  const scripts = page.jsonLd
+    .map((data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`)
+    .join("\n    ");
+  let html = swap(template, ROOT, `<div id="root">${page.html}</div>`);
+  html = swap(html, JSONLD, scripts);
+  for (const [pattern, value] of [
+    [/(<title>)[^<]*(<\/title>)/, page.title],
+    [/(<meta name="description" content=")[^"]*(")/, page.description],
+    [/(<link rel="canonical" href=")[^"]*(")/, page.url],
+    [/(<meta property="og:title" content=")[^"]*(")/, page.title],
+    [/(<meta property="og:description" content=")[^"]*(")/, page.description],
+    [/(<meta property="og:url" content=")[^"]*(")/, page.url],
+    [/(<meta property="og:image" content=")[^"]*(")/, page.image],
+    [/(<meta property="og:image:alt" content=")[^"]*(")/, page.imageAlt],
+    [/(<meta name="twitter:title" content=")[^"]*(")/, page.title],
+    [/(<meta name="twitter:description" content=")[^"]*(")/, page.description],
+    [/(<meta name="twitter:image" content=")[^"]*(")/, page.image],
+  ]) {
+    if (!pattern.test(html)) throw new Error(`prerender: ${pattern} não encontrado em dist/index.html`);
+    html = html.replace(pattern, (_, before, after) => before + escapeHtml(value) + after);
+  }
+  writeFileSync(resolve(distDir, `${page.path || "index"}.html`), html, "utf8");
 }
-writeFileSync(resolve(distDir, `${privacyMeta.path}.html`), privacy, "utf8");
+
+const urls = pages.map((page) => `  <url>\n    <loc>${page.url}</loc>\n  </url>`).join("\n");
+writeFileSync(
+  resolve(distDir, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+  "utf8",
+);
 
 // 404: página estática, sem JS e fora do Google
 let notFound = swap(template, ROOT, `<div id="root">${renderNotFound()}</div>`);
@@ -56,4 +66,4 @@ notFound = swap(notFound, JSONLD, '<meta name="robots" content="noindex" />')
   .replace(/\s*<script type="module"[^>]*><\/script>/, "");
 writeFileSync(resolve(distDir, "404.html"), notFound, "utf8");
 
-console.log(`prerender: ${appHtml.length} caracteres em dist/index.html, mais dist/privacidade.html e dist/404.html`);
+console.log(`prerender: ${pages.length} páginas, sitemap.xml e 404.html em dist/`);
