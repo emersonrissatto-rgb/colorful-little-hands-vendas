@@ -5,6 +5,7 @@ import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
 import {
   BookGrid,
+  BookSheets,
   CheckoutLink,
   Cover,
   FaqSection,
@@ -14,11 +15,11 @@ import {
   MobileBar,
   Price,
   SampleLink,
-  SampleSheets,
+  Sheets,
   SquareImage,
 } from "../components/shop";
 import SiteLink from "../components/SiteLink";
-import { BIBLIOTECA, BOOKS, KIT_PEDAGOGICO, KIT_PERSONAGENS, brl, drawingsOf } from "../data/catalog";
+import { BIBLIOTECA, BOOKS, KIT_PEDAGOGICO, KIT_PERSONAGENS, booksOf, brl, drawingsOf } from "../data/catalog";
 import { HOME_FAQS, SALES } from "../data/sales";
 import "../styles/clh-tokens.css";
 
@@ -88,7 +89,7 @@ export default function Home() {
               <SampleForm />
             </div>
           </div>
-          <SampleSheets label="As 10 páginas da amostra grátis" />
+          <Sheets pages={SALES.samplePages} label="As 10 páginas da amostra grátis" />
         </section>
 
         <section data-hide-bar id="biblioteca" className="clh-offer clh-on-purple" aria-labelledby="biblioteca-titulo">
@@ -162,6 +163,10 @@ export default function Home() {
               <InsideFacts />
             </div>
           </div>
+          <div className="clh-wrap clh-inside-more">
+            <h3>E por dentro dos livros de&nbsp;personagens</h3>
+          </div>
+          <BookSheets books={booksOf(KIT_PERSONAGENS)} label="Uma página de cada livro de personagens" />
         </section>
 
         <HowItWorks />

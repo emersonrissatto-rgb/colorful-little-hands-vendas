@@ -7,6 +7,11 @@
 
 export const NBSP = "\u00a0";
 
+export interface Page {
+  src: string;
+  alt: string;
+}
+
 export interface Book {
   kind: "book";
   slug: string;
@@ -23,8 +28,10 @@ export interface Book {
   coverHeight: number;
   alt: string;
   kitSlug: string;
-  /** Intervalo das páginas deste livro na amostra grátis (posições em SALES.samplePages). */
-  sampleRange?: [number, number];
+  /** Páginas reais de dentro do livro. A primeira representa o livro nos kits e na home. */
+  pages: Page[];
+  /** As páginas mostradas fazem parte da amostra grátis. */
+  inSample?: boolean;
   metaDescription: string;
 }
 
@@ -45,6 +52,24 @@ export interface Kit {
 
 export type Offer = Book | Kit;
 
+/** As 10 páginas da amostra grátis (páginas 2 a 11 do PDF dela). */
+export const SAMPLE_PAGES: Page[] = [
+  "Letra C com uma capivara sentada",
+  "Letra L com um leão",
+  "Letra O com uma onça",
+  "Letra Z com uma zebra",
+  "Sol sorrindo com raios em forma de triângulo",
+  "Estrela sorrindo",
+  "Coração sorrindo, com corações pequenos em volta",
+  "Leão para colorir por números de 1 a 5",
+  "Borboleta para colorir por números de 1 a 5",
+  "Capivara para colorir por números de 1 a 5",
+].map((alt, i) => ({ src: `/images/paginas/pagina-${String(i + 1).padStart(2, "0")}.webp`, alt }));
+
+/** Páginas geradas por scripts/gerar-paginas.py, na mesma ordem. */
+const bookPages = (slug: string, alts: string[]): Page[] =>
+  alts.map((alt, i) => ({ src: `/images/paginas/${slug}-${i + 1}.webp`, alt }));
+
 const BOOK_PRICE = 1290;
 const BOOK_DRAWINGS = 50;
 
@@ -62,6 +87,13 @@ export const BOOKS: Book[] = [
     cover: "/images/vendas/capa-capivara",
     coverHeight: 1018,
     alt: "Capa do livro de colorir Capivara e Amigos do Brasil, com a capivara Capi e animais brasileiros sorrindo",
+    pages: bookPages("capivara", [
+      "Capivara andando de bicicleta com flores na cesta, ao lado de um tucano",
+      "Capivara boiando no mar em uma boia de melancia, com um passarinho na cabeça",
+      "Capivara se protegendo da chuva com uma folha grande, ao lado de um passarinho",
+      "Capivara empinando pipa, com uma arara voando ao lado",
+      "Capivara, oncinha e tucano debaixo de um arco-íris",
+    ]),
     kitSlug: "kit-personagens",
     metaDescription:
       "50 desenhos grandes de capivara, tucano, preguiça, arara e oncinha para colorir. PDF A4 para imprimir em casa, de 3 a 6 anos, por R$ 12,90.",
@@ -79,6 +111,13 @@ export const BOOKS: Book[] = [
     cover: "/images/vendas/capa-axolote",
     coverHeight: 1018,
     alt: "Capa do livro de colorir Axolote Fofo com o Lote, com um axolote rosa sorrindo",
+    pages: bookPages("axolote", [
+      "Axolote com chapéu de cozinheiro segurando um cupcake",
+      "Axolote lendo um livro sentado em uma folha no lago",
+      "Axolote de capacete andando de skate",
+      "Axolote astronauta ao lado de um foguete, com planetas e estrelas",
+      "Axolote fazendo um castelo de areia na praia",
+    ]),
     kitSlug: "kit-personagens",
     metaDescription:
       "50 desenhos fofos de axolote para colorir, com traço bem grosso. PDF A4 para imprimir em casa, de 3 a 6 anos, por R$ 12,90.",
@@ -96,6 +135,13 @@ export const BOOKS: Book[] = [
     cover: "/images/vendas/capa-squish",
     coverHeight: 1018,
     alt: "Capa do livro de colorir Turma Squish BR, com comidinhas brasileiras fofas e sorrindo",
+    pages: bookPages("squish", [
+      "Tigela de açaí sorrindo, com frutas e borboletas em volta",
+      "Milho tocando violão entre flores",
+      "Melancia sorrindo na frente de um arco-íris",
+      "Pão de queijo e melancia passeando de balão",
+      "Milho tocando sanfona em uma festa com bandeirinhas",
+    ]),
     kitSlug: "kit-personagens",
     metaDescription:
       "50 desenhos de comidinhas brasileiras fofas para colorir: pão de queijo, brigadeiro, coxinha e açaí. PDF A4, de 3 a 6 anos, por R$ 12,90.",
@@ -113,6 +159,13 @@ export const BOOKS: Book[] = [
     cover: "/images/vendas/capa-carrinhos",
     coverHeight: 1018,
     alt: "Capa do livro de colorir Carrinhos Heróis da Cidade, com carrinhos sorrindo de bombeiro, polícia e ambulância",
+    pages: bookPages("carrinhos", [
+      "Caminhão de bombeiros com a escada erguida para salvar um gatinho na árvore",
+      "Barquinho de resgate sorrindo nas ondas",
+      "Caminhão betoneira sorrindo enquanto despeja concreto",
+      "Ambulância de portas abertas com um ursinho na maca",
+      "Carro de polícia sorrindo e acenando, ao lado de cones",
+    ]),
     kitSlug: "kit-personagens",
     metaDescription:
       "50 desenhos de carrinhos para colorir: bombeiro, polícia, ambulância e mais. Traço grosso, PDF A4, de 3 a 5 anos, por R$ 12,90.",
@@ -131,7 +184,8 @@ export const BOOKS: Book[] = [
     coverHeight: 932,
     alt: "Capa do livro ABC Animais e Coisas, com abelha, baleia e capivara",
     kitSlug: "kit-pedagogico",
-    sampleRange: [0, 4],
+    pages: SAMPLE_PAGES.slice(0, 4),
+    inSample: true,
     metaDescription:
       "Alfabeto para colorir: 50 desenhos com letras bem grandes, animais e coisas. PDF A4 para imprimir em casa, de 3 a 5 anos, por R$ 12,90.",
   },
@@ -149,7 +203,8 @@ export const BOOKS: Book[] = [
     coverHeight: 932,
     alt: "Capa do livro Meu Primeiro Livro: Formas, Letras e Números, com sol, triângulo, quadrado, coração e estrela sorrindo",
     kitSlug: "kit-pedagogico",
-    sampleRange: [4, 7],
+    pages: SAMPLE_PAGES.slice(4, 7),
+    inSample: true,
     metaDescription:
       "Formas, vogais e números de 1 a 10 para colorir em 50 desenhos grandes. PDF A4 para imprimir em casa, de 3 a 5 anos, por R$ 12,90.",
   },
@@ -167,7 +222,8 @@ export const BOOKS: Book[] = [
     coverHeight: 932,
     alt: "Capa do livro Colorir por Números: Animais e Veículos, com leão, peixe e carrinho",
     kitSlug: "kit-pedagogico",
-    sampleRange: [7, 10],
+    pages: SAMPLE_PAGES.slice(7, 10),
+    inSample: true,
     metaDescription:
       "50 desenhos de animais e veículos para colorir por números de 1 a 5, com guia de cores. PDF A4, de 4 a 7 anos, por R$ 12,90.",
   },

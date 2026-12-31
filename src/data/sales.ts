@@ -5,7 +5,7 @@
  * O JSON-LD sai destes mesmos dados no build, então preço e perguntas nunca
  * ficam diferentes entre a página e o Google.
  */
-import { drawingsOf, type Offer } from "./catalog";
+import { SAMPLE_PAGES, drawingsOf, type Offer } from "./catalog";
 
 export interface SalesFaq {
   question: string;
@@ -54,21 +54,7 @@ export const SALES = {
   sampleSuccessHint:
     "Abra a mensagem que mandamos e toque no botão de confirmar. Não achou? Olhe também no spam e em promoções.",
   sampleNote: "PDF em A4, 12\u00a0páginas, cerca de 1,5\u00a0MB",
-  samplePages: [
-    "Letra C com uma capivara sentada",
-    "Letra L com um leão",
-    "Letra O com uma onça",
-    "Letra Z com uma zebra",
-    "Sol sorrindo com raios em forma de triângulo",
-    "Estrela sorrindo",
-    "Coração sorrindo, com corações pequenos em volta",
-    "Leão para colorir por números de 1 a 5",
-    "Borboleta para colorir por números de 1 a 5",
-    "Capivara para colorir por números de 1 a 5",
-  ].map((alt, i) => ({
-    src: `/images/paginas/pagina-${String(i + 1).padStart(2, "0")}.webp`,
-    alt,
-  })),
+  samplePages: SAMPLE_PAGES,
 
   insideTitle: "Desenho grande e traço grosso, para a mãozinha\u00a0acertar",
   // Montagem do dono, com as páginas reais do sol e do leão nas telas.
