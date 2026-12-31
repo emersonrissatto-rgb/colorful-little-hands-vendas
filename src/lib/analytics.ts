@@ -70,8 +70,9 @@ function loadMetaPixel(id: string) {
 
 function loadGtag(id: string) {
   window.dataLayer = window.dataLayer || [];
-  window.gtag = (...args: unknown[]) => {
-    window.dataLayer?.push(args);
+  // O gtag.js só entende o objeto `arguments`; uma lista comum é ignorada.
+  window.gtag = function () {
+    window.dataLayer?.push(arguments);
   };
   const script = document.createElement("script");
   script.async = true;
