@@ -53,6 +53,9 @@ O contato de privacidade fica em `src/data/privacy.ts`.
 - `public/images/vendas/`: capas dos livros e fotos do kit
 - `public/images/paginas/`: as 10 páginas reais da amostra, tiradas do PDF.
   Se o PDF mudar, gerar de novo
+- `public/images/email/`: imagens dos e-mails do Brevo (`email-logo.png`,
+  `email-amostra.jpg`, `email-livros.jpg`). O site não usa, mas os e-mails já
+  enviados apontam para `/images/email/...`: não renomear, mover nem apagar
 - `public/fonts/`: Baloo 2 e Nunito (licença OFL)
 
 ## Aviso de cookies
