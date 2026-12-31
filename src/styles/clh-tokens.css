@@ -151,7 +151,7 @@
 
 .clh-btn svg { flex: none; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
 .clh-btn:hover .lucide-arrow-right { transform: translateX(3px); }
-.clh-btn:hover .lucide-download { transform: translateY(2px); }
+.clh-btn:hover .lucide-arrow-down { transform: translateY(2px); }
 
 .clh-btn-primary { background-color: var(--clh-purple); color: var(--clh-white); }
 .clh-btn-primary:hover { background-color: var(--clh-purple-deep); }
@@ -316,8 +316,37 @@
 
 /* Amostra */
 .clh-sample-head { display: grid; gap: 1.75rem; }
-.clh-sample-action { display: grid; gap: 0.75rem; align-content: end; justify-items: stretch; }
-.clh-sample-action .clh-note { text-align: center; }
+.clh-sample-head .clh-lead + .clh-note { margin-top: 0.75rem; }
+
+/* Formulário da amostra. Erro usa tinta e ícone: a paleta não tem vermelho */
+.clh-form { padding: 1.25rem; border-radius: var(--clh-radius-lg); background-color: var(--clh-purple-tint); }
+.clh-form-label { display: block; margin-bottom: 0.375rem; font-weight: 800; }
+.clh-input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--clh-purple-control);
+  border-radius: var(--clh-radius-sm);
+  background-color: var(--clh-white);
+  color: var(--clh-ink);
+}
+.clh-input[aria-invalid="true"] { border-color: var(--clh-ink); }
+
+.clh-form-error { display: flex; gap: 0.5rem; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+.clh-form-error:not(:empty) { margin-top: 0.5rem; }
+.clh-form-error svg { flex: none; margin-top: 0.1em; }
+.clh-form-error a { color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
+
+.clh-check { display: flex; gap: 0.75rem; margin-block: 0.5rem 0.75rem; padding-block: 0.5rem; font-size: 1rem; line-height: 1.4; cursor: pointer; }
+.clh-check input { flex: none; width: 1.5rem; height: 1.5rem; accent-color: var(--clh-purple); cursor: pointer; }
+
+.clh-form .clh-btn { width: 100%; cursor: pointer; }
+.clh-form .clh-btn[aria-disabled="true"] { background-color: var(--clh-purple-deep); cursor: progress; }
+.clh-form .clh-note { margin-top: 0.75rem; }
+
+.clh-form-success svg { color: var(--clh-purple); }
+.clh-form-success h3 { margin-top: 0.5rem; }
+.clh-form-success p { margin-top: 0.5rem; color: var(--clh-ink-soft); }
 
 .clh-sheets-scroll {
   margin-top: 1.25rem;
@@ -492,7 +521,7 @@
   .clh-header nav { display: flex; gap: 2rem; margin-left: auto; }
   .clh-header-cta { margin-left: 0; }
   .clh-logo { height: 4.25rem; }
-  .clh-sample-head { grid-template-columns: 1fr auto; align-items: end; gap: 3rem; }
+  .clh-sample-head { grid-template-columns: minmax(0, 1fr) min(27rem, 50%); align-items: center; gap: 3rem; }
   .clh-sheets-scroll { max-width: calc(72rem + 2 * var(--clh-gutter)); margin-inline: auto; overflow: visible; }
   .clh-sheets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.75rem); width: auto; padding-block: 1.5rem 0; }
   .clh-sheets li { width: auto; }

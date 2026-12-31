@@ -51,8 +51,21 @@ export const SALES = {
   // Amostra grátis: as 10 páginas reais de dentro do PDF (páginas 2 a 11).
   sampleTitle: "Imprima 10 desenhos grátis e teste em\u00a0casa",
   sampleBody:
-    "São páginas de verdade dos 3 livros. Baixe direto, sem cadastro, e veja se a criança gosta antes de comprar o\u00a0kit.",
-  sampleCtaLabel: "Baixar os 10 desenhos (PDF)",
+    "São páginas de verdade dos 3 livros. Deixe seu e-mail, receba o PDF e veja se a criança gosta antes de comprar o\u00a0kit.",
+  sampleCtaLabel: "Quero a amostra grátis",
+  // Formulário "Amostra grátis" do Brevo. Ele confirma o endereço e manda o PDF.
+  sampleFormUrl:
+    "https://11d628fa.sibforms.com/serve/MUIFAEfVknt91PVKgWOmFDxZK1qau7UhijDY3uitiTexofQg2irXRjzHHLE0iIr6tIHqa5EyV0oPaMWps4VWn_-sdseu8aun2sIWvQ6S2yR-u5Of-CEWI-aQGDG_3m8Y2PyAbIDPbSETjtSc0wue2sjVk4fE0snOkKCwKBN7lKfn8ujOnCb6zCmStKmWKts_VNU8_K3qkf9KVdEo5Q==",
+  sampleEmailLabel: "Seu e-mail",
+  sampleConsentLabel: "Quero receber dicas e ofertas da Colorful Little Hands por email.",
+  sampleEmailUse: "Usamos seu e-mail para enviar a amostra. Dicas e ofertas, só se você marcar\u00a0acima.",
+  sampleSendingLabel: "Enviando...",
+  sampleInvalidEmail: "Confira o e-mail. Ele precisa ser parecido com nome@exemplo.com.",
+  sampleFailed: "Não deu para enviar agora. Tente de novo em instantes ou",
+  sampleFallbackLabel: "peça pela página do Brevo (abre em outra aba)",
+  sampleSuccessTitle: "Quase lá! Confirme no seu email para receber os\u00a0desenhos.",
+  sampleSuccessHint:
+    "Abra a mensagem que mandamos e toque no botão de confirmar. Não achou? Olhe também no spam e em promoções.",
   sampleNote: "PDF em A4, 12\u00a0páginas, cerca de 1,6\u00a0MB",
   samplePages: [
     "Letra C com uma capivara sentada",
@@ -189,7 +202,7 @@ export const SALES = {
     {
       question: "Posso testar antes de comprar?",
       answer:
-        "Pode: baixe a amostra grátis com 10 desenhos dos 3 livros, imprima e veja se combina com seu pequeno antes de decidir.",
+        "Pode: peça a amostra grátis com 10 desenhos dos 3 livros. O PDF chega por e-mail, depois que você confirma o endereço. Imprima e veja se combina com seu pequeno antes de decidir.",
     },
     {
       question: "E se eu não gostar?",

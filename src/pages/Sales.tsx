@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, ChevronDown, Download, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowRight, Check, ChevronDown, ShieldCheck } from "lucide-react";
 import BrandLogo from "../components/BrandLogo";
+import SampleForm from "../components/SampleForm";
 import { SALES, SALES_CHECKOUT_URL } from "../data/sales";
-import {
-  AMOSTRA_FILENAME,
-  loadAnalytics,
-  trackInitiateCheckoutForUrl,
-  trackLeadAmostra,
-  trackViewContent,
-} from "../lib/analytics";
+import { loadAnalytics, trackInitiateCheckoutForUrl, trackViewContent } from "../lib/analytics";
 import "../styles/clh-tokens.css";
 
 type ButtonVariant = "primary" | "secondary" | "amber" | "ghost";
@@ -39,6 +34,7 @@ function CheckoutLink({
   );
 }
 
+/** Leva ao formulário da amostra. O PDF chega por e-mail. */
 function SampleLink({
   label,
   variant,
@@ -49,13 +45,8 @@ function SampleLink({
   className?: string;
 }) {
   return (
-    <a
-      href={`/${AMOSTRA_FILENAME}`}
-      download={AMOSTRA_FILENAME}
-      onClick={() => trackLeadAmostra()}
-      className={`clh-btn clh-btn-${variant} ${className}`}
-    >
-      <Download size={19} aria-hidden />
+    <a href="#amostra" className={`clh-btn clh-btn-${variant} ${className}`}>
+      <ArrowDown size={19} aria-hidden />
       {label}
     </a>
   );
@@ -202,7 +193,7 @@ export default function Sales() {
               <Price />
               <div className="clh-actions">
                 <CheckoutLink label={SALES.heroCtaLabel} variant="amber" />
-                <SampleLink label="Baixar amostra grátis" variant="ghost" />
+                <SampleLink label="Quero a amostra grátis" variant="ghost" />
               </div>
               <ul className="clh-facts" aria-label="Pagamento, entrega e garantia">
                 {SALES.heroFacts.map((fact) => (
@@ -238,11 +229,9 @@ export default function Sales() {
                   {SALES.sampleTitle}
                 </h2>
                 <p className="clh-lead">{SALES.sampleBody}</p>
-              </div>
-              <div className="clh-sample-action">
-                <SampleLink label={SALES.sampleCtaLabel} variant="primary" />
                 <p className="clh-note">{SALES.sampleNote}</p>
               </div>
+              <SampleForm />
             </div>
           </div>
           <div

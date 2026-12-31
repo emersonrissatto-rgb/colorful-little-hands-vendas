@@ -6,7 +6,7 @@
  * IDs preenchidos = carrega leve (stub + script async) e dispara:
  * - ViewContent ao abrir a página (kit, R$ 24,90 BRL)
  * - InitiateCheckout em qualquer CTA de checkout Kiwify (content_id + preço)
- * - Lead no download da amostra grátis (PDF)
+ * - Lead quando o pedido da amostra grátis é aceito, sem nenhum dado da pessoa
  * No GA4 os equivalentes são view_item, begin_checkout e generate_lead.
  */
 

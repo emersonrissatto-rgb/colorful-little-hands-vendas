@@ -104,6 +104,8 @@ preenchimento/estrela com texto tinta em cima) e âmbar/roxo sobre âmbar =
 - `.clh-sheet`: folha impressa. Só para página real do livro.
 - `.clh-sheets`: as 10 páginas da amostra. Grade de 5 no computador, rolagem
   lateral no celular.
+- `.clh-form`: pedido da amostra. Fundo tint roxo, campo branco com contorno
+  `--clh-purple-control`. Erro em tinta com ícone, sem vermelho.
 - `.clh-square`: quadros prontos do dono (anúncio do kit na oferta, "Por dentro do
   kit" na seção por dentro).
 - `.clh-books`: capa, idade, descrição e compra avulsa na mesma coluna.

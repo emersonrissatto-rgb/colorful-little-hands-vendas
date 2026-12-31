@@ -39,6 +39,7 @@ Publicar sempre a partir da `main`, depois do merge.
 ## Estrutura
 
 - `src/pages/Sales.tsx`: página completa
+- `src/components/SampleForm.tsx`: pedido da amostra por e-mail
 - `src/pages/NotFound.tsx`: página 404
 - `src/data/sales.ts`: conteúdo editável (textos, preços, links da Kiwify,
   imagens e IDs de eventos). O JSON-LD do Google sai daqui no build
@@ -66,7 +67,7 @@ carrega leve (stub + script async, ver `src/lib/analytics.ts`) e dispara:
 |---|---|---|---|
 | Abrir a página | `ViewContent` | `view_item` | Kit R$ 24,90 BRL (`JDhKajU`) |
 | Clicar em qualquer CTA Kiwify | `InitiateCheckout` | `begin_checkout` | Kit 24,90 (`JDhKajU`); ABC, Formas e Números 12,90 (`Klv55cT`, `Ihul0im`, `l2Ky5YC`), com `content_ids` e `content_name` |
-| Baixar a amostra (hero, bloco ou barra mobile) | `Lead` | `generate_lead` | `content_category: amostra_gratis` |
+| Pedir a amostra (só quando o Brevo aceita o envio) | `Lead` | `generate_lead` | `content_category: amostra_gratis` |
 
 ### Como testar com IDs dummy (sem publicar)
 
@@ -75,18 +76,36 @@ carrega leve (stub + script async, ver `src/lib/analytics.ts`) e dispara:
 2. `npm run build && npm run preview`, abrir a página no navegador.
 3. No DevTools: em Rede aparecem pedidos para `connect.facebook.net` e
    `www.googletagmanager.com`; no Console, `window.fbq.queue` lista
-   `PageView`/`ViewContent` e, após clicar nos CTAs, `InitiateCheckout`/`Lead`
-   com os valores da tabela. No GA4, usar o DebugView.
+   `PageView`/`ViewContent` e, após clicar nos CTAs, `InitiateCheckout`
+   com os valores da tabela. O `Lead` sai no envio do formulário: simular a
+   resposta do Brevo, para não criar cadastro de teste. No GA4, usar o DebugView.
 4. Voltar os IDs para `""`, rebuildar e conferir que nenhum pedido de tracking
    sai.
 
 Só o dono preenche: os IDs reais do Pixel e do GA4 dele. Sem eles, nada muda
 para o visitante.
 
+O e-mail da pessoa nunca vai nos eventos. No painel do Meta, manter desligada
+a correspondência avançada automática, que lê campos de formulário.
+
 ### Barra fixa do celular
 
 Até 767 px, com "Amostra grátis" e "Kit R$ 24,90". Some na abertura, na
 amostra e na oferta, onde os mesmos botões já estão na tela.
+
+## Amostra grátis (Brevo)
+
+`src/components/SampleForm.tsx` envia o e-mail para o formulário "Amostra
+grátis" do Brevo (`SALES.sampleFormUrl`). O Brevo pede a confirmação do
+endereço e só depois manda o PDF. Os outros botões de amostra levam a `#amostra`.
+
+- `MARKETING_CONSENT=1` só vai quando a pessoa marca o aceite de ofertas.
+- O Brevo responde sucesso até para e-mail inválido: a conferência é no site.
+- Sem JavaScript, o formulário abre a resposta na página do Brevo.
+- `public/amostra-gratis-10-desenhos.pdf` não pode mudar de endereço: o
+  e-mail do Brevo aponta para ele.
+- Se o endereço do formulário mudar de domínio, atualizar `connect-src` e
+  `form-action` em `public/_headers`.
 
 ## Checkouts (Kiwify)
 
