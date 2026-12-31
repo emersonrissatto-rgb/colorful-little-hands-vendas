@@ -202,9 +202,9 @@ export default function OfferPage({ offer }: { offer: Offer }) {
             </div>
             <div className="clh-hero-art">
               {offer.kind === "book" ? (
-                <Cover book={offer} sizes="(min-width: 960px) 420px, 62vw" eager />
+                <Cover book={offer} sizes="(min-width: 960px) 420px, min(42vw, 16rem)" eager />
               ) : (
-                <SquareImage src={offer.image} alt={offer.imageAlt} sizes="(min-width: 960px) 540px, 92vw" eager />
+                <SquareImage src={offer.image} alt={offer.imageAlt} sizes="(min-width: 960px) 540px, min(66vw, 24rem)" eager />
               )}
             </div>
           </div>
