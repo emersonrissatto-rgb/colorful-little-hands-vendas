@@ -32,23 +32,23 @@ describe("livros novos", { concurrency: true }, () => {
   it("preços, somas e conteúdo combinados", async () => {
     const { problems, news } = await load();
     assert.deepEqual(problems, []);
-    assert.equal(news.itemsOfGroup("livros").length, 8);
+    assert.equal(news.itemsOfGroup("livros").length, 9);
     assert.equal(news.itemsOfGroup("historinhas").length, 6);
     for (const item of news.NEW_ITEMS) assert.deepEqual([item.priceCents, item.units], item.group === "livros" ? [1290, 50] : [990, 15], item.slug);
     assert.deepEqual(Object.fromEntries(news.NEW_KITS.map((kit) => [kit.slug, [kit.itemSlugs.length, news.newSinglesCents(kit), kit.priceCents]])), {
-      "kit-livros-novos": [8, 10320, 4990],
+      "kit-livros-novos": [9, 11610, 4990],
       "kit-historinhas": [6, 5940, 2990],
       "kit-capi": [3, 3570, 1990],
       "kit-lote": [2, 2280, 1490],
       "kit-dino": [2, 2280, 1490],
-      "biblioteca-expandida": [21, 25290, 7990],
+      "biblioteca-expandida": [22, 26580, 7990],
     });
   });
 
   it("em breve: sem link da Kiwify próprio, sem oferta no Google e com a amostra ao lado", async () => {
     const { pages, news } = await load();
     const soon = news.NEW_OFFERS.filter((offer) => !ON_SALE[offer.slug]);
-    assert.equal(soon.length, 20 - Object.keys(ON_SALE).length);
+    assert.equal(soon.length, 21 - Object.keys(ON_SALE).length);
     for (const offer of soon) {
       const page = pages[offer.slug];
       const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
@@ -101,7 +101,7 @@ describe("livros novos", { concurrency: true }, () => {
         assert.ok(!JSON.stringify(page.jsonLd).includes(`/${slug}"`), `${page.path}: ${slug} no JSON-LD`);
       }
     }
-    assert.match(text(pages.home.html), /7 livros novos/);
+    assert.match(text(pages.home.html), /8 livros novos/);
   });
 
   it("a conferência recusa link repetido ou de outro lugar", async () => {

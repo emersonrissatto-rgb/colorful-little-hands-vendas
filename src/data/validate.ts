@@ -123,6 +123,7 @@ export function validateCatalog({
     check(item.ages[0] > 0 && item.ages[0] <= item.ages[1], `${item.slug}: idade incoerente`);
     for (const [, count] of `${item.body} ${item.metaDescription}`.matchAll(/(\d+) (?:desenhos|páginas)/g))
       check(Number(count) === item.units, `${item.slug}: o texto diz ${count} e são ${item.units}`);
+    need(item.slug, ...(item.pages ?? []).map((page) => page.src));
     need(item.slug, ...["480.webp", "720.webp", "480.jpg", "720.jpg"].map((end) => `${item.cover}-${end}`));
   }
   for (const kit of NEW_KITS) {

@@ -37,7 +37,7 @@ export const NEW_ITEMS: NewItem[] = NEW_ITEMS_DATA.filter((item) => item.publica
 
 export const itemsOfGroup = (group: Group): NewItem[] => NEW_ITEMS.filter((item) => item.group === group);
 
-/** "8 livros (400 desenhos) e 6 historinhas (90 páginas)" */
+/** "9 livros (450 desenhos) e 6 historinhas (90 páginas)" */
 function contentText(books: { units: number }[], stories: { units: number }[]): string {
   const total = (items: { units: number }[]) => items.reduce((sum, item) => sum + item.units, 0);
   const parts: string[] = [];
@@ -123,7 +123,7 @@ export const GROUP_PAGES: GroupPage[] = (
       title: "Livros novos para colorir",
       metaTitle: "Livros novos para colorir em PDF | Colorful Little Hands",
       lead: `São ${count("livros")} livros com 50 desenhos grandes de traço grosso, em PDF A4, para crianças de ${agesOf("livros").replace(/ /g, NBSP)}.`,
-      metaDescription: `Conheça os ${count("livros")} livros novos da Colorful Little Hands: Capi, monstrinhos, vaquinha, dino, oceano e dragãozinho. 50 desenhos em PDF A4 cada um.`,
+      metaDescription: `Conheça os ${count("livros")} livros novos da Colorful Little Hands: Capi, monstrinhos, vaquinha, dino, oceano, dragãozinho e robozinho. 50 desenhos em PDF A4 cada.`,
     },
     {
       slug: "historinhas",
