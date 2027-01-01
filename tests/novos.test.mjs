@@ -32,6 +32,9 @@ const ON_SALE = {
   monstrinhos: "yVtRuOa",
   "vaquinha-peluda": "lgRsVZh",
   "dino-bebe": "KTe0kfq",
+  "gatinho-pao": "0L6iuiU",
+  "oceano-lote": "lDxnQya",
+  "dragaozinho-gentil": "9hLeTsu",
   "historinha-bolo-cenoura": "nlC57e5",
 };
 
