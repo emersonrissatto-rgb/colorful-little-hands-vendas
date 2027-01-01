@@ -11,7 +11,7 @@ Loja da marca: 7 livros de colorir em PDF, 2 kits e a Biblioteca Completa.
 | `/livros`, `/historinhas` | Livros novos e historinhas, com uma página por título (em breve) |
 | `/kit-livros-novos`, `/kit-historinhas`, `/kit-capi`, `/kit-lote`, `/kit-dino`, `/biblioteca-expandida` | Kits novos (em breve) |
 | `/amostra-gratis` | Pedido da amostra |
-| `/kwai` | Para quem vem dos vídeos do Kwai: amostra, Kit Pedagógico e um avulso. Fora do Google e do sitemap |
+| `/kwai` | Para quem vem dos vídeos do Kwai: amostra, Kit Pedagógico, Kit Personagens e um avulso. Fora do Google e do sitemap |
 | `/privacidade` | Política de privacidade |
 
 Fonte: código aprovado no PR #1 do repositório `Portfolio` (que permanece
