@@ -59,9 +59,9 @@ describe("catálogo de hoje", { concurrency: true }, () => {
       l2Ky5YC: ["colorir-por-numeros", 1290],
     });
     const home = text(pages.home.html);
-    for (const part of ["São 7 livros", "Ver os 7 livros", "350 desenhos", "R$ 90,30", "Economize R$ 45,40", "R$ 6,41", "Comprar os 7 livros"])
+    for (const part of ["São 7 livros", "Ver os 7 livros", "350 desenhos", "R$ 90,30", "Economize R$ 45,40", "R$ 6,41", "Comprar a biblioteca"])
       assert.ok(home.includes(part), part);
-    assert.match(text(pages["biblioteca-completa"].html), /Todos os livros da Colorful Little Hands de uma vez: os 3 pedagógicos e os 4 de personagens\./);
+    assert.match(text(pages["biblioteca-completa"].html), /7 livros da Colorful Little Hands de uma vez: 3 livros pedagógicos e 4 de personagens\./);
   });
 
   it("home mostra os três pacotes, com o Kit Pedagógico primeiro, e o tamanho certo da amostra", async () => {
@@ -123,6 +123,8 @@ describe("livro novo", { concurrency: true }, () => {
   it("dentro da biblioteca, tudo soma sozinho e volta a dizer todos", async () => {
     const { pages, catalog } = await load([fakeBook(1)], {
       edits: [["const LIBRARY_BOOKS = [", 'const LIBRARY_BOOKS = ["livro-ficticio-1", ']],
+      // Sem os livros novos à venda, que não vêm na biblioteca.
+      newEdits: [[/checkoutUrl: "https[^"]+"/g, 'checkoutUrl: ""']],
     });
     assert.equal(catalog.LIBRARY_HAS_ALL, true);
     const page = text(pages["biblioteca-completa"].html);

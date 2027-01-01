@@ -25,6 +25,9 @@ async function load(newEdits = []) {
 const sell = (slug, code) => [new RegExp(`(slug: "${slug}",[^]*?checkoutUrl: )""`), `$1"https://pay.kiwify.com.br/${code}"`];
 const hide = (slug) => [new RegExp(`(slug: "${slug}",[^]*?publicado: )true`), "$1false"];
 
+/** Produtos novos já à venda, com o código da Kiwify de cada um. Novo lote: acrescentar aqui. */
+const ON_SALE = { "volta-as-aulas-capi": "8o7ZnR5", "mini-mundo-capi": "a23bdMD" };
+
 describe("livros novos", { concurrency: true }, () => {
   it("preços, somas e conteúdo combinados", async () => {
     const { problems, news } = await load();
@@ -44,7 +47,9 @@ describe("livros novos", { concurrency: true }, () => {
 
   it("em breve: sem link da Kiwify próprio, sem oferta no Google e com a amostra ao lado", async () => {
     const { pages, news } = await load();
-    for (const offer of news.NEW_OFFERS) {
+    const soon = news.NEW_OFFERS.filter((offer) => !ON_SALE[offer.slug]);
+    assert.equal(soon.length, 20 - Object.keys(ON_SALE).length);
+    for (const offer of soon) {
       const page = pages[offer.slug];
       const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
       assert.match(hero, /href="#checkout-em-breve" role="link" aria-disabled="true"/, offer.slug);
@@ -52,6 +57,24 @@ describe("livros novos", { concurrency: true }, () => {
       assert.equal(page.html.match(/id="checkout-em-breve"/g).length, 1, offer.slug);
       assert.equal(page.product, undefined, offer.slug);
       assert.doesNotMatch(JSON.stringify(page.jsonLd), /"Offer"|InStock|"price"|"Product"/, offer.slug);
+    }
+  });
+
+  it("à venda: link próprio, oferta no Google e Comprar também nos cartões; o resto continua em breve", async () => {
+    const { pages, news } = await load();
+    assert.deepEqual(Object.fromEntries(news.NEW_OFFERS.filter(news.isOnSale).map((offer) => [offer.slug, offer.checkoutUrl.split("/").pop()])), ON_SALE);
+    for (const [slug, code] of Object.entries(ON_SALE)) {
+      const page = pages[slug];
+      const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
+      assert.ok(hero.includes(`https://pay.kiwify.com.br/${code}?split=1`) && !hero.includes("checkout-em-breve"), slug);
+      assert.doesNotMatch(text(page.html), /Ainda não está à venda|Já posso comprar\?/, slug);
+      assert.match(JSON.stringify(page.jsonLd), /"Product".*"Offer".*"price":"12.90".*InStock/, slug);
+      assert.equal(page.product["product:retailer_item_id"], code);
+      // Em qualquer página, o cartão do livro vende: nunca "Em breve".
+      for (const { path, html } of Object.values(pages)) {
+        assert.ok(!html.includes(`aria-label="Em breve: ${page.title.split(" em PDF")[0]}"`), `${path}: ${slug}`);
+        if (["livros", "kit-capi", "kit-livros-novos", "biblioteca-expandida"].includes(path)) assert.ok(html.includes(code), `${path}: ${slug}`);
+      }
     }
   });
 

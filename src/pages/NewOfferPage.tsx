@@ -21,7 +21,7 @@ import { SALES, newOfferFaqs } from "../data/sales";
 import "../styles/clh-tokens.css";
 
 /** O que vem no kit. Na expandida, em três grupos, com os livros de hoje primeiro. */
-function KitContent({ kit }: { kit: NewKit }) {
+function KitContent({ kit, note }: { kit: NewKit; note: boolean }) {
   const groups = [
     { title: `${kit.current.length} livros que já estão à venda`, items: kit.current },
     { title: `${kit.books.length} livros novos`, items: kit.books },
@@ -34,6 +34,7 @@ function KitContent({ kit }: { kit: NewKit }) {
         <h2 id="livros-titulo" className="clh-heading">
           {split ? `Os ${kit.itemSlugs.length} PDFs da biblioteca\u00a0expandida` : "O que vem no\u00a0kit"}
         </h2>
+        {note && <SoonNote many />}
         {split ? (
           groups.map((group) => (
             <div key={group.title} className="clh-line">
@@ -64,7 +65,11 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
     "Imprima em casa quantas vezes quiser",
   ];
   // Página já à venda que ainda mostra vizinho em breve precisa da explicação.
-  const soonNearby = onSale && [...kits, ...others, ...(offer.kind === "new-kit" ? [...offer.books, ...offer.stories] : [])].some((item) => !isOnSale(item));
+  // Ela vai uma vez só, na primeira seção que tem algum.
+  const hasSoon = (items: NewOffer[]) => onSale && items.some((item) => !isOnSale(item));
+  const noteInContent = offer.kind === "new-kit" && hasSoon([...offer.books, ...offer.stories]);
+  const noteInKits = hasSoon(kits);
+  const noteInOthers = !noteInKits && hasSoon(others);
 
   return (
     <div className="clh-page">
@@ -123,14 +128,8 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
           </div>
         </section>
 
-        {soonNearby && (
-          <div className="clh-wrap clh-soon-nearby">
-            <SoonNote many />
-          </div>
-        )}
-
         {offer === EXPANDIDA && <CompareLibraries kit={offer} />}
-        {offer.kind === "new-kit" && <KitContent kit={offer} />}
+        {offer.kind === "new-kit" && <KitContent kit={offer} note={noteInContent} />}
         {offer.kind === "new-kit" && offer !== EXPANDIDA && EXPANDIDA && (
           <section className="clh-wrap clh-expandida-link">
             <ExpandidaLink />
@@ -143,6 +142,7 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
               <h2 id="mais-titulo" className="clh-heading">
                 Também vem no&nbsp;kit
               </h2>
+              {noteInKits && <SoonNote many />}
               <NewKitCards kits={kits} />
               <ExpandidaLink />
             </div>
@@ -155,6 +155,7 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
               <h2 id="outros-titulo" className="clh-heading">
                 {group.slug === "livros" ? "Outros livros\u00a0novos" : "Outras\u00a0historinhas"}
               </h2>
+              {noteInOthers && <SoonNote many />}
               <NewGrid items={others} />
               <p className="clh-catalog-end">
                 <SiteLink href={`/${group.slug}`}>

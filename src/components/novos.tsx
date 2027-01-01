@@ -89,7 +89,12 @@ function NewCard({ item, level }: { item: NewItem; level: 3 | 4 }) {
       <div className="clh-card-buy">
         <strong>{brl(item.priceCents)}</strong>
         <BuyOrSoon offer={item} label="Comprar" variant="secondary" />
-        {!isOnSale(item) && (
+        {/* Sempre um link embaixo: mantém preço e botão alinhados entre cartões à venda e em breve. */}
+        {isOnSale(item) ? (
+          <SiteLink href={`/${item.slug}`} className="clh-card-sample" aria-label={`Ver ${item.group === "livros" ? "o livro" : "a historinha"}: ${item.title}`}>
+            {item.group === "livros" ? "Ver o livro" : "Ver a historinha"}
+          </SiteLink>
+        ) : (
           <SiteLink href="/amostra-gratis" className="clh-card-sample">
             Amostra grátis
           </SiteLink>
