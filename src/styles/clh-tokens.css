@@ -155,6 +155,14 @@
 .clh-btn-ghost { border-color: #b79be6; color: var(--clh-white); }
 .clh-btn-ghost:hover { background-color: var(--clh-white); border-color: var(--clh-white); color: var(--clh-purple); }
 
+/* "Em breve": no lugar do comprar, sem cara de botão que funciona */
+.clh-btn-soon { border: 2px dashed var(--clh-purple-control); color: var(--clh-ink-soft); cursor: not-allowed; }
+.clh-on-purple .clh-btn-soon { border-color: #b79be6; color: var(--clh-purple-tint); }
+.clh-soon-note a { font-weight: 700; color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
+.clh-on-purple .clh-soon-note a { color: var(--clh-white); }
+.clh-hero-group .clh-soon-note { margin-top: 1rem; }
+.clh-soon-nearby { padding-top: 2rem; }
+
 .clh-skip {
   position: absolute;
   top: 0.75rem;
@@ -421,6 +429,8 @@
 .clh-card-buy strong { font-family: var(--clh-font-display); font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
 .clh-card .clh-btn { min-height: 3rem; padding-inline: 0.75rem; }
 
+.clh-card-sample { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; font-size: 0.9375rem; font-weight: 700; color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
+
 .clh-card-library {
   grid-template-rows: none;
   align-content: center;
@@ -436,9 +446,17 @@
 .clh-line-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1.5rem; }
 .clh-page .clh-line-head h3 { font-size: 1.625rem; }
 .clh-line-head a,
-.clh-catalog-end a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
+.clh-catalog-end a,
+.clh-catalog-new a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
 .clh-line .clh-cards { margin-top: 1rem; }
 .clh-catalog-end { margin-top: 2.5rem; font-weight: 700; }
+.clh-catalog-new { margin-top: 0.25rem; }
+/* Capa centrada também em três colunas: sem isto, o <source> ocupa uma linha da grade. */
+.clh-cards-new .clh-card-cover { grid-template-rows: minmax(0, 1fr); }
+.clh-cards-new .clh-card-cover source { display: none; }
+.clh-group-items { padding-top: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+.clh-expandida-link { padding-bottom: var(--clh-section); }
+.clh-expandida-link .clh-catalog-end { margin-top: 0; }
 .clh-more { margin-top: 2rem; }
 .clh-more summary { width: 100%; list-style: none; cursor: pointer; }
 .clh-more summary::-webkit-details-marker { display: none; }
@@ -533,6 +551,13 @@
 .clh-pack-main .clh-pack-text p, .clh-pack-main .clh-price > p:first-child { color: var(--clh-purple-tint); }
 .clh-pack-main .clh-badge, .clh-pack-main .clh-saving { background-color: var(--clh-white); }
 .clh-pack-main .clh-pack-more { color: var(--clh-white); }
+
+/* As duas bibliotecas lado a lado */
+.clh-compare { display: grid; gap: 1rem; margin-top: 2rem; }
+.clh-compare li { display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 0.5rem; padding: 1.5rem; border: 2px solid var(--clh-purple-border); border-radius: var(--clh-radius-lg); background-color: var(--clh-white); }
+.clh-compare li > p { color: var(--clh-ink-soft); }
+.clh-compare li > .clh-compare-count { font-weight: 800; color: var(--clh-purple); }
+.clh-compare li > .clh-compare-price { font-family: var(--clh-font-display); font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--clh-ink); }
 
 /* Dúvidas e garantia */
 .clh-faq { display: grid; gap: 2rem; }
@@ -697,12 +722,14 @@
   .clh-kits[data-count="1"] .clh-kit > * { grid-column: 2; }
   .clh-kits[data-count="1"] .clh-kit > a { grid-area: 1 / 1 / -1 / 2; }
   .clh-kits[data-count="1"] .clh-kit > h3 { align-self: end; }
+  .clh-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
   .clh-inside { grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 5vw, 4.5rem); }
 }
 
 @media (min-width: 960px) {
   .clh-hero .clh-btn { padding-inline: 1.375rem; }
   .clh-hero .clh-wrap { grid-template-columns: 1.06fr 1fr; gap: 3rem; align-items: center; }
+  .clh-hero-group .clh-wrap { grid-template-columns: minmax(0, 46rem); }
   .clh-packs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.75rem; }
   .clh-pack { position: relative; grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; gap: 1rem; padding: 1.25rem; }
   .clh-pack .clh-badge { position: absolute; top: 0; left: 1.25rem; padding: 0.25rem 0.875rem; font-size: 0.9375rem; box-shadow: var(--clh-shadow-sheet); transform: translateY(-50%); }

@@ -42,12 +42,17 @@ export const fakeSoon = {
   alt: "Capa de teste",
 };
 
-/** `edits`: trocas de texto no catalog.ts, para simular erro ou kit alterado. */
-export function startServer(items = [], { edits = [], port } = {}) {
+/** `edits` e `newEdits`: trocas no catalog.ts e no novos.ts, para simular erro, kit alterado ou link novo. */
+export function startServer(items = [], { edits = [], newEdits = [], port } = {}) {
   const plugin = {
     name: "livros-ficticios",
     enforce: "pre",
     transform(code, id) {
+      if (newEdits.length && id.replace(/\\/g, "/").endsWith("/src/data/novos.ts"))
+        return newEdits.reduce((text, [from, to]) => {
+          if (!from.test(text)) throw new Error(`teste: não achei ${from} em novos.ts`);
+          return text.replace(from, to);
+        }, code);
       if (!id.replace(/\\/g, "/").endsWith("/src/data/catalog.ts")) return;
       let next = code.replace(/\r\n/g, "\n");
       const swap = (from, to) => {

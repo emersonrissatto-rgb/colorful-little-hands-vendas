@@ -18,6 +18,7 @@ import {
   type Book,
   type Offer,
 } from "./catalog";
+import { isOnSale, itemsOfKit, unitsText, type NewItem, type NewOffer } from "./lancamentos";
 
 export interface SalesFaq {
   question: string;
@@ -130,19 +131,19 @@ export const SALES = {
 };
 
 /** "Um e Outro são para 3 a 5 anos. Mais um é para 4 a 7 anos." Agrupa por faixa de idade. */
-function agesAnswer(books: Book[]): string {
-  const groups = new Map<string, Book[]>();
+function agesAnswer(books: (Book | NewItem)[]): string {
+  const groups = new Map<string, (Book | NewItem)[]>();
   for (const book of [...books].sort((a, b) => a.ages[0] - b.ages[0] || a.ages[1] - b.ages[1]))
     groups.set(book.age, [...(groups.get(book.age) ?? []), book]);
   return [...groups]
     .map(([age, group]) => {
-      const note = group.length === 1 && group[0].ageNote ? `, ${group[0].ageNote}` : "";
+      const note = group.length === 1 && "ageNote" in group[0] && group[0].ageNote ? `, ${group[0].ageNote}` : "";
       return `${listOf(group.map((book) => plain(book.name)))} ${group.length > 1 ? "são" : "é"} para ${age}${note}.`;
     })
     .join(" ");
 }
 
-const agesFaq = (books: Book[]): SalesFaq => ({
+const agesFaq = (books: (Book | NewItem)[]): SalesFaq => ({
   question: "Para que idade é cada livro?",
   answer: agesAnswer(books),
 });
@@ -205,4 +206,26 @@ export function offerFaqs(offer: Offer): SalesFaq[] {
           answer: `${offer.title} é para crianças de ${offer.age}. São ${drawingsOf(offer)} desenhos, com traço grosso.`,
         };
   return [FAQ.digital, FAQ.receive, FAQ.reprint, FAQ.printer, age, FAQ.sample, FAQ.refund];
+}
+
+/** Dúvidas dos livros novos. Em breve, a compra não é explicada como se já existisse. */
+export function newOfferFaqs(offer: NewOffer): SalesFaq[] {
+  const age: SalesFaq =
+    offer.kind === "new-kit"
+      ? agesFaq(itemsOfKit(offer))
+      : {
+          question: `Para que idade é ${offer.group === "livros" ? "este livro" : "esta historinha"}?`,
+          answer: `${offer.title} é para crianças de ${offer.age}. São ${unitsText(offer)}, com traço grosso.`,
+        };
+  const sample: SalesFaq = {
+    question: "Posso testar os desenhos antes?",
+    answer: `Pode: a amostra grátis tem 10 desenhos ${sampleFrom}, que já estão à venda. Ela não traz páginas dos lançamentos, mas mostra como um PDF nosso sai na sua impressora.`,
+  };
+  if (isOnSale(offer)) return [FAQ.digital, FAQ.receive, FAQ.reprint, FAQ.printer, age, sample, FAQ.refund];
+  const when: SalesFaq = {
+    question: "Já posso comprar?",
+    answer:
+      "Ainda não. Quando a venda abrir, o botão desta página leva à compra pela Kiwify. Por enquanto, você pode pedir a amostra grátis ou escolher um dos livros que já estão à venda.",
+  };
+  return [when, FAQ.digital, FAQ.reprint, FAQ.printer, age, sample];
 }

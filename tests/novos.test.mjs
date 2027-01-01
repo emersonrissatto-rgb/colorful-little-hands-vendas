@@ -1,0 +1,89 @@
+/** Livros novos, historinhas e kits novos: em breve, à venda e fora do site. */
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, it } from "node:test";
+import { root, startServer } from "./ficticio.mjs";
+
+const hasFile = (path) => existsSync(join(root, "public", path));
+const art = JSON.parse(readFileSync(join(root, "src/data/artes.json"), "utf8"));
+const text = (html) => html.replace(/<!--.*?-->|<[^>]+>/g, "").replace(/\u00a0|&nbsp;/g, " ");
+
+async function load(newEdits = []) {
+  const server = await startServer([], { newEdits });
+  try {
+    const site = await server.ssrLoadModule("/src/entry-server.tsx");
+    const news = await server.ssrLoadModule("/src/data/lancamentos.ts");
+    const pages = Object.fromEntries(site.renderPages().map((page) => [page.path || "home", page]));
+    return { problems: site.catalogProblems(hasFile, art), pages, news };
+  } finally {
+    await server.close();
+  }
+}
+
+/** Cola um link de mentira no produto, como o dono fará com o de verdade. */
+const sell = (slug, code) => [new RegExp(`(slug: "${slug}",[^]*?checkoutUrl: )""`), `$1"https://pay.kiwify.com.br/${code}"`];
+const hide = (slug) => [new RegExp(`(slug: "${slug}",[^]*?publicado: )true`), "$1false"];
+
+describe("livros novos", { concurrency: true }, () => {
+  it("preços, somas e conteúdo combinados", async () => {
+    const { problems, news } = await load();
+    assert.deepEqual(problems, []);
+    assert.equal(news.itemsOfGroup("livros").length, 8);
+    assert.equal(news.itemsOfGroup("historinhas").length, 6);
+    for (const item of news.NEW_ITEMS) assert.deepEqual([item.priceCents, item.units], item.group === "livros" ? [1290, 50] : [990, 15], item.slug);
+    assert.deepEqual(Object.fromEntries(news.NEW_KITS.map((kit) => [kit.slug, [kit.itemSlugs.length, news.newSinglesCents(kit), kit.priceCents]])), {
+      "kit-livros-novos": [8, 10320, 4990],
+      "kit-historinhas": [6, 5940, 2990],
+      "kit-capi": [3, 3570, 1990],
+      "kit-lote": [2, 2280, 1490],
+      "kit-dino": [2, 2280, 1490],
+      "biblioteca-expandida": [21, 25290, 7990],
+    });
+  });
+
+  it("em breve: sem link da Kiwify próprio, sem oferta no Google e com a amostra ao lado", async () => {
+    const { pages, news } = await load();
+    for (const offer of news.NEW_OFFERS) {
+      const page = pages[offer.slug];
+      const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
+      assert.match(hero, /href="#checkout-em-breve" role="link" aria-disabled="true"/, offer.slug);
+      assert.ok(hero.includes('href="/amostra-gratis"') && !hero.includes("pay.kiwify"), offer.slug);
+      assert.equal(page.html.match(/id="checkout-em-breve"/g).length, 1, offer.slug);
+      assert.equal(page.product, undefined, offer.slug);
+      assert.doesNotMatch(JSON.stringify(page.jsonLd), /"Offer"|InStock|"price"|"Product"/, offer.slug);
+    }
+  });
+
+  it("com o link, o livro fica à venda sozinho; o kit dele continua em breve", async () => {
+    const { problems, pages } = await load([sell("dino-bebe", "TesteDino")]);
+    assert.deepEqual(problems, []);
+    const page = pages["dino-bebe"];
+    assert.ok(page.html.includes("https://pay.kiwify.com.br/TesteDino?split=1"));
+    assert.match(JSON.stringify(page.jsonLd), /"price":"12.90".*InStock/);
+    assert.equal(page.product["product:retailer_item_id"], "TesteDino");
+    assert.equal(page.html.match(/id="checkout-em-breve"/g).length, 1, "os vizinhos em breve continuam explicados");
+    assert.doesNotMatch(JSON.stringify(pages["kit-dino"].jsonLd), /"Offer"/);
+    assert.match(pages["kit-dino"].html, /aria-label="Em breve: Kit Dino Completo"/);
+    // A biblioteca de hoje deixa de ter todos os livros à venda, e o site para de dizer isso.
+    assert.doesNotMatch(text(pages["biblioteca-completa"].html), /Todos os livros da/);
+  });
+
+  it("fora do site: some com os kits que o trazem", async () => {
+    const { pages } = await load([hide("dino-bebe")]);
+    for (const slug of ["dino-bebe", "kit-dino", "kit-livros-novos", "biblioteca-expandida"]) {
+      assert.equal(pages[slug], undefined, slug);
+      for (const page of Object.values(pages)) {
+        assert.ok(!page.html.includes(`href="/${slug}"`), `${page.path} leva a ${slug}`);
+        assert.ok(!JSON.stringify(page.jsonLd).includes(`/${slug}"`), `${page.path}: ${slug} no JSON-LD`);
+      }
+    }
+    assert.match(text(pages.home.html), /7 livros novos/);
+  });
+
+  it("a conferência recusa link repetido ou de outro lugar", async () => {
+    const [repeated, other] = await Promise.all([load([sell("dino-bebe", "PvDxxPm")]), load([[/checkoutUrl: ""/, 'checkoutUrl: "https://exemplo.com/x"']])]);
+    assert.ok(repeated.problems.some((problem) => /checkout repetido/.test(problem)));
+    assert.ok(other.problems.some((problem) => /link da Kiwify inválido/.test(problem)));
+  });
+});

@@ -7,6 +7,7 @@ vêm de src/data/catalog.ts.
 Uso, na raiz do projeto (o npm antes lê o catálogo):
   npm run artes                          refaz só o que mudou
   npm run artes -- og/home og/abc        refaz estas, mesmo sem mudança
+  npm run artes -- --novos               refaz as dos livros novos (capa trocada)
   npm run artes -- pdf/amostra           refaz a última página do PDF da amostra
   npm run artes -- --conferida vendas/kit-pedagogico
       a arte é do dono e já foi trocada à mão: só anota que está em dia
@@ -107,7 +108,7 @@ def etiqueta(livros):
     return f'{sum(v["drawings"] for v in livros)} desenhos • {len(livros)} livros em PDF A4'
 
 
-def arte_kit(kit, livros):
+def arte_kit(kit, livros, rotulo=None):
     nome = kit["name"].split(" ", 1)[-1].upper()
     corpo = min(138, 138 * 11 / len(nome))
     borda = "color:#fff;-webkit-text-stroke:22px #0b5f63;paint-order:stroke fill"
@@ -118,18 +119,18 @@ def arte_kit(kit, livros):
         f'<div style="font-size:150px">KIT</div><div style="font-size:{corpo:.0f}px">{nome}</div>'
         '<div style="font-size:84px;margin-top:4px">PARA COLORIR</div></h1>'
         + grade(livros, 1016, 470, 338, 20)
-        + f'<div class="pilula">{etiqueta(livros)}</div></div>'
+        + f'<div class="pilula">{rotulo or etiqueta(livros)}</div></div>'
     )
 
 
-def arte_biblioteca(livros):
+def arte_biblioteca(livros, nome="COMPLETA", rotulo=None):
     return 1080, 1080, (
         "<style>body{background:linear-gradient(#fbc45c,#f59e0b)}</style>"
         + confete(1080, 1080, ["#ffffff", "#5b21b6", "#ff7a4d", "#fff3d6"], 11, (130, 60, 950, 1000))
         + '<div class="kit" style="gap:26px"><h1 style="color:#5b21b6;-webkit-text-stroke:18px #fff;paint-order:stroke fill">'
-        '<div style="font-size:122px">BIBLIOTECA</div><div style="font-size:122px">COMPLETA</div></h1>'
+        '<div style="font-size:122px">BIBLIOTECA</div><div style="font-size:122px">' + nome + '</div></h1>'
         + grade(livros, 960, 632, 306, 20)
-        + f'<div class="pilula">{etiqueta(livros)}</div></div>'
+        + f'<div class="pilula">{rotulo or etiqueta(livros)}</div></div>'
     )
 
 
@@ -147,6 +148,12 @@ def montar(nome, dados):
         return og("Desenhos para colorir e&nbsp;imprimir", f"{len(todos)} livros em PDF A4", grade(todos, 640, 440, 262, 14))
     if slug == "amostra-gratis":
         return og("10 desenhos grátis", "Receba o PDF por e-mail", folhas([1, 5]))
+    novo = next((n for n in dados["novos"] if n["slug"] == slug), None)
+    if novo:
+        capas, rotulo = novo["capas"], novo["etiqueta"]
+        if tipo == "vendas":
+            return arte_biblioteca(capas, "EXPANDIDA", rotulo) if slug == "biblioteca-expandida" else arte_kit(novo, capas, rotulo)
+        return og(novo["name"], rotulo, grade(capas, *((402, 540, 540, 0) if len(capas) == 1 else (600, 542, 420, 14))))
     if slug in livros:
         livro = livros[slug]
         return og(livro["name"], f'{livro["drawings"]} desenhos em PDF A4', grade([livro], 402, 540, 540, 0))
@@ -162,13 +169,15 @@ def main():
     opcoes = argparse.ArgumentParser()
     opcoes.add_argument("artes", nargs="*")
     opcoes.add_argument("--conferida", action="store_true")
+    opcoes.add_argument("--novos", action="store_true", help="refaz as artes de todos os livros novos, depois de trocar capa")
     opcoes.add_argument("--dados", type=pathlib.Path, default=ROOT / "dist-server/catalogo.json")
     opcoes.add_argument("--saida", type=pathlib.Path, help="pasta de teste: não mexe em public/ nem em artes.json")
     op = opcoes.parse_args()
     dados = json.loads(op.dados.read_text("utf8"))
     certo = dados["content"]
     anotado = json.loads(ANOTADO.read_text("utf8")) if ANOTADO.exists() else {}
-    fazer = op.artes or [nome for nome in certo if anotado.get(nome) != certo[nome]]
+    novos = {n["slug"] for n in dados["novos"]}
+    fazer = [n for n in certo if op.novos and n.split("/")[1] in novos] or op.artes or [nome for nome in certo if anotado.get(nome) != certo[nome]]
     estranhas = [n for n in fazer if n not in certo and n != "og/amostra-gratis"]
     if estranhas:
         raise SystemExit(f"arte desconhecida: {estranhas}. Existem: {list(certo)}")
@@ -215,7 +224,7 @@ def main():
                 raise SystemExit(f"{fora} elemento(s) fora da margem: {corpo[:400]}")
             return Image.open(io.BytesIO(page.screenshot())).convert("RGB")
 
-        arquivos = {f"vendas/{k['slug']}": k["image"].rsplit("/", 1)[-1] for k in dados["kits"]}
+        arquivos = {f"vendas/{k['slug']}": k["image"].rsplit("/", 1)[-1] for k in dados["kits"] + [n for n in dados["novos"] if "image" in n]}
         for nome in fazer:
             if nome == "pdf/amostra":
                 trocar_ultima_pagina(browser, dados, PUB, op.saida)

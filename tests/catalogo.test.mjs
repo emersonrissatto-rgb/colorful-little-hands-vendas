@@ -32,7 +32,7 @@ const hrefs = (html) => new Set([...html.matchAll(/<a [^>]*?href="([^"]+)"/g)].m
 const FAKE_ART = /imagem faltando: public\/images\/og\/livro-ficticio|arte desatualizada/;
 
 describe("catálogo de hoje", { concurrency: true }, () => {
-  it("passa na conferência e mantém os 13 endereços, preços e checkouts", async () => {
+  it("passa na conferência e mantém os endereços, preços e checkouts", async () => {
     const { problems, pages, catalog } = await load([]);
     assert.deepEqual(problems, []);
     assert.deepEqual(
@@ -40,6 +40,10 @@ describe("catálogo de hoje", { concurrency: true }, () => {
       [
         "home", "biblioteca-completa", "kit-pedagogico", "kit-personagens", "capivara", "axolote", "squish", "carrinhos",
         "abc", "formas-letras-numeros", "colorir-por-numeros", "amostra-gratis", "privacidade",
+        "livros", "volta-as-aulas-capi", "monstrinhos", "vaquinha-peluda", "dino-bebe", "mini-mundo-capi", "gatinho-pao", "oceano-lote", "dragaozinho-gentil",
+        "historinhas", "historinha-bolo-cenoura", "historinha-lote-medo-agua", "historinha-squish-feira", "historinha-carrinhos-gatinho",
+        "historinha-beto-boto", "historinha-dino-escola",
+        "kit-livros-novos", "kit-historinhas", "kit-capi", "kit-lote", "kit-dino", "biblioteca-expandida",
       ].sort(),
     );
     assert.deepEqual(Object.fromEntries(catalog.OFFERS.map((o) => [catalog.checkoutIdFromUrl(o.checkoutUrl), [o.slug, o.priceCents]])), {
@@ -98,7 +102,8 @@ describe("livro novo", { concurrency: true }, () => {
     for (const part of ["São 8 livros", "Ver os 8 livros", "a partir de R$ 12,90", "Comprar a biblioteca", "7 livros por R$ 44,90", "de 2 a 8 anos"])
       assert.ok(home.includes(part), part);
     assert.match(pages.home.description, /^8 livros .* a partir de R\$ 12,90 ou 7 juntos por R\$ 44,90/);
-    for (const page of Object.values(pages))
+    // A expandida fala dos 7 livros da biblioteca de hoje, e isso continua verdade.
+    for (const page of Object.values(pages).filter((page) => page.path !== "biblioteca-expandida"))
       assert.doesNotMatch(text(page.html) + page.description, /todos os livros da|quer todos os livros|os 7 livros(?! que vêm)|Todos:/i, page.path);
 
     const book = pages["livro-ficticio-1"];

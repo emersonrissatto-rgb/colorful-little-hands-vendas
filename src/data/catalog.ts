@@ -10,6 +10,8 @@
  * {idade} viram o valor real; {Livros} vira o número por extenso.
  */
 
+import { NEW_ITEMS_DATA } from "./novos";
+
 export const NBSP = "\u00a0";
 
 export interface Page {
@@ -306,7 +308,7 @@ const CATALOG: (BookInput | SoonInput)[] = [
 
 const NUMBERS = ["Zero", "Um", "Dois", "Três", "Quatro", "Cinco", "Seis", "Sete", "Oito", "Nove", "Dez"];
 
-const ageText = ([min, max]: Ages) => `${min} a ${max} anos`;
+export const ageText = ([min, max]: Ages) => `${min} a ${max} anos`;
 
 /** 1290 -> "R$ 12,90", com espaço que não quebra. */
 export function brl(cents: number): string {
@@ -430,8 +432,10 @@ const LIBRARY_BOOKS = ["abc", "formas-letras-numeros", "colorir-por-numeros", "c
 /**
  * A biblioteca tem mesmo todos os livros à venda? Só então o site diz "todos".
  * Livro novo entra em LIBRARY_BOOKS depois de entrar no produto da Kiwify.
+ * Os de novos.ts contam a partir do dia em que tiverem link de compra.
  */
-export const LIBRARY_HAS_ALL = BOOKS.every((book) => LIBRARY_BOOKS.includes(book.slug));
+export const LIBRARY_HAS_ALL =
+  BOOKS.every((book) => LIBRARY_BOOKS.includes(book.slug)) && !NEW_ITEMS_DATA.some((item) => item.publicado && item.checkoutUrl);
 
 export const BIBLIOTECA = defineKit({
   slug: "biblioteca-completa",
@@ -509,7 +513,7 @@ export function sameDrawings(books: Book[]): number | null {
  * maior (10x de R$ 5,40), e o preço não bate com o anunciado. O cliente ainda
  * pode parcelar no checkout.
  */
-export function checkoutHref(offer: Offer): string {
+export function checkoutHref(offer: { checkoutUrl: string }): string {
   return `${offer.checkoutUrl}?split=1`;
 }
 

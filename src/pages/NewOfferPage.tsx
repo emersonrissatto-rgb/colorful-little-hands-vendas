@@ -1,0 +1,191 @@
+import { Check } from "lucide-react";
+import CookieNotice from "../components/CookieNotice";
+import SiteFooter from "../components/SiteFooter";
+import SiteHeader from "../components/SiteHeader";
+import SiteLink from "../components/SiteLink";
+import { BuyOrSoon, CompareLibraries, ExpandidaLink, NewGrid, NewKitCards, NewPrice, SoonNote } from "../components/novos";
+import { CheckoutLink, Cover, FaqSection, HowItWorks, MobileBar, SampleLink, SquareImage } from "../components/shop";
+import { brl } from "../data/catalog";
+import {
+  EXPANDIDA,
+  groupPageOf,
+  isOnSale,
+  itemsOfGroup,
+  itemsOfKit,
+  kitsWith,
+  unitsText,
+  type NewKit,
+  type NewOffer,
+} from "../data/lancamentos";
+import { SALES, newOfferFaqs } from "../data/sales";
+import "../styles/clh-tokens.css";
+
+/** O que vem no kit. Na expandida, em três grupos, com os livros de hoje primeiro. */
+function KitContent({ kit }: { kit: NewKit }) {
+  const groups = [
+    { title: `${kit.current.length} livros que já estão à venda`, items: kit.current },
+    { title: `${kit.books.length} livros novos`, items: kit.books },
+    { title: `${kit.stories.length} historinhas`, items: kit.stories },
+  ].filter((group) => group.items.length > 0);
+  const split = kit === EXPANDIDA;
+  return (
+    <section id="livros" className="clh-section" aria-labelledby="livros-titulo">
+      <div className="clh-wrap">
+        <h2 id="livros-titulo" className="clh-heading">
+          {split ? `Os ${kit.itemSlugs.length} PDFs da biblioteca\u00a0expandida` : "O que vem no\u00a0kit"}
+        </h2>
+        {split ? (
+          groups.map((group) => (
+            <div key={group.title} className="clh-line">
+              <h3>{group.title}</h3>
+              <NewGrid items={group.items} level={4} />
+            </div>
+          ))
+        ) : (
+          <NewGrid items={itemsOfKit(kit)} />
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Página de um livro novo, de uma historinha ou de um kit novo. */
+export default function NewOfferPage({ offer }: { offer: NewOffer }) {
+  const onSale = isOnSale(offer);
+  const group = offer.kind === "new" ? groupPageOf(offer) : undefined;
+  const kits = offer.kind === "new" ? kitsWith(offer.slug) : [];
+  const siblings = offer.kind === "new" ? itemsOfGroup(offer.group).filter((item) => item !== offer) : [];
+  // Quatro vizinhos, a partir do próximo da lista: cada página mostra outros.
+  const start = offer.kind === "new" ? itemsOfGroup(offer.group).indexOf(offer) : 0;
+  const others = [...siblings.slice(start), ...siblings.slice(0, start)].slice(0, 4);
+  const facts = [
+    `${unitsText(offer)}${offer.kind === "new" ? " em PDF A4" : ", em PDF A4"}`,
+    `Para crianças de ${offer.age.replace(/ /g, "\u00a0")}`,
+    "Imprima em casa quantas vezes quiser",
+  ];
+  // Página já à venda que ainda mostra vizinho em breve precisa da explicação.
+  const soonNearby = onSale && [...kits, ...others, ...(offer.kind === "new-kit" ? [...offer.books, ...offer.stories] : [])].some((item) => !isOnSale(item));
+
+  return (
+    <div className="clh-page">
+      <a href="#conteudo" className="clh-skip">
+        Pular para o conteúdo
+      </a>
+      {/* Em breve não conta como produto visto: só a visita. */}
+      <CookieNotice view={onSale ? offer : undefined} />
+      <SiteHeader current={offer.slug} />
+
+      <main id="conteudo" tabIndex={-1}>
+        <section
+          data-hide-bar
+          className={`clh-hero clh-on-purple clh-hero-${offer.kind === "new" ? "book" : "kit"}`}
+          aria-labelledby="titulo"
+        >
+          <div className="clh-wrap">
+            <div className="clh-hero-copy">
+              <nav aria-label="Você está em" className="clh-crumbs">
+                <SiteLink href="/">Início</SiteLink>
+                <span aria-hidden>/</span>
+                {group && (
+                  <>
+                    <SiteLink href={`/${group.slug}`}>{group.name}</SiteLink>
+                    <span aria-hidden className="clh-crumb-here">/</span>
+                  </>
+                )}
+                <span aria-current="page" className="clh-crumb-here">{offer.name}</span>
+              </nav>
+              <h1 id="titulo" className="clh-title">
+                {offer.name}
+              </h1>
+              <p className="clh-lead">{offer.body}</p>
+              <ul className="clh-checks">
+                {facts.map((fact) => (
+                  <li key={fact}>
+                    <Check size={20} strokeWidth={3} aria-hidden />
+                    {fact}
+                  </li>
+                ))}
+              </ul>
+              <NewPrice offer={offer} />
+              <div className="clh-actions">
+                <BuyOrSoon offer={offer} label={offer.kind === "new" ? "Comprar" : "Comprar o kit completo"} variant="amber" />
+                <SampleLink href="/amostra-gratis" label="Quero a amostra grátis" variant={onSale ? "ghost" : "amber"} />
+              </div>
+              {onSale ? <p className="clh-note">{SALES.offerNote}</p> : <SoonNote />}
+            </div>
+            <div className="clh-hero-art">
+              {offer.kind === "new" ? (
+                <Cover book={offer} sizes="(min-width: 960px) 420px, min(42vw, 16rem)" eager />
+              ) : (
+                <SquareImage src={offer.image} alt={offer.imageAlt} sizes="(min-width: 960px) 540px, min(66vw, 24rem)" eager />
+              )}
+            </div>
+          </div>
+        </section>
+
+        {soonNearby && (
+          <div className="clh-wrap clh-soon-nearby">
+            <SoonNote many />
+          </div>
+        )}
+
+        {offer === EXPANDIDA && <CompareLibraries kit={offer} />}
+        {offer.kind === "new-kit" && <KitContent kit={offer} />}
+        {offer.kind === "new-kit" && offer !== EXPANDIDA && EXPANDIDA && (
+          <section className="clh-wrap clh-expandida-link">
+            <ExpandidaLink />
+          </section>
+        )}
+
+        {kits.length > 0 && (
+          <section className="clh-section clh-tinted" aria-labelledby="mais-titulo">
+            <div className="clh-wrap">
+              <h2 id="mais-titulo" className="clh-heading">
+                Também vem no&nbsp;kit
+              </h2>
+              <NewKitCards kits={kits} />
+              <ExpandidaLink />
+            </div>
+          </section>
+        )}
+
+        {group && others.length > 0 && (
+          <section className="clh-section" aria-labelledby="outros-titulo">
+            <div className="clh-wrap">
+              <h2 id="outros-titulo" className="clh-heading">
+                {group.slug === "livros" ? "Outros livros\u00a0novos" : "Outras\u00a0historinhas"}
+              </h2>
+              <NewGrid items={others} />
+              <p className="clh-catalog-end">
+                <SiteLink href={`/${group.slug}`}>
+                  {group.slug === "livros" ? "Ver todos os livros novos" : "Ver todas as historinhas"}
+                </SiteLink>
+              </p>
+            </div>
+          </section>
+        )}
+
+        {onSale && <HowItWorks />}
+        <FaqSection faqs={newOfferFaqs(offer)} />
+      </main>
+
+      <SiteFooter />
+
+      <MobileBar>
+        {onSale ? (
+          <>
+            <SampleLink href="/amostra-gratis" label="Amostra grátis" variant="secondary" />
+            <CheckoutLink offer={offer} label={`Comprar ${brl(offer.priceCents)}`} variant="primary" />
+          </>
+        ) : (
+          <>
+            <SiteLink href="/#livros" className="clh-btn clh-btn-secondary">
+              Já à venda
+            </SiteLink>
+            <SampleLink href="/amostra-gratis" label="Amostra grátis" variant="primary" />
+          </>
+        )}
+      </MobileBar>
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import { BIBLIOTECA, LINES, booksOfLine, kitOfLine } from "../data/catalog";
+import { GROUP_PAGES } from "../data/lancamentos";
 import { INSTAGRAM, SALES } from "../data/sales";
 import { openCookiePreferences } from "../lib/consent";
 import BrandLogo from "./BrandLogo";
@@ -39,6 +40,11 @@ export default function SiteFooter() {
               <li>
                 <SiteLink href="/#livros">Todos os livros</SiteLink>
               </li>
+              {GROUP_PAGES.map((page) => (
+                <li key={page.slug}>
+                  <SiteLink href={`/${page.slug}`}>{page.name}</SiteLink>
+                </li>
+              ))}
               <li>
                 <SiteLink href="/amostra-gratis">Amostra grátis</SiteLink>
               </li>

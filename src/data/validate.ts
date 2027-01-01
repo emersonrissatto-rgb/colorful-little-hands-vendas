@@ -20,6 +20,7 @@ import {
   type Book,
   type Offer,
 } from "./catalog";
+import { GROUP_PAGES, NEW_ITEMS, NEW_KITS, NEW_OFFERS, itemsOfGroup, itemsOfKit, newSinglesCents } from "./lancamentos";
 
 /** Última página do PDF da amostra: os livros e os preços impressos nela. */
 const samplePdf = [...booksOf(KIT_PEDAGOGICO), KIT_PEDAGOGICO].map((offer) => `${offer.slug} ${offer.priceCents}`).join("+");
@@ -34,6 +35,9 @@ export function expectedArt(): Record<string, string> {
     ["og/home", slugs(BOOKS)],
     ...OFFERS.map((offer) => [`og/${offer.slug}`, content(offer)]),
     ...KITS.map((kit) => [`vendas/${kit.slug}`, content(kit)]),
+    ...NEW_ITEMS.map((item) => [`og/${item.slug}`, `${item.slug} ${item.units}`]),
+    ...GROUP_PAGES.map((page) => [`og/${page.slug}`, itemsOfGroup(page.slug).map((item) => item.slug).join("+")]),
+    ...NEW_KITS.flatMap((kit) => ["og", "vendas"].map((type) => [`${type}/${kit.slug}`, itemsOfKit(kit).map((item) => item.slug).join("+")])),
   ]);
 }
 
@@ -55,7 +59,7 @@ export function validateCatalog({
 
   for (const slug of repeated([...paths, ...SOON_BOOKS.map((book) => book.slug), ...LINES.map((line) => line.slug)]))
     problems.push(`endereço repetido: ${slug}`);
-  for (const url of repeated(OFFERS.map((offer) => offer.checkoutUrl))) problems.push(`checkout repetido: ${url}`);
+  for (const url of repeated([...OFFERS, ...NEW_OFFERS].map((offer) => offer.checkoutUrl).filter(Boolean))) problems.push(`checkout repetido: ${url}`);
 
   const images = new Map<string, string>();
   const need = (owner: string, ...paths: string[]) => paths.forEach((path) => images.set(path, owner));
@@ -101,6 +105,30 @@ export function validateCatalog({
       if (offer !== kit && includesOffer(kit, offer))
         check(kit.priceCents > offer.priceCents, `${kit.slug}: custa o mesmo ou menos que ${offer.slug}, que vem dentro dele`);
     }
+  }
+
+  // Livros novos: link vazio é "Em breve"; com link, as mesmas regras dos outros.
+  for (const offer of NEW_OFFERS) {
+    const { slug } = offer;
+    check(/^[a-z0-9-]+$/.test(slug), `${slug}: endereço só pode ter letras minúsculas, números e hífen`);
+    check(
+      offer.checkoutUrl === "" || /^https:\/\/pay\.kiwify\.com\.br\/[A-Za-z0-9]+$/.test(offer.checkoutUrl),
+      `${slug}: link da Kiwify inválido`,
+    );
+    check(Number.isInteger(offer.priceCents) && offer.priceCents > 0, `${slug}: preço inválido (use centavos)`);
+    need(slug, `/images/og/${slug}.jpg`);
+  }
+  for (const page of GROUP_PAGES) need(page.slug, `/images/og/${page.slug}.jpg`);
+  for (const item of NEW_ITEMS) {
+    check(item.ages[0] > 0 && item.ages[0] <= item.ages[1], `${item.slug}: idade incoerente`);
+    for (const [, count] of `${item.body} ${item.metaDescription}`.matchAll(/(\d+) (?:desenhos|páginas)/g))
+      check(Number(count) === item.units, `${item.slug}: o texto diz ${count} e são ${item.units}`);
+    need(item.slug, ...["480.webp", "720.webp", "480.jpg", "720.jpg"].map((end) => `${item.cover}-${end}`));
+  }
+  for (const kit of NEW_KITS) {
+    need(kit.slug, `${kit.image}-560.webp`, `${kit.image}-1080.webp`);
+    for (const slug of repeated(kit.itemSlugs)) problems.push(`${kit.slug}: livro repetido: ${slug}`);
+    check(kit.priceCents < newSinglesCents(kit), `${kit.slug}: preço não é menor que a soma dos avulsos`);
   }
   for (const line of LINES)
     check(!line.kitSlug || KITS.some((kit) => kit.slug === line.kitSlug && kit !== BIBLIOTECA), `linha ${line.slug}: kit "${line.kitSlug}" não existe`);
