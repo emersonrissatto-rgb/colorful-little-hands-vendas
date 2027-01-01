@@ -8,7 +8,7 @@ Loja da marca: 7 livros de colorir em PDF, 2 kits e a Biblioteca Completa.
 | `/biblioteca-completa`, `/kit-pedagogico`, `/kit-personagens` | Kits |
 | `/capivara`, `/axolote`, `/squish`, `/carrinhos` | Livros de personagens |
 | `/abc`, `/formas-letras-numeros`, `/colorir-por-numeros` | Livros pedagógicos |
-| `/livros`, `/historinhas` | Livros novos e historinhas, com uma página por título (em breve) |
+| `/livros`, `/historinhas` | Livros novos e historinhas, com uma página por título (só o Robozinho em breve) |
 | `/kit-livros-novos`, `/kit-historinhas`, `/kit-capi`, `/kit-lote`, `/kit-dino`, `/biblioteca-expandida` | Kits novos (em breve) |
 | `/amostra-gratis` | Pedido da amostra |
 | `/kwai` | Para quem vem dos vídeos do Kwai: amostra, Kit Pedagógico, Kit Personagens e um avulso. Fora do Google e do sitemap |
