@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { ArrowDown, Check } from "lucide-react";
 import BrandLogo from "../components/BrandLogo";
 import CookieNotice from "../components/CookieNotice";
 import SampleForm from "../components/SampleForm";
@@ -6,15 +6,11 @@ import SiteFooter from "../components/SiteFooter";
 import SiteLink from "../components/SiteLink";
 import { CheckoutLink, Cover, Price, Sheets, SquareImage } from "../components/shop";
 import { NewPrice } from "../components/novos";
-import { KIT_PEDAGOGICO, booksOf, drawingsOf } from "../data/catalog";
+import { KIT_PEDAGOGICO, KIT_PERSONAGENS, booksOf, drawingsOf, type Kit } from "../data/catalog";
 import { NEW_ITEMS, isOnSale, unitsText } from "../data/lancamentos";
 import { SALES } from "../data/sales";
 import "../styles/clh-tokens.css";
 
-const kit = KIT_PEDAGOGICO;
-const books = booksOf(kit);
-/** Duas páginas de cada livro do kit. */
-const pages = books.flatMap((book) => book.pages.slice(0, 2));
 const KIT_FACTS = [
   "Livros digitais em PDF A4: não são livros\u00a0físicos",
   "Os PDFs chegam no seu\u00a0e-mail",
@@ -24,9 +20,53 @@ const KIT_FACTS = [
 /** Avulso da época. Fora do site ou sem venda, a seção some. */
 const seasonal = NEW_ITEMS.find((item) => item.slug === "volta-as-aulas-capi" && isOnSale(item));
 
+/** `pagesEach`: quantas páginas de dentro de cada livro aparecem. */
+function KitOffer({ kit, pagesEach, id, tinted = false }: { kit: Kit; pagesEach: number; id?: string; tinted?: boolean }) {
+  const books = booksOf(kit);
+  const title = `${kit.slug}-titulo`;
+  return (
+    <section id={id} className={`clh-section ${tinted ? "clh-tinted" : ""}`} aria-labelledby={title}>
+      <div className="clh-wrap clh-kwai-offer">
+        <SquareImage src={kit.image} alt={kit.imageAlt} sizes="(min-width: 768px) 520px, 92vw" />
+        <div>
+          <h2 id={title} className="clh-heading">
+            {kit.name.replace(" ", "\u00a0")}, {kit.pitch}
+          </h2>
+          <p className="clh-lead">
+            {drawingsOf(kit)} desenhos em {books.length} livros, para crianças de {kit.age.replace(/ /g, "\u00a0")}:
+          </p>
+          <ul className="clh-kwai-books">
+            {books.map((book) => (
+              <li key={book.slug}>
+                {book.name} <span>({book.drawings}&nbsp;desenhos)</span>
+              </li>
+            ))}
+          </ul>
+          <Price offer={kit} />
+          <div className="clh-actions">
+            <CheckoutLink offer={kit} label="Comprar o kit completo" variant="primary" />
+          </div>
+          <ul className="clh-checks">
+            {KIT_FACTS.map((fact) => (
+              <li key={fact}>
+                <Check size={20} strokeWidth={3} aria-hidden />
+                <span>{fact}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="clh-wrap clh-kwai-pages">
+        <h3>Páginas de dentro dos&nbsp;livros</h3>
+      </div>
+      <Sheets pages={books.flatMap((book) => book.pages.slice(0, pagesEach))} label={`Páginas de dentro do ${kit.name}`} />
+    </section>
+  );
+}
+
 /**
  * Para quem chega do vídeo do Kwai, pelo celular. Uma decisão por vez: primeiro a
- * amostra, depois o kit dos livros dos vídeos, depois um avulso. Sem menu, fora
+ * amostra, depois os dois kits, depois um avulso. A abertura serve a qualquer vídeo. Sem menu, fora
  * do Google e do sitemap.
  */
 export default function Kwai() {
@@ -51,48 +91,18 @@ export default function Kwai() {
               <img className="clh-sheet" src={SALES.samplePages[0].src} alt={SALES.samplePages[0].alt} width={560} height={792} fetchPriority="high" />
             </div>
             <SampleForm ctaLabel={SALES.heroSampleLabel} ctaVariant="amber" />
+            <SiteLink href="#kits" className="clh-kwai-jump">
+              Ver os kits
+              <ArrowDown size={19} aria-hidden />
+            </SiteLink>
           </div>
         </section>
 
-        <section className="clh-section" aria-labelledby="kit-titulo">
-          <div className="clh-wrap clh-kwai-offer">
-            <SquareImage src={kit.image} alt={kit.imageAlt} sizes="(min-width: 768px) 520px, 92vw" />
-            <div>
-              <h2 id="kit-titulo" className="clh-heading">
-                Os livros dos vídeos, juntos no {kit.name.replace(" ", "\u00a0")}
-              </h2>
-              <p className="clh-lead">
-                {drawingsOf(kit)} desenhos em {books.length} livros, para crianças de {kit.age.replace(/ /g, "\u00a0")}:
-              </p>
-              <ul className="clh-kwai-books">
-                {books.map((book) => (
-                  <li key={book.slug}>
-                    {book.name} <span>({book.drawings}&nbsp;desenhos)</span>
-                  </li>
-                ))}
-              </ul>
-              <Price offer={kit} />
-              <div className="clh-actions">
-                <CheckoutLink offer={kit} label="Comprar o kit completo" variant="primary" />
-              </div>
-              <ul className="clh-checks">
-                {KIT_FACTS.map((fact) => (
-                  <li key={fact}>
-                    <Check size={20} strokeWidth={3} aria-hidden />
-                    <span>{fact}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div className="clh-wrap clh-kwai-pages">
-            <h3>Páginas de dentro dos&nbsp;livros</h3>
-          </div>
-          <Sheets pages={pages} label={`Páginas de dentro do ${kit.name}`} />
-        </section>
+        <KitOffer id="kits" kit={KIT_PEDAGOGICO} pagesEach={2} />
+        <KitOffer kit={KIT_PERSONAGENS} pagesEach={1} tinted />
 
         {seasonal && (
-          <section className="clh-section clh-tinted" aria-labelledby="avulso-titulo">
+          <section className="clh-section" aria-labelledby="avulso-titulo">
             <div className="clh-wrap clh-kwai-single">
               <Cover book={seasonal} sizes="(min-width: 768px) 260px, 38vw" />
               <div>

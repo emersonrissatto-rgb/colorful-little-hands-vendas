@@ -79,7 +79,7 @@ describe("catálogo de hoje", { concurrency: true }, () => {
     const { pages, catalog } = await load([]);
     for (const [path, page] of Object.entries(pages)) {
       const links = hrefs(page.html);
-      // A /kwai tem só duas ofertas, de propósito (tests/kwai.test.mjs).
+      // A /kwai tem só três ofertas, de propósito (tests/kwai.test.mjs).
       if (path !== "kwai") for (const offer of catalog.OFFERS) assert.ok(links.has(`/${offer.slug}`), `${path} não leva a ${offer.slug}`);
       for (const link of links) {
         const [target, hash] = link.split("#");

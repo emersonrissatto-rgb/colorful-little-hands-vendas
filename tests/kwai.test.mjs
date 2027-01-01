@@ -38,17 +38,18 @@ function send(db, body, { headers = {}, method = "POST" } = {}) {
   return worker.fetch(request, { CONTAGEM: db, ASSETS: { fetch: async () => new Response("ok") } });
 }
 
-it("/kwai: amostra primeiro, duas ofertas, um link para o resto e fora do Google", () => {
+it("/kwai: amostra primeiro, três ofertas, um link para o resto e fora do Google", () => {
   const page = pages.find((item) => item.path === "kwai");
   assert.equal(page.noindex, true);
   assert.deepEqual(pages.filter((item) => item.noindex).map((item) => item.path), ["kwai"]);
   const checkouts = [...page.html.matchAll(/href="(https:\/\/pay\.kiwify[^"]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(checkouts, ["https://pay.kiwify.com.br/JDhKajU?split=1", "https://pay.kiwify.com.br/8o7ZnR5?split=1"]);
+  assert.deepEqual(checkouts, ["https://pay.kiwify.com.br/JDhKajU?split=1", "https://pay.kiwify.com.br/yBVfRdl?split=1", "https://pay.kiwify.com.br/8o7ZnR5?split=1"]);
   assert.ok(page.html.indexOf('name="EMAIL"') < page.html.indexOf("pay.kiwify"));
   const internal = [...page.html.matchAll(/<a [^>]*?href="(\/[^"]*)"/g)].map((match) => match[1]);
   assert.deepEqual([...new Set(internal)].sort(), ["/#livros", "/privacidade"]);
+  assert.ok(page.html.indexOf('name="EMAIL"') < page.html.indexOf('href="#kits"') && page.html.includes('<section id="kits"'));
   const copy = text(page.html);
-  for (const part of ["Quero 10 desenhos grátis", "150 desenhos em 3 livros", "R$ 24,90", "R$ 12,90", "não são livros físicos", "7 dias de garantia", "Pix, cartão ou boleto"])
+  for (const part of ["Quero 10 desenhos grátis", "150 desenhos em 3 livros", "R$ 24,90", "200 desenhos em 4 livros", "R$ 51,60", "R$ 29,90", "Economize R$ 21,70", "R$ 12,90", "não são livros físicos", "7 dias de garantia", "Pix, cartão ou boleto"])
     assert.ok(copy.includes(part), part);
   assert.doesNotMatch(copy, /só hoje|últimas|corra|depoimento|restam|acaba em/i);
   assert.match(text(pages.find((item) => item.path === "privacidade").html), /sem cookies e sem guardar nada que identifique você/);
@@ -121,7 +122,7 @@ it("recusa o que está fora das listas, corpo grande, outro site e robô", async
   ])
     assert.equal((await send(db, body, options)).status, status, name);
   assert.deepEqual(db.rows(), []);
-  assert.ok(OFERTAS.has("volta-as-aulas-capi") && !OFERTAS.has("kit-dino"));
+  assert.ok(OFERTAS.has("volta-as-aulas-capi") && OFERTAS.has("kit-personagens") && !OFERTAS.has("kit-dino"));
 });
 
 it("sem a base, ou com erro nela, o site continua normal", async () => {

@@ -14,7 +14,7 @@ export default function CookieNotice({ view }: { view?: PageView }) {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState<CookieChoice | null>(null);
   const [status, setStatus] = useState("");
-  // Tela baixa: o aviso espera enquanto cobriria o botão de compra da abertura.
+  // Tela baixa: o aviso espera enquanto cobriria o botão da abertura ou o "Ver os kits" da /kwai.
   const [waiting, setWaiting] = useState(false);
   const noticeRef = useRef<HTMLElement | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -60,12 +60,12 @@ export default function CookieNotice({ view }: { view?: PageView }) {
     const notice = noticeRef.current;
     if (!open || !notice) return;
     const root = document.documentElement;
-    const buy = document.querySelector(".clh-hero .clh-btn-amber");
+    const keep = [...document.querySelectorAll(".clh-hero .clh-btn-amber, .clh-kwai-jump")];
     const update = () => {
       const height = notice.offsetHeight;
       root.style.setProperty("--clh-cookie-h", `${height}px`);
-      const rect = buy?.getBoundingClientRect();
-      setWaiting(Boolean(rect && rect.bottom > window.innerHeight - height && rect.top < window.innerHeight));
+      const covered = (rect: DOMRect) => rect.bottom > window.innerHeight - height && rect.top < window.innerHeight;
+      setWaiting(keep.some((element) => covered(element.getBoundingClientRect())));
     };
     update();
     const observer = new ResizeObserver(update);
