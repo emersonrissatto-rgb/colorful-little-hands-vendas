@@ -11,6 +11,7 @@ Loja da marca: 7 livros de colorir em PDF, 2 kits e a Biblioteca Completa.
 | `/livros`, `/historinhas` | Livros novos e historinhas, com uma página por título (em breve) |
 | `/kit-livros-novos`, `/kit-historinhas`, `/kit-capi`, `/kit-lote`, `/kit-dino`, `/biblioteca-expandida` | Kits novos (em breve) |
 | `/amostra-gratis` | Pedido da amostra |
+| `/kwai` | Para quem vem dos vídeos do Kwai: amostra, Kit Pedagógico e um avulso. Fora do Google e do sitemap |
 | `/privacidade` | Política de privacidade |
 
 Fonte: código aprovado no PR #1 do repositório `Portfolio` (que permanece
@@ -156,6 +157,35 @@ não há script, pedido nem cookie deles.
 - Script novo de medição entra em `startAnalytics`, nunca direto na página, e a
   política de privacidade precisa ser atualizada junto.
 
+## Números do site (sem cookies)
+
+```sh
+npm run numeros              # últimos 7 dias, por dia e origem
+npm run numeros -- 30        # últimos 30 dias
+```
+
+Conta todo mundo, com ou sem aceite, mas só totais: dia, evento (`visita`,
+`amostra`, `checkout`), página, grupo de origem, tipo de aparelho e oferta. Sem
+cookie, sem identificador e sem guardar IP, navegador ou e-mail.
+
+- O navegador manda o evento por `sendBeacon` para `/contar`
+  (`src/lib/contagem.ts`); o Worker confere e soma na base D1 `colorful-contagem`
+  (`src/contador.ts`). A base é do plano grátis. Se passar do limite do dia, o
+  site segue normal e só para de contar.
+- Página, origem e oferta só entram se estiverem nas listas de
+  `src/data/medicao.ts` e `src/lib/origem.ts`. Livro novo entra sozinho.
+- Origem: `utm_source`, que segue nos links internos. Sem ele, o site de onde a
+  pessoa veio. `site` é quem já estava navegando aqui sem campanha no endereço.
+- Cada abertura de página soma 1: são visitas, não pessoas. Quem abre sem
+  JavaScript e robôs conhecidos não contam.
+- `/kwai` sem `utm_source` vira `utm_source=kwai&utm_medium=social&utm_campaign=perfil`
+  no próprio endereço, e a campanha segue até a Kiwify.
+- **Testar no ar:** abrir com `?utm_source=teste`. Não entra nos números; ver com
+  `npm run numeros -- --testes` e apagar com
+  `npx wrangler d1 execute colorful-contagem --remote --command "DELETE FROM totais WHERE origem = 'teste'"`.
+- **Testar aqui:** `npx wrangler d1 migrations apply colorful-contagem --local` e
+  `npx wrangler dev --host localhost`. Base nova no ar: o mesmo comando com `--remote`.
+
 ## Eventos (Meta Pixel e GA4)
 
 Configuração única em `src/data/sales.ts` → `SALES.analytics`:
@@ -226,8 +256,8 @@ com `data-hide-bar` está na tela, porque ali os mesmos botões já aparecem.
 
 `src/components/SampleForm.tsx` envia o e-mail para o formulário "Amostra
 grátis" do Brevo (`SALES.sampleFormUrl`). O Brevo pede a confirmação do
-endereço e só depois manda o PDF. O formulário está na home (`#amostra`)
-e em `/amostra-gratis`.
+endereço e só depois manda o PDF. O formulário está na home (`#amostra`),
+em `/amostra-gratis` e em `/kwai`. Depois do pedido, oferece o Kit Pedagógico.
 
 - `MARKETING_CONSENT=1` só vai quando a pessoa marca o aceite de ofertas.
 - O Brevo responde sucesso até para e-mail inválido: a conferência é no site.

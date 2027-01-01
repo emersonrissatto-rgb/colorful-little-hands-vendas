@@ -5,55 +5,58 @@ import { openCookiePreferences } from "../lib/consent";
 import BrandLogo from "./BrandLogo";
 import SiteLink from "./SiteLink";
 
-export default function SiteFooter() {
+/** `minimal`: sem a lista de livros, para página com uma oferta só. */
+export default function SiteFooter({ minimal = false }: { minimal?: boolean }) {
   return (
     <footer className="clh-footer">
       <div className="clh-wrap">
         <BrandLogo />
-        <nav aria-label="Rodapé" className="clh-footer-map">
-          {LINES.map((line) => {
-            const kit = kitOfLine(line);
-            return (
-              <div key={line.slug}>
-                <h2>{line.name}</h2>
-                <ul>
-                  {kit && (
-                    <li>
-                      <SiteLink href={`/${kit.slug}`}>{kit.name}</SiteLink>
-                    </li>
-                  )}
-                  {booksOfLine(line).map((book) => (
-                    <li key={book.slug}>
-                      <SiteLink href={`/${book.slug}`}>{book.name}</SiteLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
-          <div>
-            <h2>Loja</h2>
-            <ul>
-              <li>
-                <SiteLink href={`/${BIBLIOTECA.slug}`}>{BIBLIOTECA.name}</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/#livros">Todos os livros</SiteLink>
-              </li>
-              {GROUP_PAGES.map((page) => (
-                <li key={page.slug}>
-                  <SiteLink href={`/${page.slug}`}>{page.name}</SiteLink>
+        {!minimal && (
+          <nav aria-label="Rodapé" className="clh-footer-map">
+            {LINES.map((line) => {
+              const kit = kitOfLine(line);
+              return (
+                <div key={line.slug}>
+                  <h2>{line.name}</h2>
+                  <ul>
+                    {kit && (
+                      <li>
+                        <SiteLink href={`/${kit.slug}`}>{kit.name}</SiteLink>
+                      </li>
+                    )}
+                    {booksOfLine(line).map((book) => (
+                      <li key={book.slug}>
+                        <SiteLink href={`/${book.slug}`}>{book.name}</SiteLink>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+            <div>
+              <h2>Loja</h2>
+              <ul>
+                <li>
+                  <SiteLink href={`/${BIBLIOTECA.slug}`}>{BIBLIOTECA.name}</SiteLink>
                 </li>
-              ))}
-              <li>
-                <SiteLink href="/amostra-gratis">Amostra grátis</SiteLink>
-              </li>
-              <li>
-                <SiteLink href="/#duvidas">Dúvidas</SiteLink>
-              </li>
-            </ul>
-          </div>
-        </nav>
+                <li>
+                  <SiteLink href="/#livros">Todos os livros</SiteLink>
+                </li>
+                {GROUP_PAGES.map((page) => (
+                  <li key={page.slug}>
+                    <SiteLink href={`/${page.slug}`}>{page.name}</SiteLink>
+                  </li>
+                ))}
+                <li>
+                  <SiteLink href="/amostra-gratis">Amostra grátis</SiteLink>
+                </li>
+                <li>
+                  <SiteLink href="/#duvidas">Dúvidas</SiteLink>
+                </li>
+              </ul>
+            </div>
+          </nav>
+        )}
         <div className="clh-footer-legal">
           <p>{SALES.footerNote}</p>
           <p>{SALES.footerLicense}</p>

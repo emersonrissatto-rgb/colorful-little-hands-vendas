@@ -1,7 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
+import { markKwaiVisit } from "./lib/campaign";
+import { count } from "./lib/contagem";
 import { routeFor } from "./routes";
 import "./index.css";
+
+markKwaiVisit();
 
 const container = document.getElementById("root")!;
 const app = <StrictMode>{routeFor(window.location.pathname).element}</StrictMode>;
@@ -13,3 +17,5 @@ if (container.innerHTML.trim()) {
 } else {
   createRoot(container).render(app);
 }
+
+count("visita");

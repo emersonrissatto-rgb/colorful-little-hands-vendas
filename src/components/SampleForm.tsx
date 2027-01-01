@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, CircleAlert, MailCheck } from "lucide-react";
+import { KIT_PEDAGOGICO, brl, drawingsOf } from "../data/catalog";
 import { SALES } from "../data/sales";
 import { trackLeadAmostra } from "../lib/analytics";
 import SiteLink from "./SiteLink";
+import { CheckoutLink, type ButtonVariant } from "./shop";
 
 type Status = "idle" | "sending" | "invalid" | "failed" | "success";
 
@@ -35,11 +37,31 @@ async function sendToBrevo(fields: URLSearchParams) {
   }
 }
 
+/** Depois do pedido: os livros de onde a amostra saiu, abaixo do aviso de confirmar o e-mail. */
+function KitAfterSample() {
+  const kit = KIT_PEDAGOGICO;
+  return (
+    <div className="clh-form-offer">
+      <p>
+        <strong>Quer o kit completo?</strong> {kit.name}: {drawingsOf(kit)} desenhos em {kit.bookSlugs.length} livros em PDF
+        por&nbsp;{brl(kit.priceCents)}.
+      </p>
+      <CheckoutLink offer={kit} label="Comprar o kit" variant="primary" />
+    </div>
+  );
+}
+
 /**
  * Pedido da amostra grátis. Com JavaScript, envia sem sair da página.
  * Sem JavaScript, é um formulário comum, que abre a resposta no Brevo.
  */
-export default function SampleForm() {
+export default function SampleForm({
+  ctaLabel = SALES.sampleCtaLabel,
+  ctaVariant = "primary",
+}: {
+  ctaLabel?: string;
+  ctaVariant?: ButtonVariant;
+}) {
   const [status, setStatus] = useState<Status>("idle");
   // A validação do navegador só sai de cena quando a nossa já está ativa.
   const [enhanced, setEnhanced] = useState(false);
@@ -129,8 +151,8 @@ export default function SampleForm() {
           </div>
           <input type="hidden" name="locale" value="pt" />
 
-          <button type="submit" className="clh-btn clh-btn-primary" aria-disabled={sending}>
-            {sending ? SALES.sampleSendingLabel : SALES.sampleCtaLabel}
+          <button type="submit" className={`clh-btn clh-btn-${ctaVariant}`} aria-disabled={sending}>
+            {sending ? SALES.sampleSendingLabel : ctaLabel}
             {!sending && <ArrowRight size={19} aria-hidden />}
           </button>
           <p id="amostra-uso" className="clh-note">
@@ -162,6 +184,7 @@ export default function SampleForm() {
           </div>
         )}
       </div>
+      {status === "success" && <KitAfterSample />}
     </div>
   );
 }

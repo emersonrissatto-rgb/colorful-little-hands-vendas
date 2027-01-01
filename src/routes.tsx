@@ -28,6 +28,7 @@ import { PRIVACY_META } from "./data/privacy";
 import { ALL_AGES, HOME_FAQS, INSTAGRAM, SALES, SITE_URL, newOfferFaqs, offerFaqs, type SalesFaq } from "./data/sales";
 import GroupPage from "./pages/GroupPage";
 import Home from "./pages/Home";
+import Kwai from "./pages/Kwai";
 import NewOfferPage from "./pages/NewOfferPage";
 import OfferPage from "./pages/OfferPage";
 import Privacy from "./pages/Privacy";
@@ -44,6 +45,8 @@ export interface Route {
   jsonLd: object[];
   /** Tags de produto (preço, moeda, código) para Meta, Pinterest e WhatsApp. */
   product?: Record<string, string>;
+  /** Fora do Google e do sitemap. */
+  noindex?: boolean;
 }
 
 const HOME_IMAGE_ALT = `As capas dos ${BOOKS.length} livros de colorir da Colorful Little Hands`;
@@ -284,6 +287,16 @@ export const ROUTES: Route[] = [
     image: "images/og/amostra-gratis.jpg",
     imageAlt: "Três páginas da amostra grátis: letra C com capivara, sol sorrindo e leão para colorir por números",
     jsonLd: [],
+  },
+  {
+    path: "kwai",
+    element: <Kwai />,
+    title: "10 desenhos grátis para quem veio do Kwai | Colorful Little Hands",
+    description: "Receba por e-mail 10 desenhos grátis para colorir em PDF A4: letras, formas e colorir por números.",
+    image: "images/og/amostra-gratis.jpg",
+    imageAlt: "Três páginas da amostra grátis: letra C com capivara, sol sorrindo e leão para colorir por números",
+    jsonLd: [],
+    noindex: true,
   },
   {
     path: PRIVACY_META.path,

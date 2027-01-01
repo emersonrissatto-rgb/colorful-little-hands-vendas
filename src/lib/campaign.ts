@@ -13,6 +13,18 @@ function readCampaign(): string {
   return kept.toString();
 }
 
+/**
+ * Página /kwai sem utm: a visita vem do perfil do Kwai. Os parâmetros entram no
+ * endereço, e daí em diante links e medição seguem como em qualquer campanha.
+ */
+export function markKwaiVisit() {
+  const url = new URL(window.location.href);
+  if (!/^\/kwai\/?$/.test(url.pathname) || url.searchParams.get("utm_source")) return;
+  for (const [name, value] of Object.entries({ utm_source: "kwai", utm_medium: "social", utm_campaign: "perfil" }))
+    if (!url.searchParams.get(name)) url.searchParams.set(name, value);
+  window.history.replaceState(window.history.state, "", url);
+}
+
 const subscribe = () => () => {};
 
 export function useCampaign(): string {

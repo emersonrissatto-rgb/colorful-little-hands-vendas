@@ -14,10 +14,15 @@
  * - Lead quando o pedido da amostra grátis é aceito, sem nenhum dado da pessoa
  * No GA4 os equivalentes são view_item (view_item_list na home),
  * begin_checkout e generate_lead.
+ *
+ * O clique em comprar e o pedido da amostra também somam nos totais próprios
+ * (contagem.ts), que não usam cookies e por isso não dependem do aceite.
  */
 
 import { OFFERS, checkoutIdFromUrl, drawingsOf, type Offer } from "../data/catalog";
 import { NEW_OFFERS, isOnSale, type NewOffer } from "../data/lancamentos";
+import { OFERTA_DO_CHECKOUT } from "../data/medicao";
+import { count } from "./contagem";
 
 interface MetaPixelStub {
   (...args: unknown[]): void;
@@ -250,6 +255,7 @@ function trackViewContent(checkoutUrl: string) {
 export function trackBuyClickForUrl(url: string) {
   const id = checkoutIdFromUrl(url);
   const info = id && CHECKOUT_EVENTS.get(id);
+  if (id && info) count("checkout", OFERTA_DO_CHECKOUT.get(id));
   if (!active || !info) return;
   const { name, value } = info;
   trackMeta("AddToCart", {
@@ -267,6 +273,7 @@ export function trackBuyClickForUrl(url: string) {
 }
 
 export function trackLeadAmostra() {
+  count("amostra");
   if (!active) return;
   trackMeta("Lead", {
     content_category: "amostra_gratis",

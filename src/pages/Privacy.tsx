@@ -48,6 +48,11 @@ export default function Privacy() {
           Sua escolha fica guardada no seu navegador por até 6 meses. Você pode mudar quando quiser. Se retirar o
           aceite, a medição para e os cookies dela são apagados deste&nbsp;site.
         </p>
+        <p>
+          Com ou sem aceite, o site soma totais por dia (visitas a cada página, pedidos de amostra e cliques em comprar,
+          com o tipo de aparelho e o grupo de onde veio a visita, como Kwai ou Instagram), sem cookies e sem guardar nada
+          que identifique&nbsp;você.
+        </p>
         <button type="button" className="clh-btn clh-btn-secondary" onClick={openCookiePreferences}>
           Preferências de cookies
         </button>
