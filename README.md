@@ -8,6 +8,8 @@ Loja da marca: 7 livros de colorir em PDF, 2 kits e a Biblioteca Completa.
 | `/biblioteca-completa`, `/kit-pedagogico`, `/kit-personagens` | Kits |
 | `/capivara`, `/axolote`, `/squish`, `/carrinhos` | Livros de personagens |
 | `/abc`, `/formas-letras-numeros`, `/colorir-por-numeros` | Livros pedagógicos |
+| `/livros`, `/historinhas` | Livros novos e historinhas, com uma página por título (em breve) |
+| `/kit-livros-novos`, `/kit-historinhas`, `/kit-capi`, `/kit-lote`, `/kit-dino`, `/biblioteca-expandida` | Kits novos (em breve) |
 | `/amostra-gratis` | Pedido da amostra |
 | `/privacidade` | Política de privacidade |
 
@@ -24,6 +26,20 @@ npm run build    # tipos, build e prerender -> dist/
 npm run preview  # serve dist/
 npm test         # catálogo de hoje e com livros de mentira
 ```
+
+## Livros novos, historinhas e kits novos
+
+Os dados ficam em `src/data/novos.ts`; as regras, em `src/data/lancamentos.ts`.
+
+- **Pôr à venda:** colar o link da Kiwify em `checkoutUrl` do produto. O botão "Em
+  breve" vira compra, e entram os eventos e a oferta para o Google. Kit só fica à
+  venda com o link do próprio kit. Link repetido ou de fora da Kiwify para o build.
+  Ao vender o primeiro, o site para de dizer "todos os livros" na Biblioteca; os
+  números da abertura da home continuam os dos livros de `catalog.ts`.
+- **Tirar do site:** `publicado: false`. Some a página, os links, o sitemap e os kits
+  que trazem o produto.
+- **Trocar capa:** `python scripts/gerar-capas.py <pasta com capa-*.jpg>` e depois
+  `npm run artes -- --novos`.
 
 ## Como adicionar um livro novo
 

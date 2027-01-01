@@ -39,7 +39,7 @@ export function CheckoutLink({
   variant,
   className = "",
 }: {
-  offer: Offer;
+  offer: { title: string; priceCents: number; checkoutUrl: string };
   label: string;
   variant: ButtonVariant;
   className?: string;
@@ -81,7 +81,7 @@ export function Cover({
   eager = false,
   decorative = false,
 }: {
-  book: Book | SoonBook;
+  book: Pick<Book | SoonBook, "cover" | "coverHeight" | "alt">;
   sizes: string;
   eager?: boolean;
   /** O nome do livro já está escrito ao lado: o leitor de tela não repete. */

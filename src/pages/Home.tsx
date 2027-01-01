@@ -31,6 +31,7 @@ import {
   sameDrawings,
   singlesPriceText,
 } from "../data/catalog";
+import { GROUP_PAGES, isOnSale, itemsOfGroup } from "../data/lancamentos";
 import { HOME_FAQS, SALES } from "../data/sales";
 import "../styles/clh-tokens.css";
 
@@ -141,6 +142,20 @@ export default function Home() {
                 {BIBLIOTECA.name}: {libraryCount} livros por {brl(BIBLIOTECA.priceCents)}
               </SiteLink>
             </p>
+            {/* Lançamentos: uma linha só. O foco da home é o que já está à venda. */}
+            {GROUP_PAGES.length > 0 && (
+              <p className="clh-catalog-new">
+                {GROUP_PAGES.some((page) => itemsOfGroup(page.slug).some(isOnSale)) ? "Novidades:" : "Em breve:"}{" "}
+                {GROUP_PAGES.map((page, i) => (
+                  <span key={page.slug}>
+                    {i > 0 && " e "}
+                    <SiteLink href={`/${page.slug}`}>
+                      {itemsOfGroup(page.slug).length} {page.name.toLowerCase()}
+                    </SiteLink>
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
         </section>
 

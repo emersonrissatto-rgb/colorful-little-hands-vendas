@@ -17,6 +17,7 @@
  */
 
 import { OFFERS, checkoutIdFromUrl, drawingsOf, type Offer } from "../data/catalog";
+import { NEW_OFFERS, isOnSale, type NewOffer } from "../data/lancamentos";
 
 interface MetaPixelStub {
   (...args: unknown[]): void;
@@ -44,16 +45,20 @@ export interface AnalyticsIds {
   gaMeasurementId: string;
 }
 
-/** content_id (código Kiwify) -> nome e preço de cada oferta do catálogo. */
-const CHECKOUT_EVENTS = new Map(
-  OFFERS.map((offer) => [
+/** content_id (código Kiwify) -> nome e preço de cada oferta à venda. Produto em breve fica de fora: sem evento. */
+const CHECKOUT_EVENTS = new Map([
+  ...OFFERS.map((offer): [string, { name: string; value: number }] => [
     checkoutIdFromUrl(offer.checkoutUrl)!,
     {
       name: offer.kind === "kit" ? `${offer.title}: ${drawingsOf(offer)} desenhos em PDF A4` : offer.title,
       value: offer.priceCents / 100,
     },
   ]),
-);
+  ...NEW_OFFERS.filter(isOnSale).map((offer): [string, { name: string; value: number }] => [
+    checkoutIdFromUrl(offer.checkoutUrl)!,
+    { name: offer.title, value: offer.priceCents / 100 },
+  ]),
+]);
 
 export const AMOSTRA_FILENAME = "amostra-gratis-10-desenhos.pdf";
 
@@ -195,7 +200,7 @@ function trackGa(event: string, params: Record<string, unknown>) {
 }
 
 /** O que a página mostra: uma oferta (livro ou kit) ou a lista de pacotes da home. */
-export type PageView = Offer | readonly Offer[];
+export type PageView = Offer | NewOffer | readonly Offer[];
 
 export function trackPageView(view: PageView) {
   if ("kind" in view) trackViewContent(view.checkoutUrl);

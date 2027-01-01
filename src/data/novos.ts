@@ -1,0 +1,316 @@
+/**
+ * Livros novos, historinhas e kits novos: só os dados. As regras (somas, quem
+ * está em breve, quem aparece) ficam em lancamentos.ts.
+ *
+ * Cada produto tem dois campos de estado:
+ *   checkoutUrl  Vazio = "Em breve": a página mostra o preço, sem compra, sem
+ *                evento e sem oferta para o Google. Quando o produto existir na
+ *                Kiwify, é só colar aqui o link dele ("https://pay.kiwify.com.br/CODIGO").
+ *                Kit só fica à venda com o link do próprio kit.
+ *   publicado    false = some do site inteiro (página, links, sitemap e Google),
+ *                junto com os kits que trazem o produto.
+ *
+ * Preços em centavos. Nunca inventar link nem usar o checkout de outro produto.
+ */
+import type { Ages } from "./catalog";
+
+export type Group = "livros" | "historinhas";
+
+export interface NewItemInput {
+  slug: string;
+  group: Group;
+  title: string;
+  ages: Ages;
+  /** Desenhos do livro ou páginas da historinha. */
+  units: number;
+  priceCents: number;
+  checkoutUrl: string;
+  publicado: boolean;
+  cover: string;
+  coverHeight: number;
+  /** O que a capa mostra. Título e idade entram sozinhos no texto da imagem. */
+  coverShows: string;
+  body: string;
+  metaDescription: string;
+}
+
+export interface NewKitInput {
+  slug: string;
+  title: string;
+  priceCents: number;
+  checkoutUrl: string;
+  publicado: boolean;
+  /** Endereços do que vem no kit, dos livros atuais e dos novos. */
+  itemSlugs: string[];
+  image: string;
+  body: string;
+  metaDescription: string;
+}
+
+const LIVRO = { group: "livros", units: 50, priceCents: 1290, coverHeight: 1018 } as const;
+const HISTORINHA = { group: "historinhas", units: 15, priceCents: 990, coverHeight: 1018 } as const;
+
+/** Na ordem em que aparecem em /livros e /historinhas. */
+export const NEW_ITEMS_DATA: NewItemInput[] = [
+  {
+    ...LIVRO,
+    slug: "volta-as-aulas-capi",
+    title: "Volta às Aulas da Capi",
+    ages: [4, 7],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-volta-as-aulas-capi",
+    coverShows: "a capivara Capi de mochila na frente da escola",
+    body: "A Capi voltou pra escola! 50 desenhos grandes e fáceis pra colorir: mochila, ônibus escolar, biblioteca, recreio, professora coruja e muito mais. Traços grossos, pra mãozinhas de 4 a 7 anos. PDF A4 pra imprimir em casa quantas vezes quiser, sem tela e sem espera de entrega.",
+    metaDescription:
+      "A Capi voltou para a escola: 50 desenhos para colorir de mochila, ônibus escolar, recreio e professora coruja. PDF A4 para imprimir, de 4 a 7 anos.",
+  },
+  {
+    ...LIVRO,
+    slug: "monstrinhos",
+    title: "Monstrinhos Engraçados",
+    ages: [5, 7],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-monstrinhos-engracados",
+    coverShows: "monstrinhos coloridos com balões e um arco-íris",
+    body: "Monstrinhos fofos e engraçados, nada assustadores! 50 desenhos grandes de skate, banho de espuma, bolo de aniversário, bicicleta e outras trapalhadas. Traços grossos e simples pra crianças de 5 a 7 anos. PDF A4, imprima em casa.",
+    metaDescription:
+      "Monstrinhos fofos, nada assustadores: 50 desenhos para colorir de skate, banho de espuma, bolo e bicicleta. PDF A4 para imprimir, de 5 a 7 anos.",
+  },
+  {
+    ...LIVRO,
+    slug: "vaquinha-peluda",
+    title: "Vaquinha Peluda e a Fazenda Mini",
+    ages: [3, 6],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-vaquinha-peluda",
+    coverShows: "uma vaquinha peluda de laço com um girassol e um pintinho na fazenda",
+    body: "A vaquinha mais fofa da fazenda! 50 desenhos grandes e fáceis com girassol, celeiro, pintinho, horta e passeio de patinete. Traços bem grossos pra crianças de 3 a 6 anos. PDF A4 pra imprimir em casa quantas vezes quiser.",
+    metaDescription:
+      "Vaquinha peluda na fazenda: 50 desenhos para colorir com girassol, celeiro, pintinho, horta e patinete. PDF A4 para imprimir, de 3 a 6 anos.",
+  },
+  {
+    ...LIVRO,
+    slug: "dino-bebe",
+    title: "Dino Bebê no Dia a Dia",
+    ages: [3, 6],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-dino-bebe",
+    coverShows: "um dinossauro bebê verde acenando na frente de casa",
+    body: "Um dinossauro bebê vivendo o dia a dia como seu filho: acordar, café da manhã, brincar, tomar banho e dormir abraçado na pelúcia. 50 desenhos grandes, traços grossos, pra 3 a 6 anos. PDF A4, imprima em casa.",
+    metaDescription:
+      "Dinossauro bebê do café da manhã à hora de dormir: 50 desenhos grandes para colorir, de traço grosso. PDF A4 para imprimir em casa, de 3 a 6 anos.",
+  },
+  {
+    ...LIVRO,
+    slug: "mini-mundo-capi",
+    title: "Mini Mundo da Capi",
+    ages: [4, 7],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-mini-mundo-capi",
+    coverShows: "a capivara Capi de mochila em uma vila com casinhas e trenzinho",
+    body: "A Capi num mundinho miniatura cheio de casinhas, lojinhas, parque e trenzinho. 50 desenhos grandes e fáceis pra imaginar, colorir e inventar histórias, pra 4 a 7 anos. PDF A4 pra imprimir em casa.",
+    metaDescription:
+      "A capivara Capi num mundo em miniatura: 50 desenhos para colorir com casinhas, lojinhas, parque e trenzinho. PDF A4 para imprimir, de 4 a 7 anos.",
+  },
+  {
+    ...LIVRO,
+    slug: "gatinho-pao",
+    title: "Gatinho Pão, Sapinho e Patinho",
+    ages: [3, 6],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-gatinho-pao",
+    coverShows: "um gatinho, um sapinho e um patinho abraçados no jardim",
+    body: "Três amiguinhos inseparáveis: um gatinho redondinho igual pão, um sapinho e um patinho. 50 desenhos grandes e fofos de jardim, lagoa, piquenique e brincadeiras, pra 3 a 6 anos. PDF A4, imprima em casa.",
+    metaDescription:
+      "Um gatinho redondinho, um sapinho e um patinho: 50 desenhos para colorir de jardim, lagoa e piquenique. PDF A4 para imprimir, de 3 a 6 anos.",
+  },
+  {
+    ...LIVRO,
+    slug: "oceano-lote",
+    title: "Animais do Oceano com o Lote",
+    ages: [3, 6],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-oceano-lote",
+    coverShows: "o axolote Lote no fundo do mar com tartaruga, golfinho e polvo",
+    body: "Mergulhe com o Lote, o axolote fofo, e conheça tartaruga, polvo, golfinho, baleia, cavalo-marinho e muitos amigos do oceano. 50 desenhos grandes, traços grossos, pra 3 a 6 anos. PDF A4 pra imprimir em casa.",
+    metaDescription:
+      "O axolote Lote no fundo do mar: 50 desenhos para colorir de tartaruga, polvo, golfinho, baleia e cavalo-marinho. PDF A4, de 3 a 6 anos.",
+  },
+  {
+    ...LIVRO,
+    slug: "dragaozinho-gentil",
+    title: "Dragãozinho Gentil",
+    ages: [4, 7],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-dragaozinho-gentil",
+    coverShows: "um dragãozinho verde soltando bolhas perto de um castelo",
+    body: "Um dragãozinho que não solta fogo: solta bolhas e flores! 50 desenhos grandes de castelo, jardim, biblioteca, trem, balão e amigos, pra 4 a 7 anos. Traços grossos e simples. PDF A4, imprima em casa.",
+    metaDescription:
+      "Um dragãozinho que solta bolhas e flores: 50 desenhos para colorir de castelo, jardim, trem e balão. PDF A4 para imprimir, de 4 a 7 anos.",
+  },
+  {
+    ...HISTORINHA,
+    slug: "historinha-bolo-cenoura",
+    title: "Capi e o Bolo de Cenoura da Vovó",
+    ages: [3, 6],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-bolo-cenoura",
+    coverShows: "a capivara Capi e a vovó segurando um bolo de cenoura",
+    body: "Uma historinha pra ler e colorir: a Capi ajuda a vovó a fazer bolo de cenoura, da horta até dividir com todo mundo. 15 páginas com frase curtinha em cada uma, desenhos grandes e traços grossos, pra 3 a 6 anos. PDF A4.",
+    metaDescription:
+      "Historinha para ler e colorir: a Capi ajuda a vovó a fazer bolo de cenoura, da horta à mesa. 15 páginas com frases curtas, PDF A4, de 3 a 6 anos.",
+  },
+  {
+    ...HISTORINHA,
+    slug: "historinha-lote-medo-agua",
+    title: "Lote e o Medo da Água",
+    ages: [3, 6],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-lote-medo-agua",
+    coverShows: "o axolote Lote na lagoa com um peixinho e um sapinho",
+    body: "O Lote tinha medo de entrar na água… até descobrir, com ajuda dos amigos, que nadar é uma delícia. Historinha de coragem pra ler e colorir, 15 páginas com frases curtas, pra 3 a 6 anos. PDF A4.",
+    metaDescription:
+      "Historinha de coragem para ler e colorir: o Lote tinha medo da água até os amigos ajudarem. 15 páginas com frases curtas, PDF A4, de 3 a 6 anos.",
+  },
+  {
+    ...HISTORINHA,
+    slug: "historinha-squish-feira",
+    title: "Turma Squish e a Feira do Bairro",
+    ages: [4, 7],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-squish-feira",
+    coverShows: "coxinha, pão de queijo, brigadeiro, açaí, melancia e milho na feira",
+    body: "Pão de queijo, brigadeiro, coxinha e a turma toda passeando na feira do bairro. Historinha pra ler e colorir em 15 páginas com frases curtas e desenhos grandes, pra 4 a 7 anos. PDF A4.",
+    metaDescription:
+      "Pão de queijo, brigadeiro e coxinha passeiam na feira: historinha para ler e colorir em 15 páginas com frases curtas. PDF A4, de 4 a 7 anos.",
+  },
+  {
+    ...HISTORINHA,
+    slug: "historinha-carrinhos-gatinho",
+    title: "Carrinhos Heróis e o Gatinho na Árvore",
+    ages: [3, 5],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-carrinhos-gatinho",
+    coverShows: "carrinhos de bombeiro, ambulância e polícia perto de um gatinho na árvore",
+    body: "Um gatinho preso na árvore e três carrinhos heróis pra resgatar: bombeiro, ambulância e polícia trabalhando juntos. Historinha pra ler e colorir, 15 páginas, frases curtas, pra 3 a 5 anos. PDF A4.",
+    metaDescription:
+      "Bombeiro, ambulância e polícia resgatam um gatinho na árvore: historinha para ler e colorir, 15 páginas com frases curtas. PDF A4, de 3 a 5 anos.",
+  },
+  {
+    ...HISTORINHA,
+    slug: "historinha-beto-boto",
+    title: "Beto, o Boto que Adorava Brincar",
+    ages: [3, 6],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-beto-boto",
+    coverShows: "um boto cor-de-rosa saltando no rio",
+    body: "Beto é um boto cor-de-rosa que adora brincar no rio com os peixinhos e a tartaruga. Historinha brasileira pra ler e colorir, 15 páginas com frases curtas e desenhos grandes, pra 3 a 6 anos. PDF A4.",
+    metaDescription:
+      "Beto, um boto cor-de-rosa, brinca no rio com os peixinhos e a tartaruga. Historinha para ler e colorir em 15 páginas, PDF A4, de 3 a 6 anos.",
+  },
+  {
+    ...HISTORINHA,
+    slug: "historinha-dino-escola",
+    title: "Dino Bebê: Primeiro Dia de Escola",
+    ages: [3, 6],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-dino-escola",
+    coverShows: "o Dino Bebê de mochila chegando à escola, com a professora coruja na porta",
+    body: "O primeiro dia de escola do Dino Bebê: mochila, ônibus, professora coruja, amigos novos e um abraço apertado na volta. Historinha pra conversar com seu filho sobre a escola, 15 páginas pra ler e colorir, pra 3 a 6 anos. PDF A4.",
+    metaDescription:
+      "O primeiro dia de escola do Dino Bebê, da mochila ao abraço na volta. Historinha para ler e colorir em 15 páginas, PDF A4, de 3 a 6 anos.",
+  },
+];
+
+const LIVROS_NOVOS = NEW_ITEMS_DATA.filter((item) => item.group === "livros").map((item) => item.slug);
+const HISTORINHAS = NEW_ITEMS_DATA.filter((item) => item.group === "historinhas").map((item) => item.slug);
+
+/** `bibliotecaAtual`: os livros que já vêm na Biblioteca Completa de hoje. */
+export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
+  {
+    slug: "kit-livros-novos",
+    title: "Kit Livros Novos",
+    priceCents: 4990,
+    checkoutUrl: "",
+    publicado: true,
+    itemSlugs: LIVROS_NOVOS,
+    image: "/images/vendas/kit-livros-novos",
+    body: "Capi na escola e na vila em miniatura, monstrinhos, vaquinha, dino, gatinho pão, oceano e dragãozinho. Os oito livros novos juntos.",
+    metaDescription:
+      "Os 8 livros novos de colorir juntos: Capi, monstrinhos, vaquinha, dino, gatinho, oceano e dragãozinho. 400 desenhos em PDF A4 para imprimir em casa.",
+  },
+  {
+    slug: "kit-historinhas",
+    title: "Kit Coleção Historinhas",
+    priceCents: 2990,
+    checkoutUrl: "",
+    publicado: true,
+    itemSlugs: HISTORINHAS,
+    image: "/images/vendas/kit-historinhas",
+    body: "As seis historinhas pra ler e colorir, com frases curtas: Capi, Lote, Turma Squish, Carrinhos Heróis, Beto e Dino Bebê.",
+    metaDescription:
+      "6 historinhas para ler e colorir: Capi, Lote, Turma Squish, Carrinhos Heróis, Beto e Dino Bebê. 90 páginas em PDF A4 para imprimir em casa.",
+  },
+  {
+    slug: "kit-capi",
+    title: "Kit Capi Completo",
+    priceCents: 1990,
+    checkoutUrl: "",
+    publicado: true,
+    itemSlugs: ["volta-as-aulas-capi", "mini-mundo-capi", "historinha-bolo-cenoura"],
+    image: "/images/vendas/kit-capi",
+    body: "A capivara Capi na escola, no mundinho em miniatura e na cozinha da vovó: dois livros de desenhos e uma historinha.",
+    metaDescription:
+      "A capivara Capi em 2 livros de colorir e 1 historinha: Volta às Aulas, Mini Mundo e Bolo de Cenoura. PDF A4 para imprimir em casa, de 3 a 7 anos.",
+  },
+  {
+    slug: "kit-lote",
+    title: "Kit Lote Completo",
+    priceCents: 1490,
+    checkoutUrl: "",
+    publicado: true,
+    itemSlugs: ["oceano-lote", "historinha-lote-medo-agua"],
+    image: "/images/vendas/kit-lote",
+    body: "O axolote Lote com os animais do oceano e na historinha em que ele perde o medo da água.",
+    metaDescription:
+      "O axolote Lote em 1 livro de colorir e 1 historinha: Animais do Oceano e o Medo da Água. PDF A4 para imprimir em casa, de 3 a 6 anos.",
+  },
+  {
+    slug: "kit-dino",
+    title: "Kit Dino Completo",
+    priceCents: 1490,
+    checkoutUrl: "",
+    publicado: true,
+    itemSlugs: ["dino-bebe", "historinha-dino-escola"],
+    image: "/images/vendas/kit-dino",
+    body: "O Dino Bebê no dia a dia de casa e na historinha do primeiro dia de escola.",
+    metaDescription:
+      "O Dino Bebê em 1 livro de colorir e 1 historinha: o Dia a Dia e o Primeiro Dia de Escola. PDF A4 para imprimir em casa, de 3 a 6 anos.",
+  },
+  {
+    slug: "biblioteca-expandida",
+    title: "Biblioteca Completa Expandida",
+    priceCents: 7990,
+    checkoutUrl: "",
+    publicado: true,
+    itemSlugs: [...bibliotecaAtual, ...LIVROS_NOVOS, ...HISTORINHAS],
+    image: "/images/vendas/biblioteca-expandida",
+    body: "São 21 PDFs: os 7 livros da Biblioteca Completa de hoje, mais os 8 livros novos e as 6 historinhas.",
+    metaDescription:
+      "21 PDFs para colorir: os 7 livros da Biblioteca Completa, 8 livros novos e 6 historinhas. 750 desenhos e 90 páginas de historinha, de 3 a 7 anos.",
+  },
+];

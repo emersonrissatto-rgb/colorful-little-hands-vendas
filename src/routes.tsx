@@ -13,9 +13,22 @@ import {
   singlesPriceText,
   type Offer,
 } from "./data/catalog";
+import {
+  GROUP_PAGES,
+  NEW_OFFERS,
+  groupPageOf,
+  isOnSale,
+  itemsOfGroup,
+  itemsOfKit,
+  unitsText,
+  type GroupPage as Group,
+  type NewOffer,
+} from "./data/lancamentos";
 import { PRIVACY_META } from "./data/privacy";
-import { ALL_AGES, HOME_FAQS, INSTAGRAM, SALES, SITE_URL, offerFaqs, type SalesFaq } from "./data/sales";
+import { ALL_AGES, HOME_FAQS, INSTAGRAM, SALES, SITE_URL, newOfferFaqs, offerFaqs, type SalesFaq } from "./data/sales";
+import GroupPage from "./pages/GroupPage";
 import Home from "./pages/Home";
+import NewOfferPage from "./pages/NewOfferPage";
 import OfferPage from "./pages/OfferPage";
 import Privacy from "./pages/Privacy";
 import Sample from "./pages/Sample";
@@ -60,6 +73,12 @@ function pageTitle(offer: Offer): string {
   return full.length > 65 ? `${plain(offer.name)} em PDF | ${SALES.brandName}` : full;
 }
 
+const crumbsLd = (items: { name: string; item: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
+});
+
 /** Migalhas do Google, iguais às da página: Início > linha > livro, ou Início > kit. */
 function crumbs(offer: Offer) {
   const line = offer.kind === "book" ? lineOf(offer) : null;
@@ -82,18 +101,16 @@ function faqLd(faqs: SalesFaq[]) {
   };
 }
 
-function offerRoute(offer: Offer): Route {
-  const image = `images/og/${offer.slug}.jpg`;
+/** Tags e dados do Google de um produto à venda. Nunca chamar para produto em breve. */
+function saleData(
+  offer: { slug: string; checkoutUrl: string; priceCents: number; metaDescription: string },
+  name: string,
+  images: string[],
+) {
   const url = `${SITE_URL}${offer.slug}`;
   const sku = checkoutIdFromUrl(offer.checkoutUrl)!;
   const price = (offer.priceCents / 100).toFixed(2);
   return {
-    path: offer.slug,
-    element: <OfferPage offer={offer} />,
-    title: pageTitle(offer),
-    description: offer.metaDescription,
-    image,
-    imageAlt: offer.kind === "book" ? offer.alt : offer.imageAlt,
     product: {
       "product:price:amount": price,
       "product:price:currency": "BRL",
@@ -102,38 +119,122 @@ function offerRoute(offer: Offer): Route {
       "product:brand": SALES.brandName,
       "product:retailer_item_id": sku,
     },
-    jsonLd: [
-      {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        "@id": `${url}#produto`,
-        sku,
+    productLd: {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "@id": `${url}#produto`,
+      sku,
+      url,
+      category: "Livros de colorir em PDF",
+      name,
+      description: offer.metaDescription,
+      brand: { "@type": "Brand", name: SALES.brandName },
+      image: images,
+      offers: {
+        "@type": "Offer",
         url,
-        category: "Livros de colorir em PDF",
-        name: `${offer.title}: ${drawingsOf(offer)} desenhos em PDF A4`,
-        description: offer.metaDescription,
-        brand: { "@type": "Brand", name: SALES.brandName },
-        image: [
-          `${SITE_URL}${image}`,
-          `${SITE_URL}${(offer.kind === "book" ? `${offer.cover}-720.jpg` : `${offer.image}-1080.webp`).slice(1)}`,
-        ],
-        offers: {
-          "@type": "Offer",
+        priceCurrency: "BRL",
+        price,
+        availability: "https://schema.org/InStock",
+        itemCondition: "https://schema.org/NewCondition",
+        seller: ORGANIZATION,
+        hasMerchantReturnPolicy: RETURN_POLICY,
+      },
+    },
+  };
+}
+
+function offerRoute(offer: Offer): Route {
+  const image = `images/og/${offer.slug}.jpg`;
+  const { product, productLd } = saleData(offer, `${offer.title}: ${drawingsOf(offer)} desenhos em PDF A4`, [
+    `${SITE_URL}${image}`,
+    `${SITE_URL}${(offer.kind === "book" ? `${offer.cover}-720.jpg` : `${offer.image}-1080.webp`).slice(1)}`,
+  ]);
+  return {
+    path: offer.slug,
+    element: <OfferPage offer={offer} />,
+    title: pageTitle(offer),
+    description: offer.metaDescription,
+    image,
+    imageAlt: offer.kind === "book" ? offer.alt : offer.imageAlt,
+    product,
+    jsonLd: [productLd, crumbsLd(crumbs(offer)), faqLd(offerFaqs(offer))],
+  };
+}
+
+const itemListLd = (name: string, items: { title: string; slug: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name,
+  itemListElement: items.map((item, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: item.title,
+    url: `${SITE_URL}${item.slug}`,
+  })),
+});
+
+/** Livro novo, historinha ou kit novo. Em breve: o Google recebe o que é, sem preço nem oferta. */
+function newOfferRoute(offer: NewOffer): Route {
+  const image = `images/og/${offer.slug}.jpg`;
+  const url = `${SITE_URL}${offer.slug}`;
+  const picture = `${SITE_URL}${(offer.kind === "new" ? `${offer.cover}-720.jpg` : `${offer.image}-1080.webp`).slice(1)}`;
+  const group = offer.kind === "new" ? groupPageOf(offer) : undefined;
+  const sale = isOnSale(offer)
+    ? saleData(offer, `${offer.title}: ${plain(unitsText(offer))} em PDF A4`, [`${SITE_URL}${image}`, picture])
+    : undefined;
+  const about =
+    offer.kind === "new"
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Book",
+          "@id": `${url}#livro`,
           url,
-          priceCurrency: "BRL",
-          price,
-          availability: "https://schema.org/InStock",
-          itemCondition: "https://schema.org/NewCondition",
-          seller: ORGANIZATION,
-          hasMerchantReturnPolicy: RETURN_POLICY,
-        },
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: crumbs(offer).map((crumb, i) => ({ "@type": "ListItem", position: i + 1, ...crumb })),
-      },
-      faqLd(offerFaqs(offer)),
+          name: offer.title,
+          description: offer.metaDescription,
+          image: picture,
+          bookFormat: "https://schema.org/EBook",
+          numberOfPages: offer.group === "historinhas" ? offer.units : undefined,
+          typicalAgeRange: offer.ages.join("-"),
+          inLanguage: "pt-BR",
+          publisher: ORGANIZATION,
+        }
+      : itemListLd(offer.title, itemsOfKit(offer));
+  const title = `${offer.title} em PDF | ${SALES.brandName}`;
+  return {
+    path: offer.slug,
+    element: <NewOfferPage offer={offer} />,
+    title: title.length > 65 ? `${offer.title} | ${SALES.brandName}` : title,
+    description: offer.metaDescription,
+    image,
+    imageAlt: offer.kind === "new" ? offer.alt : offer.imageAlt,
+    product: sale?.product,
+    jsonLd: [
+      sale?.productLd ?? about,
+      crumbsLd([
+        { name: "Início", item: SITE_URL },
+        ...(group ? [{ name: group.name, item: `${SITE_URL}${group.slug}` }] : []),
+        { name: offer.title, item: url },
+      ]),
+      faqLd(newOfferFaqs(offer)),
+    ],
+  };
+}
+
+function groupRoute(page: Group): Route {
+  return {
+    path: page.slug,
+    element: <GroupPage page={page} />,
+    title: page.metaTitle,
+    description: page.metaDescription,
+    image: `images/og/${page.slug}.jpg`,
+    imageAlt: `As capas ${page.slug === "livros" ? "dos livros novos" : "das historinhas"} da Colorful Little Hands`,
+    jsonLd: [
+      itemListLd(plain(page.title), itemsOfGroup(page.slug)),
+      crumbsLd([
+        { name: "Início", item: SITE_URL },
+        { name: page.name, item: `${SITE_URL}${page.slug}` },
+      ]),
     ],
   };
 }
@@ -172,6 +273,8 @@ export const ROUTES: Route[] = [
     ],
   },
   ...OFFERS.map(offerRoute),
+  ...GROUP_PAGES.map(groupRoute),
+  ...NEW_OFFERS.map(newOfferRoute),
   {
     path: "amostra-gratis",
     element: <Sample />,
