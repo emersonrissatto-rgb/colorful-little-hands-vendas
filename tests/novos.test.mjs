@@ -22,11 +22,18 @@ async function load(newEdits = []) {
 }
 
 /** Cola um link de mentira no produto, como o dono fará com o de verdade. */
-const sell = (slug, code) => [new RegExp(`(slug: "${slug}",[^]*?checkoutUrl: )""`), `$1"https://pay.kiwify.com.br/${code}"`];
+const sell = (slug, code) => [new RegExp(`(slug: "${slug}",[^]*?checkoutUrl: )"[^"]*"`), `$1"https://pay.kiwify.com.br/${code}"`];
 const hide = (slug) => [new RegExp(`(slug: "${slug}",[^]*?publicado: )true`), "$1false"];
 
 /** Produtos novos já à venda, com o código da Kiwify de cada um. Novo lote: acrescentar aqui. */
-const ON_SALE = { "volta-as-aulas-capi": "8o7ZnR5", "mini-mundo-capi": "a23bdMD" };
+const ON_SALE = {
+  "volta-as-aulas-capi": "8o7ZnR5",
+  "mini-mundo-capi": "a23bdMD",
+  monstrinhos: "yVtRuOa",
+  "vaquinha-peluda": "lgRsVZh",
+  "dino-bebe": "KTe0kfq",
+  "historinha-bolo-cenoura": "nlC57e5",
+};
 
 describe("livros novos", { concurrency: true }, () => {
   it("preços, somas e conteúdo combinados", async () => {
@@ -43,6 +50,19 @@ describe("livros novos", { concurrency: true }, () => {
       "kit-dino": [2, 2280, 1490],
       "biblioteca-expandida": [22, 26580, 7990],
     });
+  });
+
+  it("todo título mostra três páginas de dentro, só dele e com texto próprio", async () => {
+    const { pages, news } = await load();
+    for (const item of news.NEW_ITEMS) {
+      const { html } = pages[item.slug];
+      const inside = html.slice(html.indexOf('id="por-dentro"'));
+      assert.match(text(inside), new RegExp(item.group === "livros" ? "Por dentro do livro" : "Por dentro da historinha"), item.slug);
+      assert.deepEqual(item.pages.map((page) => page.src), [1, 2, 3].map((n) => `/images/paginas/${item.slug}-${n}.webp`));
+      for (const page of item.pages) assert.ok(html.includes(`src="${page.src}"`), page.src);
+    }
+    const alts = news.NEW_ITEMS.flatMap((item) => item.pages.map((page) => page.alt));
+    assert.equal(new Set(alts).size, 45);
   });
 
   it("em breve: sem link da Kiwify próprio, sem oferta no Google e com a amostra ao lado", async () => {
@@ -65,15 +85,17 @@ describe("livros novos", { concurrency: true }, () => {
     assert.deepEqual(Object.fromEntries(news.NEW_OFFERS.filter(news.isOnSale).map((offer) => [offer.slug, offer.checkoutUrl.split("/").pop()])), ON_SALE);
     for (const [slug, code] of Object.entries(ON_SALE)) {
       const page = pages[slug];
+      const item = news.NEW_ITEMS.find((other) => other.slug === slug);
+      const shown = [item.group, ...news.NEW_KITS.filter((kit) => kit.itemSlugs.includes(slug)).map((kit) => kit.slug)];
       const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
       assert.ok(hero.includes(`https://pay.kiwify.com.br/${code}?split=1`) && !hero.includes("checkout-em-breve"), slug);
       assert.doesNotMatch(text(page.html), /Ainda não está à venda|Já posso comprar\?/, slug);
-      assert.match(JSON.stringify(page.jsonLd), /"Product".*"Offer".*"price":"12.90".*InStock/, slug);
+      assert.match(JSON.stringify(page.jsonLd), new RegExp(`"Product".*"Offer".*"price":"${(item.priceCents / 100).toFixed(2)}".*InStock`), slug);
       assert.equal(page.product["product:retailer_item_id"], code);
       // Em qualquer página, o cartão do livro vende: nunca "Em breve".
       for (const { path, html } of Object.values(pages)) {
         assert.ok(!html.includes(`aria-label="Em breve: ${page.title.split(" em PDF")[0]}"`), `${path}: ${slug}`);
-        if (["livros", "kit-capi", "kit-livros-novos", "biblioteca-expandida"].includes(path)) assert.ok(html.includes(code), `${path}: ${slug}`);
+        if (shown.includes(path)) assert.ok(html.includes(code), `${path}: ${slug}`);
       }
     }
   });
