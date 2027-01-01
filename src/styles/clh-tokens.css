@@ -161,7 +161,7 @@
 .clh-soon-note a { font-weight: 700; color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
 .clh-on-purple .clh-soon-note a { color: var(--clh-white); }
 .clh-hero-group .clh-soon-note { margin-top: 1rem; }
-.clh-soon-nearby { padding-top: 2rem; }
+.clh-heading + .clh-soon-note { max-width: 36rem; margin-top: 0.75rem; }
 
 .clh-skip {
   position: absolute;
