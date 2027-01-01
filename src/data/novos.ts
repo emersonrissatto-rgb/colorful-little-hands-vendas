@@ -52,6 +52,10 @@ export interface NewKitInput {
 const LIVRO = { group: "livros", units: 50, priceCents: 1290, coverHeight: 1018 } as const;
 const HISTORINHA = { group: "historinhas", units: 15, priceCents: 990, coverHeight: 1018 } as const;
 
+/** Páginas geradas por scripts/gerar-paginas.py --prontas, na mesma ordem. Nas historinhas, com a frase impressa. */
+const pagesOf = (slug: string, alts: string[]): Page[] =>
+  alts.map((alt, i) => ({ src: `/images/paginas/${slug}-${i + 1}.webp`, alt }));
+
 /** Na ordem em que aparecem em /livros e /historinhas. */
 export const NEW_ITEMS_DATA: NewItemInput[] = [
   {
@@ -66,45 +70,65 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "A Capi voltou pra escola! 50 desenhos grandes e fáceis pra colorir: mochila, ônibus escolar, biblioteca, recreio, professora coruja e muito mais. Traços grossos, pra mãozinhas de 4 a 7 anos. PDF A4 pra imprimir em casa quantas vezes quiser, sem tela e sem espera de entrega.",
     metaDescription:
       "A Capi voltou para a escola: 50 desenhos para colorir de mochila, ônibus escolar, recreio e professora coruja. PDF A4 para imprimir, de 4 a 7 anos.",
+    pages: pagesOf("volta-as-aulas-capi", [
+      "Capivara Capi de mochila chegando à escola, recebida na porta pela professora coruja",
+      "Capivara Capi descendo no escorregador, com o sol sorrindo",
+      "Capivara Capi de capacete e mochila indo de bicicleta, com a escola ao fundo",
+    ]),
   },
   {
     ...LIVRO,
     slug: "monstrinhos",
     title: "Monstrinhos Engraçados",
     ages: [5, 7],
-    checkoutUrl: "",
+    checkoutUrl: "https://pay.kiwify.com.br/yVtRuOa",
     publicado: true,
     cover: "/images/vendas/capa-monstrinhos-engracados",
     coverShows: "monstrinhos coloridos com balões e um arco-íris",
     body: "Monstrinhos fofos e engraçados, nada assustadores! 50 desenhos grandes de skate, banho de espuma, bolo de aniversário, bicicleta e outras trapalhadas. Traços grossos e simples pra crianças de 5 a 7 anos. PDF A4, imprima em casa.",
     metaDescription:
       "Monstrinhos fofos, nada assustadores: 50 desenhos para colorir de skate, banho de espuma, bolo e bicicleta. PDF A4 para imprimir, de 5 a 7 anos.",
+    pages: pagesOf("monstrinhos", [
+      "Monstrinho de chifres na banheira cheia de espuma, com um patinho de borracha",
+      "Monstrinho peludo de capacete andando de skate",
+      "Monstrinho de três olhos com chapéu de festa, ao lado de um bolo de aniversário e balões",
+    ]),
   },
   {
     ...LIVRO,
     slug: "vaquinha-peluda",
     title: "Vaquinha Peluda e a Fazenda Mini",
     ages: [3, 6],
-    checkoutUrl: "",
+    checkoutUrl: "https://pay.kiwify.com.br/lgRsVZh",
     publicado: true,
     cover: "/images/vendas/capa-vaquinha-peluda",
     coverShows: "uma vaquinha peluda de laço com um girassol e um pintinho na fazenda",
     body: "A vaquinha mais fofa da fazenda! 50 desenhos grandes e fáceis com girassol, celeiro, pintinho, horta e passeio de patinete. Traços bem grossos pra crianças de 3 a 6 anos. PDF A4 pra imprimir em casa quantas vezes quiser.",
     metaDescription:
       "Vaquinha peluda na fazenda: 50 desenhos para colorir com girassol, celeiro, pintinho, horta e patinete. PDF A4 para imprimir, de 3 a 6 anos.",
+    pages: pagesOf("vaquinha-peluda", [
+      "Vaquinha peluda de laço regando girassóis na fazenda",
+      "Vaquinha peluda andando de patinete, com o celeiro ao fundo",
+      "Vaquinha peluda na beira da lagoa com três patinhos",
+    ]),
   },
   {
     ...LIVRO,
     slug: "dino-bebe",
     title: "Dino Bebê no Dia a Dia",
     ages: [3, 6],
-    checkoutUrl: "",
+    checkoutUrl: "https://pay.kiwify.com.br/KTe0kfq",
     publicado: true,
     cover: "/images/vendas/capa-dino-bebe",
     coverShows: "um dinossauro bebê verde acenando na frente de casa",
     body: "Um dinossauro bebê vivendo o dia a dia como seu filho: acordar, café da manhã, brincar, tomar banho e dormir abraçado na pelúcia. 50 desenhos grandes, traços grossos, pra 3 a 6 anos. PDF A4, imprima em casa.",
     metaDescription:
       "Dinossauro bebê do café da manhã à hora de dormir: 50 desenhos grandes para colorir, de traço grosso. PDF A4 para imprimir em casa, de 3 a 6 anos.",
+    pages: pagesOf("dino-bebe", [
+      "Dino Bebê na banheira cheia de espuma, com um patinho de borracha",
+      "Dino Bebê tomando café da manhã, com uma pilha de panquecas e um copo de suco",
+      "Dino Bebê dormindo abraçado com um dinossauro de pelúcia, sob a lua e as estrelas",
+    ]),
   },
   {
     ...LIVRO,
@@ -118,6 +142,11 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "A Capi num mundinho miniatura cheio de casinhas, lojinhas, parque e trenzinho. 50 desenhos grandes e fáceis pra imaginar, colorir e inventar histórias, pra 4 a 7 anos. PDF A4 pra imprimir em casa.",
     metaDescription:
       "A capivara Capi num mundo em miniatura: 50 desenhos para colorir com casinhas, lojinhas, parque e trenzinho. PDF A4 para imprimir, de 4 a 7 anos.",
+    pages: pagesOf("mini-mundo-capi", [
+      "Capivara Capi acenando em cima de um trenzinho",
+      "Capivara Capi na varanda de uma casinha com porta redonda, ao lado de uma xícara",
+      "Capivara Capi escolhendo uma fruta em uma lojinha cheia de cestas",
+    ]),
   },
   {
     ...LIVRO,
@@ -131,6 +160,11 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "Três amiguinhos inseparáveis: um gatinho redondinho igual pão, um sapinho e um patinho. 50 desenhos grandes e fofos de jardim, lagoa, piquenique e brincadeiras, pra 3 a 6 anos. PDF A4, imprima em casa.",
     metaDescription:
       "Um gatinho redondinho, um sapinho e um patinho: 50 desenhos para colorir de jardim, lagoa e piquenique. PDF A4 para imprimir, de 3 a 6 anos.",
+    pages: pagesOf("gatinho-pao", [
+      "Gatinho, sapinho e patinho fazendo piquenique na grama, com sanduíches e frutas",
+      "Gatinho, sapinho e patinho passeando de barco a remo na lagoa",
+      "Gatinho, sapinho e patinho no jardim, entre flores grandes e borboletas",
+    ]),
   },
   {
     ...LIVRO,
@@ -144,6 +178,11 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "Mergulhe com o Lote, o axolote fofo, e conheça tartaruga, polvo, golfinho, baleia, cavalo-marinho e muitos amigos do oceano. 50 desenhos grandes, traços grossos, pra 3 a 6 anos. PDF A4 pra imprimir em casa.",
     metaDescription:
       "O axolote Lote no fundo do mar: 50 desenhos para colorir de tartaruga, polvo, golfinho, baleia e cavalo-marinho. PDF A4, de 3 a 6 anos.",
+    pages: pagesOf("oceano-lote", [
+      "Axolote Lote abraçado com tartaruga, polvo, golfinho, estrela-do-mar e outro amigo do mar, entre corações e bolhas",
+      "Axolote Lote passeando em cima de um polvo",
+      "Axolote Lote nadando ao lado de um cavalo-marinho, entre algas",
+    ]),
   },
   {
     ...LIVRO,
@@ -157,6 +196,11 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "Um dragãozinho que não solta fogo: solta bolhas e flores! 50 desenhos grandes de castelo, jardim, biblioteca, trem, balão e amigos, pra 4 a 7 anos. Traços grossos e simples. PDF A4, imprima em casa.",
     metaDescription:
       "Um dragãozinho que solta bolhas e flores: 50 desenhos para colorir de castelo, jardim, trem e balão. PDF A4 para imprimir, de 4 a 7 anos.",
+    pages: pagesOf("dragaozinho-gentil", [
+      "Dragãozinho soltando bolhas sentado no jardim, com um regador e uma borboleta",
+      "Dragãozinho acenando no caminho de um castelo com duas torres",
+      "Dragãozinho acenando de um balão, por cima das casinhas",
+    ]),
   },
   {
     ...LIVRO,
@@ -170,24 +214,29 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "Um robozinho fofo explorando o espaço: foguete, Lua, planetas, estrelas, amigos alienígenas e até pizza na cozinha da nave! São 50 desenhos grandes, com traços grossos, para crianças de 4 a 7 anos. Arquivo digital em PDF A4, enviado por e-mail após a confirmação do pagamento. Imprima em casa quantas vezes quiser. Não é livro físico.",
     metaDescription:
       "Um robozinho explorando o espaço: 50 desenhos para colorir de foguete, Lua, planetas e amigos alienígenas. PDF A4 para imprimir, de 4 a 7 anos.",
-    pages: [
+    pages: pagesOf("robozinho-espaco", [
       "Robozinho acenando montado em um foguete, entre planetas e estrelas",
       "Robozinho passeando no espaço em cima de uma baleia, com estrelas e planetas em volta",
       "Robozinho pousando na Lua de paraquedas, ao lado de um foguete",
-    ].map((alt, i) => ({ src: `/images/paginas/robozinho-espaco-${i + 1}.webp`, alt })),
+    ]),
   },
   {
     ...HISTORINHA,
     slug: "historinha-bolo-cenoura",
     title: "Capi e o Bolo de Cenoura da Vovó",
     ages: [3, 6],
-    checkoutUrl: "",
+    checkoutUrl: "https://pay.kiwify.com.br/nlC57e5",
     publicado: true,
     cover: "/images/vendas/capa-bolo-cenoura",
     coverShows: "a capivara Capi e a vovó segurando um bolo de cenoura",
     body: "Uma historinha pra ler e colorir: a Capi ajuda a vovó a fazer bolo de cenoura, da horta até dividir com todo mundo. 15 páginas com frase curtinha em cada uma, desenhos grandes e traços grossos, pra 3 a 6 anos. PDF A4.",
     metaDescription:
       "Historinha para ler e colorir: a Capi ajuda a vovó a fazer bolo de cenoura, da horta à mesa. 15 páginas com frases curtas, PDF A4, de 3 a 6 anos.",
+    pages: pagesOf("historinha-bolo-cenoura", [
+      "Capi puxando uma cenoura enorme da horta, com a vovó comemorando. Frase: Puxa, Capi! Que cenoura grandona!",
+      "Vovó ralando cenoura em uma tigela, com a ajuda da Capi. Frase: A vovó ralou a cenoura na tigela.",
+      "Capi e a vovó abraçadas ao lado do bolo de cenoura, com a tartaruga e o passarinho comendo uma fatia. Frase: Dividir o bolo deixa tudo mais gostoso!",
+    ]),
   },
   {
     ...HISTORINHA,
@@ -201,6 +250,11 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "O Lote tinha medo de entrar na água… até descobrir, com ajuda dos amigos, que nadar é uma delícia. Historinha de coragem pra ler e colorir, 15 páginas com frases curtas, pra 3 a 6 anos. PDF A4.",
     metaDescription:
       "Historinha de coragem para ler e colorir: o Lote tinha medo da água até os amigos ajudarem. 15 páginas com frases curtas, PDF A4, de 3 a 6 anos.",
+    pages: pagesOf("historinha-lote-medo-agua", [
+      "Lote atravessando a lagoa em cima do casco da tartaruga Tita. Frase: Segura em mim, disse a Tita.",
+      "Lote nadando debaixo da água, com uma tartaruga e um peixinho. Frase: Ele estava nadando de verdade!",
+      "Lote na lagoa abraçado com a tartaruga, o sapo e o peixinho, ao pôr do sol. Frase: Coragem é ir devagarinho, com amigos.",
+    ]),
   },
   {
     ...HISTORINHA,
@@ -214,6 +268,11 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "Pão de queijo, brigadeiro, coxinha e a turma toda passeando na feira do bairro. Historinha pra ler e colorir em 15 páginas com frases curtas e desenhos grandes, pra 4 a 7 anos. PDF A4.",
     metaDescription:
       "Pão de queijo, brigadeiro e coxinha passeiam na feira: historinha para ler e colorir em 15 páginas com frases curtas. PDF A4, de 4 a 7 anos.",
+    pages: pagesOf("historinha-squish-feira", [
+      "Coxinha, pão de queijo, brigadeiro, açaí, melancia e milho chegando à feira enfeitada com bandeirinhas. Frase: Chegaram! Que feira colorida e animada!",
+      "Tigela de açaí em uma barraca com bananas, morangos e abacaxis. Frase: Açaí escolheu frutas para sua tigela.",
+      "A Turma Squish reunida em um piquenique no parque. Frase: No piquenique, dividiram tudo e sorriram.",
+    ]),
   },
   {
     ...HISTORINHA,
@@ -227,6 +286,11 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "Um gatinho preso na árvore e três carrinhos heróis pra resgatar: bombeiro, ambulância e polícia trabalhando juntos. Historinha pra ler e colorir, 15 páginas, frases curtas, pra 3 a 5 anos. PDF A4.",
     metaDescription:
       "Bombeiro, ambulância e polícia resgatam um gatinho na árvore: historinha para ler e colorir, 15 páginas com frases curtas. PDF A4, de 3 a 5 anos.",
+    pages: pagesOf("historinha-carrinhos-gatinho", [
+      "Caminhão de bombeiros com a escada erguida até o gatinho na árvore, com a ambulância e o carro de polícia por perto. Frase: O bombeiro levantou a escada bem alto.",
+      "Caminhão de bombeiros, ambulância e carro de polícia saindo da garagem. Frase: Saíram da garagem para ajudar!",
+      "Os três carrinhos heróis em volta do gatinho, com corações. Frase: Todos deram um abraço apertado no gatinho.",
+    ]),
   },
   {
     ...HISTORINHA,
@@ -240,6 +304,11 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "Beto é um boto cor-de-rosa que adora brincar no rio com os peixinhos e a tartaruga. Historinha brasileira pra ler e colorir, 15 páginas com frases curtas e desenhos grandes, pra 3 a 6 anos. PDF A4.",
     metaDescription:
       "Beto, um boto cor-de-rosa, brinca no rio com os peixinhos e a tartaruga. Historinha para ler e colorir em 15 páginas, PDF A4, de 3 a 6 anos.",
+    pages: pagesOf("historinha-beto-boto", [
+      "Boto Beto saltando sobre o rio, com quatro peixinhos olhando. Frase: Deu um salto bem alto sobre o rio!",
+      "Boto Beto debaixo da água com uma tartaruga, entre peixinhos e plantas. Frase: Encontrou a tartaruga no caminho.",
+      "Boto Beto tocando tambor no rio, com peixinhos cantando em volta. Frase: Tocou tambor e fez muita música.",
+    ]),
   },
   {
     ...HISTORINHA,
@@ -253,6 +322,11 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     body: "O primeiro dia de escola do Dino Bebê: mochila, ônibus, professora coruja, amigos novos e um abraço apertado na volta. Historinha pra conversar com seu filho sobre a escola, 15 páginas pra ler e colorir, pra 3 a 6 anos. PDF A4.",
     metaDescription:
       "O primeiro dia de escola do Dino Bebê, da mochila ao abraço na volta. Historinha para ler e colorir em 15 páginas, PDF A4, de 3 a 6 anos.",
+    pages: pagesOf("historinha-dino-escola", [
+      "Dino Bebê de mochila subindo no ônibus escolar. Frase: Subiu no ônibus da escola.",
+      "Dino Bebê na sala de aula com a professora coruja de asas abertas. Frase: A professora coruja deu boas-vindas.",
+      "Professora coruja lendo um livro para o Dino Bebê, um coelho e uma tartaruga. Frase: Ouviu uma historinha com a turma.",
+    ]),
   },
 ];
 
