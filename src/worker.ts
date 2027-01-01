@@ -1,5 +1,5 @@
 /**
- * Três tarefas; o resto são os arquivos de dist/.
+ * Quatro tarefas; o resto são os arquivos de dist/.
  *
  * 1. Endereço único, com 301 e um salto só, mantendo os parâmetros (utm):
  *    colorfullh -> novo, http -> https, /abc/ e /abc.html -> /abc, /ABC -> /abc.
@@ -8,6 +8,7 @@
  *    sem JavaScript para aquela pessoa.
  *
  * 3. /contar soma visitas, pedidos de amostra e cliques em comprar (contador.ts).
+ * 4. capi.emersonrdsgn.com.br, o endereço curto falado nos vídeos, leva à /kwai.
  *
  * /images, /fonts e os PDFs nem passam por aqui (run_worker_first no
  * wrangler.json): continuam respondendo nos dois endereços, porque e-mails já
@@ -27,6 +28,22 @@ interface Env {
 const OLD_HOST = "colorfullh.emersonrdsgn.com.br";
 const NEW_HOST = "colorfullittlehands.emersonrdsgn.com.br";
 
+/** Endereço para digitar: no Kwai, o link do perfil não abre com um toque. */
+const SHORT_HOST = "capi.emersonrdsgn.com.br";
+const SHORT_UTM = { utm_source: "kwai", utm_medium: "video", utm_campaign: "endereco-curto" };
+
+/**
+ * Qualquer caminho do endereço curto vai para a /kwai, num salto só. É 302 e sem
+ * cache: o destino pode mudar. Campanha que já veio no endereço fica como está.
+ */
+function shortRedirect(url: URL): Response {
+  const target = new URL(`https://${NEW_HOST}/kwai`);
+  target.search = url.search;
+  if (!target.searchParams.get("utm_source"))
+    for (const [name, value] of Object.entries(SHORT_UTM)) target.searchParams.set(name, value);
+  return new Response(null, { status: 302, headers: { Location: target.href, "Cache-Control": "no-store" } });
+}
+
 /** Forma única do caminho de uma página: minúsculo, sem .html e sem barra no fim. */
 function pagePath(path: string): string {
   const page = path.replace(/\.html$/i, "").replace(/\/+$/, "").replace(/^\/+/, "/").replace(/^\/index$/i, "");
@@ -37,6 +54,8 @@ function pagePath(path: string): string {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.hostname === SHORT_HOST) return shortRedirect(url);
 
     if (url.pathname === ROTA_CONTAGEM) return countRequest(request, env.CONTAGEM);
 

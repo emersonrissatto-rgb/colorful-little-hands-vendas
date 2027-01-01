@@ -63,6 +63,8 @@ it("origem em grupos: utm_source manda, depois o site de onde veio", () => {
   const host = new URL(HOST).hostname;
   for (const [search, referrer, expected] of [
     ["?utm_source=kwai", "https://www.instagram.com/", "kwai"],
+    ["?utm_source=kwai&utm_medium=video&utm_campaign=endereco-curto", "", "kwai/video/endereco-curto"],
+    ["?utm_source=kwai&utm_medium=social&utm_campaign=perfil", "", "kwai"],
     ["?utm_source=IG", "", "instagram"],
     ["?utm_source=teste", "", "teste"],
     ["?utm_source=maria@exemplo.com", "", "outra-campanha"],

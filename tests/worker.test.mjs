@@ -40,3 +40,18 @@ it("asset que não existe nunca fica guardado no navegador", async () => {
   const found = await worker.fetch(new Request(`${NEW}/assets/novo.js`), env());
   assert.match(found.headers.get("Cache-Control"), /immutable/);
 });
+
+it("endereço curto leva à /kwai com a origem, num salto só e sem cache", async () => {
+  const utm = "utm_source=kwai&utm_medium=video&utm_campaign=endereco-curto";
+  for (const [from, query] of [
+    ["http://capi.emersonrdsgn.com.br", utm],
+    ["https://capi.emersonrdsgn.com.br/", utm],
+    ["https://capi.emersonrdsgn.com.br/Kwai/?x=1", `x=1&${utm}`],
+    ["https://capi.emersonrdsgn.com.br/assets/a.js", utm],
+    ["http://capi.emersonrdsgn.com.br/contar", utm],
+    ["https://capi.emersonrdsgn.com.br/?utm_source=teste", "utm_source=teste"],
+  ]) {
+    const response = await worker.fetch(new Request(from), env());
+    assert.deepEqual([response.status, response.headers.get("Location"), response.headers.get("Cache-Control")], [302, `${NEW}/kwai?${query}`, "no-store"], from);
+  }
+});

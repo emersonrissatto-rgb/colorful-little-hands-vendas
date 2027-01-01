@@ -180,6 +180,10 @@ cookie, sem identificador e sem guardar IP, navegador ou e-mail.
   JavaScript e robôs conhecidos não contam.
 - `/kwai` sem `utm_source` vira `utm_source=kwai&utm_medium=social&utm_campaign=perfil`
   no próprio endereço, e a campanha segue até a Kiwify.
+- **Endereço curto:** `capi.emersonrdsgn.com.br`, para digitar, porque o link do
+  perfil do Kwai não abre com um toque. Leva à `/kwai` (302) com
+  `utm_source=kwai&utm_medium=video&utm_campaign=endereco-curto` e aparece nos
+  números como `kwai/video/endereco-curto`, separado de `kwai`. **Não remover.**
 - **Testar no ar:** abrir com `?utm_source=teste`. Não entra nos números; ver com
   `npm run numeros -- --testes` e apagar com
   `npx wrangler d1 execute colorful-contagem --remote --command "DELETE FROM totais WHERE origem = 'teste'"`.
