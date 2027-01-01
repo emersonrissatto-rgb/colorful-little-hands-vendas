@@ -4,7 +4,7 @@ import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
 import SiteLink from "../components/SiteLink";
 import { BuyOrSoon, CompareLibraries, ExpandidaLink, NewGrid, NewKitCards, NewPrice, SoonNote } from "../components/novos";
-import { CheckoutLink, Cover, FaqSection, HowItWorks, MobileBar, SampleLink, SquareImage } from "../components/shop";
+import { CheckoutLink, Cover, FaqSection, HowItWorks, MobileBar, SampleLink, Sheets, SquareImage } from "../components/shop";
 import { brl } from "../data/catalog";
 import {
   EXPANDIDA,
@@ -127,6 +127,21 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
             </div>
           </div>
         </section>
+
+        {offer.kind === "new" && offer.pages && (
+          <section id="por-dentro" className="clh-section" aria-labelledby="paginas-titulo">
+            <div className="clh-wrap">
+              <h2 id="paginas-titulo" className="clh-heading">
+                Por dentro {offer.group === "livros" ? "do\u00a0livro" : "da\u00a0historinha"}
+              </h2>
+              <p className="clh-lead">
+                Páginas de verdade, do jeito que saem na impressora. São {unitsText(offer)} como{"\u00a0"}
+                {offer.group === "livros" ? "estes" : "estas"}.
+              </p>
+            </div>
+            <Sheets pages={offer.pages} label={`Páginas de ${offer.title}`} />
+          </section>
+        )}
 
         {offer === EXPANDIDA && <CompareLibraries kit={offer} />}
         {offer.kind === "new-kit" && <KitContent kit={offer} note={noteInContent} />}

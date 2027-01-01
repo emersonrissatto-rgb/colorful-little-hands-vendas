@@ -38,6 +38,8 @@ Os dados ficam em `src/data/novos.ts`; as regras, em `src/data/lancamentos.ts`.
   números da abertura da home continuam os dos livros de `catalog.ts`.
 - **Tirar do site:** `publicado: false`. Some a página, os links, o sitemap e os kits
   que trazem o produto.
+- **Páginas de dentro:** `pages` do produto, com as imagens de `scripts/gerar-paginas.py
+  --prontas`. Sem elas, a seção "Por dentro" não aparece.
 - **Trocar capa:** `python scripts/gerar-capas.py <pasta com capa-*.jpg>` e depois
   `npm run artes -- --novos`.
 

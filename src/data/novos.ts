@@ -12,7 +12,7 @@
  *
  * Preços em centavos. Nunca inventar link nem usar o checkout de outro produto.
  */
-import type { Ages } from "./catalog";
+import type { Ages, Page } from "./catalog";
 
 export type Group = "livros" | "historinhas";
 
@@ -32,6 +32,8 @@ export interface NewItemInput {
   coverShows: string;
   body: string;
   metaDescription: string;
+  /** Páginas reais de dentro, geradas por scripts/gerar-paginas.py. Sem elas, a página não mostra "Por dentro". */
+  pages?: Page[];
 }
 
 export interface NewKitInput {
@@ -157,6 +159,24 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
       "Um dragãozinho que solta bolhas e flores: 50 desenhos para colorir de castelo, jardim, trem e balão. PDF A4 para imprimir, de 4 a 7 anos.",
   },
   {
+    ...LIVRO,
+    slug: "robozinho-espaco",
+    title: "Robozinho no Espaço",
+    ages: [4, 7],
+    checkoutUrl: "",
+    publicado: true,
+    cover: "/images/vendas/capa-robozinho-espaco",
+    coverShows: "um robozinho acenando na Lua ao lado de um foguete, com planetas ao fundo",
+    body: "Um robozinho fofo explorando o espaço: foguete, Lua, planetas, estrelas, amigos alienígenas e até pizza na cozinha da nave! São 50 desenhos grandes, com traços grossos, para crianças de 4 a 7 anos. Arquivo digital em PDF A4, enviado por e-mail após a confirmação do pagamento. Imprima em casa quantas vezes quiser. Não é livro físico.",
+    metaDescription:
+      "Um robozinho explorando o espaço: 50 desenhos para colorir de foguete, Lua, planetas e amigos alienígenas. PDF A4 para imprimir, de 4 a 7 anos.",
+    pages: [
+      "Robozinho acenando montado em um foguete, entre planetas e estrelas",
+      "Robozinho passeando no espaço em cima de uma baleia, com estrelas e planetas em volta",
+      "Robozinho pousando na Lua de paraquedas, ao lado de um foguete",
+    ].map((alt, i) => ({ src: `/images/paginas/robozinho-espaco-${i + 1}.webp`, alt })),
+  },
+  {
     ...HISTORINHA,
     slug: "historinha-bolo-cenoura",
     title: "Capi e o Bolo de Cenoura da Vovó",
@@ -239,6 +259,9 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
 const LIVROS_NOVOS = NEW_ITEMS_DATA.filter((item) => item.group === "livros").map((item) => item.slug);
 const HISTORINHAS = NEW_ITEMS_DATA.filter((item) => item.group === "historinhas").map((item) => item.slug);
 
+/** Contagens dos textos dos kits: saem da lista, para nunca ficarem velhas. */
+const NOVOS = LIVROS_NOVOS.length;
+
 /** `bibliotecaAtual`: os livros que já vêm na Biblioteca Completa de hoje. */
 export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
   {
@@ -249,9 +272,9 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     publicado: true,
     itemSlugs: LIVROS_NOVOS,
     image: "/images/vendas/kit-livros-novos",
-    body: "Capi na escola e na vila em miniatura, monstrinhos, vaquinha, dino, gatinho pão, oceano e dragãozinho. Os oito livros novos juntos.",
+    body: `Capi na escola e na vila em miniatura, monstrinhos, vaquinha, dino, gatinho pão, oceano, dragãozinho e robozinho. Os ${NOVOS} livros novos juntos.`,
     metaDescription:
-      "Os 8 livros novos de colorir juntos: Capi, monstrinhos, vaquinha, dino, gatinho, oceano e dragãozinho. 400 desenhos em PDF A4 para imprimir em casa.",
+      `Os ${NOVOS} livros novos de colorir juntos: Capi, monstrinhos, vaquinha, dino, gatinho, oceano, dragãozinho e robozinho. ${NOVOS * LIVRO.units} desenhos em PDF A4.`,
   },
   {
     slug: "kit-historinhas",
@@ -309,8 +332,8 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     publicado: true,
     itemSlugs: [...bibliotecaAtual, ...LIVROS_NOVOS, ...HISTORINHAS],
     image: "/images/vendas/biblioteca-expandida",
-    body: "São 21 PDFs: os 7 livros da Biblioteca Completa de hoje, mais os 8 livros novos e as 6 historinhas.",
+    body: `São ${bibliotecaAtual.length + NOVOS + HISTORINHAS.length} PDFs: os ${bibliotecaAtual.length} livros da Biblioteca Completa de hoje, mais os ${NOVOS} livros novos e as ${HISTORINHAS.length} historinhas.`,
     metaDescription:
-      "21 PDFs para colorir: os 7 livros da Biblioteca Completa, 8 livros novos e 6 historinhas. 750 desenhos e 90 páginas de historinha, de 3 a 7 anos.",
+      `${bibliotecaAtual.length + NOVOS + HISTORINHAS.length} PDFs para colorir: os ${bibliotecaAtual.length} livros da Biblioteca Completa, ${NOVOS} livros novos e ${HISTORINHAS.length} historinhas. ${(bibliotecaAtual.length + NOVOS) * LIVRO.units} desenhos e ${HISTORINHAS.length * HISTORINHA.units} páginas de historinha.`,
   },
 ];
