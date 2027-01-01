@@ -39,6 +39,8 @@ const ON_SALE = {
   "historinha-lote-medo-agua": "TljqQ29",
   "historinha-squish-feira": "ysMF6p0",
   "historinha-carrinhos-gatinho": "7U2s7Hd",
+  "historinha-beto-boto": "9M5inJ5",
+  "historinha-dino-escola": "XJzp215",
 };
 
 describe("livros novos", { concurrency: true }, () => {
