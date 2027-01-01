@@ -64,10 +64,11 @@ for (const page of pages) {
     if (!pattern.test(html)) throw new Error(`prerender: ${pattern} não encontrado em dist/index.html`);
     html = html.replace(pattern, (_, before, after) => before + escapeHtml(value) + after);
   }
+  if (page.noindex) html = swap(html, '<meta name="robots" content="max-image-preview:large" />', '<meta name="robots" content="noindex" />');
   writeFileSync(resolve(distDir, `${page.path || "index"}.html`), html, "utf8");
 }
 
-const urls = pages.map((page) => `  <url>\n    <loc>${page.url}</loc>\n  </url>`).join("\n");
+const urls = pages.filter((page) => !page.noindex).map((page) => `  <url>\n    <loc>${page.url}</loc>\n  </url>`).join("\n");
 writeFileSync(
   resolve(distDir, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,

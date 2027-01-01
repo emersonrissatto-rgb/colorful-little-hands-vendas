@@ -15,6 +15,6 @@ export const PRIVACY_META = {
   description:
     "Quais dados o site da Colorful Little Hands usa, para quê, com quem são compartilhados e como mudar sua escolha de cookies ou pedir a exclusão.",
   path: "privacidade",
-  updatedIso: "2026-12-31",
-  updatedLabel: "31 de dezembro de 2026",
+  updatedIso: "2027-01-01",
+  updatedLabel: "1º de janeiro de 2027",
 };

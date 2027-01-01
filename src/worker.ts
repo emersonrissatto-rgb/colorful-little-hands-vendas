@@ -1,5 +1,5 @@
 /**
- * Duas tarefas; o resto são os arquivos de dist/.
+ * Três tarefas; o resto são os arquivos de dist/.
  *
  * 1. Endereço único, com 301 e um salto só, mantendo os parâmetros (utm):
  *    colorfullh -> novo, http -> https, /abc/ e /abc.html -> /abc, /ABC -> /abc.
@@ -7,14 +7,21 @@
  *    _headers mandaria o navegador guardar o erro por 1 ano, e a página ficaria
  *    sem JavaScript para aquela pessoa.
  *
+ * 3. /contar soma visitas, pedidos de amostra e cliques em comprar (contador.ts).
+ *
  * /images, /fonts e os PDFs nem passam por aqui (run_worker_first no
  * wrangler.json): continuam respondendo nos dois endereços, porque e-mails já
  * enviados apontam para o antigo.
  */
+import { countRequest, type Database } from "./contador";
+import { ROTA_CONTAGEM } from "./lib/contagem";
+
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
   /** "on" liga o 301. Desligar aqui e publicar de novo volta a servir os dois. */
   REDIRECT_OLD_HOST: string;
+  /** Base D1 dos totais. Sem ela, o site funciona e nada é contado. */
+  CONTAGEM?: Database;
 }
 
 const OLD_HOST = "colorfullh.emersonrdsgn.com.br";
@@ -30,6 +37,8 @@ function pagePath(path: string): string {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === ROTA_CONTAGEM) return countRequest(request, env.CONTAGEM);
 
     if (url.pathname.startsWith("/assets/")) {
       const response = await env.ASSETS.fetch(request);

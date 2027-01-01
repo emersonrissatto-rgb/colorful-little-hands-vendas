@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import worker from "../src/worker.ts";
+import { startServer } from "./ficticio.mjs";
+
+const server = await startServer();
+const { default: worker } = await server.ssrLoadModule("/src/worker.ts");
+await server.close();
 
 const NEW = "https://colorfullittlehands.emersonrdsgn.com.br";
 const OLD = "colorfullh.emersonrdsgn.com.br";

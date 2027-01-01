@@ -10,6 +10,14 @@
     "run_worker_first": ["/*", "!/fonts/*", "!/images/*", "!/*.pdf"]
   },
   "vars": { "REDIRECT_OLD_HOST": "on" },
+  "d1_databases": [
+    {
+      "binding": "CONTAGEM",
+      "database_name": "colorful-contagem",
+      "database_id": "99178d07-da10-477b-916c-a8c2215465a2",
+      "migrations_dir": "migrations"
+    }
+  ],
   "routes": [
     { "pattern": "colorfullittlehands.emersonrdsgn.com.br", "custom_domain": true },
     { "pattern": "colorfullh.emersonrdsgn.com.br", "custom_domain": true }
