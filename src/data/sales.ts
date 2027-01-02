@@ -273,6 +273,10 @@ function activityFaqs(kit: ActivityKit): SalesFaq[] {
   ];
 }
 
+/** Versão curta, para a /ler: o que vem e a amostra já estão na própria página. */
+export const lerFaqs = (kit: ActivityKit): SalesFaq[] =>
+  activityFaqs(kit).filter(({ question }) => !/^(O que vem|Posso imprimir|Posso testar)/.test(question));
+
 /** Dúvidas dos livros novos. Em breve, a compra não é explicada como se já existisse. */
 export function newOfferFaqs(offer: NewOffer): SalesFaq[] {
   if (offer.kind === "activities") return activityFaqs(offer);

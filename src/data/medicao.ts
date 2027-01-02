@@ -1,6 +1,6 @@
 /** Listas fechadas da contagem: o Worker recusa página ou oferta fora delas. */
 import { OFFERS, checkoutIdFromUrl } from "./catalog";
-import { GROUP_PAGES, NEW_OFFERS, isOnSale } from "./lancamentos";
+import { GROUP_PAGES, LER_KIT, NEW_OFFERS, isOnSale } from "./lancamentos";
 
 /** Caminhos das páginas, iguais aos de src/routes.tsx ("" é a home). Um teste confere. */
 export const PAGINAS = new Set<string>([
@@ -9,6 +9,7 @@ export const PAGINAS = new Set<string>([
   "amostra-gratis",
   "privacidade",
   "contato",
+  ...(LER_KIT ? ["ler"] : []),
   ...OFFERS.map((offer) => offer.slug),
   ...GROUP_PAGES.map((page) => page.slug),
   ...NEW_OFFERS.map((offer) => offer.slug),

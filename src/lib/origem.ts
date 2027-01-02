@@ -6,6 +6,8 @@ export const ORIGENS = [
   "kwai",
   /** Quem digitou capi.emersonrdsgn.com.br (src/worker.ts). */
   "kwai/video/endereco-curto",
+  /** Quem digitou ler.emersonrdsgn.com.br. */
+  "kwai/video/ler",
   "instagram",
   "facebook",
   "tiktok",
@@ -47,6 +49,7 @@ export function originOf(search: string, referrer: string, siteHost: string): Or
   const params = new URLSearchParams(search);
   const source = params.get("utm_source")?.trim().toLowerCase();
   if (source === "kwai" && params.get("utm_campaign") === "endereco-curto") return "kwai/video/endereco-curto";
+  if (source === "kwai" && params.get("utm_campaign") === "ler") return "kwai/video/ler";
   if (source) return groupOf(source) ?? "outra-campanha";
   let host = "";
   try {

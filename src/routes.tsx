@@ -14,6 +14,7 @@ import {
   COLLECTION_TEXT,
   GROUP_PAGES,
   HOME_KITS,
+  LER_KIT,
   NEW_ITEMS,
   NEW_OFFERS,
   groupPageOf,
@@ -31,6 +32,7 @@ import Contact from "./pages/Contact";
 import GroupPage from "./pages/GroupPage";
 import Home from "./pages/Home";
 import Kwai from "./pages/Kwai";
+import Ler from "./pages/Ler";
 import NewOfferPage from "./pages/NewOfferPage";
 import OfferPage from "./pages/OfferPage";
 import Privacy from "./pages/Privacy";
@@ -305,6 +307,20 @@ export const ROUTES: Route[] = [
     jsonLd: [],
     noindex: true,
   },
+  ...(LER_KIT
+    ? [
+        {
+          path: "ler",
+          element: <Ler kit={LER_KIT} />,
+          title: "Qual vogal falta? 100 atividades em PDF | Colorful Little Hands",
+          description: LER_KIT.metaDescription,
+          image: `images/og/${LER_KIT.slug}.jpg`,
+          imageAlt: LER_KIT.imageAlt,
+          jsonLd: [],
+          noindex: true,
+        },
+      ]
+    : []),
   {
     path: CONTATO_META.path,
     element: <Contact />,

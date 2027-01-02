@@ -13,6 +13,7 @@ Loja da marca: 16 livros de colorir e 6 historinhas em PDF, 7 kits e 2 bibliotec
 | `/kit-primeiras-palavras` | Kit de atividades, um PDF só (`src/data/atividades.ts`) |
 | `/amostra-gratis` | Pedido da amostra |
 | `/kwai` | Para quem vem dos vídeos do Kwai: amostra, Kit Pedagógico, Kit Personagens e um avulso. Fora do Google e do sitemap |
+| `/ler` | Para quem vem do vídeo "Qual vogal falta?" do Kwai: o desafio e uma oferta só, o kit de atividades. Fora do Google e do sitemap |
 | `/contato` | Fale com a gente: o que fazer em cada caso e o Direct do Instagram |
 | `/privacidade` | Política de privacidade |
 
@@ -193,12 +194,14 @@ cookie, sem identificador e sem guardar IP, navegador ou e-mail.
   pessoa veio. `site` é quem já estava navegando aqui sem campanha no endereço.
 - Cada abertura de página soma 1: são visitas, não pessoas. Quem abre sem
   JavaScript e robôs conhecidos não contam.
-- `/kwai` sem `utm_source` vira `utm_source=kwai&utm_medium=social&utm_campaign=perfil`
+- `/kwai` ou `/ler` sem `utm_source` vira `utm_source=kwai&utm_medium=social&utm_campaign=perfil`
   no próprio endereço, e a campanha segue até a Kiwify.
 - **Endereço curto:** `capi.emersonrdsgn.com.br`, para digitar, porque o link do
   perfil do Kwai não abre com um toque. Leva à `/kwai` (302) com
   `utm_source=kwai&utm_medium=video&utm_campaign=endereco-curto` e aparece nos
   números como `kwai/video/endereco-curto`, separado de `kwai`. **Não remover.**
+- **Endereço curto da `/ler`:** `ler.emersonrdsgn.com.br` (302), com
+  `utm_campaign=ler`. Aparece nos números como `kwai/video/ler`. **Não remover.**
 - **Testar no ar:** abrir com `?utm_source=teste`. Não entra nos números; ver com
   `npm run numeros -- --testes` e apagar com
   `npx wrangler d1 execute colorful-contagem --remote --command "DELETE FROM totais WHERE origem = 'teste'"`.

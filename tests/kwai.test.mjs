@@ -41,7 +41,7 @@ function send(db, body, { headers = {}, method = "POST" } = {}) {
 it("/kwai: amostra primeiro, três ofertas, um link para o resto e fora do Google", () => {
   const page = pages.find((item) => item.path === "kwai");
   assert.equal(page.noindex, true);
-  assert.deepEqual(pages.filter((item) => item.noindex).map((item) => item.path), ["kwai"]);
+  assert.deepEqual(pages.filter((item) => item.noindex).map((item) => item.path), ["kwai", "ler"]);
   const checkouts = [...page.html.matchAll(/href="(https:\/\/pay\.kiwify[^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(checkouts, ["https://pay.kiwify.com.br/JDhKajU?split=1", "https://pay.kiwify.com.br/yBVfRdl?split=1", "https://pay.kiwify.com.br/8o7ZnR5?split=1"]);
   assert.ok(page.html.indexOf('name="EMAIL"') < page.html.indexOf("pay.kiwify"));
@@ -64,6 +64,7 @@ it("origem em grupos: utm_source manda, depois o site de onde veio", () => {
   for (const [search, referrer, expected] of [
     ["?utm_source=kwai", "https://www.instagram.com/", "kwai"],
     ["?utm_source=kwai&utm_medium=video&utm_campaign=endereco-curto", "", "kwai/video/endereco-curto"],
+    ["?utm_source=kwai&utm_medium=video&utm_campaign=ler", "", "kwai/video/ler"],
     ["?utm_source=kwai&utm_medium=social&utm_campaign=perfil", "", "kwai"],
     ["?utm_source=IG", "", "instagram"],
     ["?utm_source=teste", "", "teste"],
