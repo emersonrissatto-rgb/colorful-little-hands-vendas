@@ -799,6 +799,17 @@
   .clh-hero-kit .clh-hero-art img { width: min(66vw, 24rem); }
 }
 
+/* Kit Personagens recebe o vídeo do Kwai (kit.emersonrdsgn.com.br): no celular,
+   preço e compra vêm logo depois do título; o texto e a lista descem. */
+@media (max-width: 767px) {
+  .clh-hero[data-oferta="kit-personagens"] .clh-wrap { padding-top: 1rem; }
+  .clh-hero[data-oferta="kit-personagens"] .clh-hero-art img { width: 36vw; }
+  .clh-hero[data-oferta="kit-personagens"] .clh-crumbs { display: none; }
+  .clh-hero[data-oferta="kit-personagens"] .clh-hero-copy { display: flex; flex-direction: column; }
+  .clh-hero[data-oferta="kit-personagens"] :is(.clh-lead, .clh-checks, .clh-note) { order: 1; }
+  .clh-hero[data-oferta="kit-personagens"] :is(.clh-price, .clh-actions) { margin-top: 0.75rem; }
+}
+
 @media (max-width: 359px) {
   .clh-kwai-open { grid-template-columns: minmax(0, 1fr) 4.25rem; column-gap: 0.75rem; }
   .clh-kwai-open .clh-title { font-size: 1.4375rem; }

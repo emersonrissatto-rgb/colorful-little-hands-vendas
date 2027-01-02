@@ -167,6 +167,7 @@ export default function OfferPage({ offer }: { offer: Offer }) {
       <main id="conteudo" tabIndex={-1}>
         <section
           data-hide-bar
+          data-oferta={offer.slug}
           className={`clh-hero clh-on-purple clh-hero-${offer.kind}`}
           aria-labelledby="titulo"
         >

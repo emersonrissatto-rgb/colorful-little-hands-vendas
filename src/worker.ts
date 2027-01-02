@@ -9,7 +9,7 @@
  *
  * 3. /contar soma visitas, pedidos de amostra e cliques em comprar (contador.ts).
  * 4. Endereços curtos falados nos vídeos: capi.emersonrdsgn.com.br leva à /kwai e
- *    ler.emersonrdsgn.com.br, à /ler.
+ *    ler.emersonrdsgn.com.br, à /ler; kit.emersonrdsgn.com.br, à /kit-personagens.
  *
  * /images, /fonts e os PDFs nem passam por aqui (run_worker_first no
  * wrangler.json): continuam respondendo nos dois endereços, porque e-mails já
@@ -33,6 +33,7 @@ const NEW_HOST = "colorfullittlehands.emersonrdsgn.com.br";
 const SHORT_HOSTS: Record<string, { path: string; campaign: string }> = {
   "capi.emersonrdsgn.com.br": { path: "/kwai", campaign: "endereco-curto" },
   "ler.emersonrdsgn.com.br": { path: "/ler", campaign: "ler" },
+  "kit.emersonrdsgn.com.br": { path: "/kit-personagens", campaign: "kit" },
 };
 
 /**

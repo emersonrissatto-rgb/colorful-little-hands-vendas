@@ -202,6 +202,8 @@ cookie, sem identificador e sem guardar IP, navegador ou e-mail.
   números como `kwai/video/endereco-curto`, separado de `kwai`. **Não remover.**
 - **Endereço curto da `/ler`:** `ler.emersonrdsgn.com.br` (302), com
   `utm_campaign=ler`. Aparece nos números como `kwai/video/ler`. **Não remover.**
+- **Endereço curto da `/kit-personagens`:** `kit.emersonrdsgn.com.br` (302), com
+  `utm_campaign=kit`. Aparece nos números como `kwai/video/kit`. **Não remover.**
 - **Testar no ar:** abrir com `?utm_source=teste`. Não entra nos números; ver com
   `npm run numeros -- --testes` e apagar com
   `npx wrangler d1 execute colorful-contagem --remote --command "DELETE FROM totais WHERE origem = 'teste'"`.
