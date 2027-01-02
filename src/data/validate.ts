@@ -21,6 +21,7 @@ import {
   type Offer,
 } from "./catalog";
 import { GROUP_PAGES, NEW_ITEMS, NEW_KITS, NEW_OFFERS, itemsOfGroup, itemsOfKit, newSinglesCents } from "./lancamentos";
+import { problemasDaSemana } from "./semana";
 
 /** Última página do PDF da amostra: os livros e os preços impressos nela. */
 const samplePdf = [...booksOf(KIT_PEDAGOGICO), KIT_PEDAGOGICO].map((offer) => `${offer.slug} ${offer.priceCents}`).join("+");
@@ -32,7 +33,7 @@ export function expectedArt(): Record<string, string> {
     offer.kind === "kit" ? `${slugs(booksOf(offer))} ${drawingsOf(offer)}` : `${offer.slug} ${offer.drawings}`;
   return Object.fromEntries([
     ["pdf/amostra", samplePdf],
-    ["og/home", slugs(BOOKS)],
+    ["og/home", [...BOOKS, ...NEW_ITEMS].map((item) => item.slug).sort().join("+")],
     ...OFFERS.map((offer) => [`og/${offer.slug}`, content(offer)]),
     ...KITS.map((kit) => [`vendas/${kit.slug}`, content(kit)]),
     ...NEW_ITEMS.map((item) => [`og/${item.slug}`, `${item.slug} ${item.units}`]),
@@ -141,5 +142,6 @@ export function validateCatalog({
       art[name] === content,
       `arte desatualizada: ${name} (rode npm run artes; as do dono, ver README)`,
     );
+  problems.push(...problemasDaSemana());
   return problems;
 }

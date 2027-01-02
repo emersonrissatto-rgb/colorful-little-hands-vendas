@@ -1,5 +1,5 @@
 /** Regras dos livros novos, das historinhas e dos kits novos. Os dados ficam em novos.ts. */
-import { BIBLIOTECA, BOOKS, NBSP, ageText, brl, listOf, type Ages, type Book } from "./catalog";
+import { BIBLIOTECA, BOOKS, LINE_KITS, NBSP, ageText, brl, listOf, type Ages, type Book, type Kit } from "./catalog";
 import { NEW_ITEMS_DATA, newKitsData, type Group, type NewItemInput, type NewKitInput } from "./novos";
 
 export interface NewItem extends NewItemInput {
@@ -43,7 +43,7 @@ function contentText(books: { units: number }[], stories: { units: number }[]): 
   const parts: string[] = [];
   if (books.length) parts.push(`${books.length} ${books.length === 1 ? "livro" : "livros"} (${total(books)}${NBSP}desenhos)`);
   if (stories.length)
-    parts.push(`${stories.length} ${stories.length === 1 ? "historinha" : "historinhas"} (${total(stories)}${NBSP}páginas)`);
+    parts.push(`${stories.length}${NBSP}${stories.length === 1 ? "historinha" : "historinhas"} (${total(stories)}${NBSP}páginas)`);
   return listOf(parts);
 }
 
@@ -72,6 +72,22 @@ export const NEW_OFFERS: NewOffer[] = [...NEW_ITEMS, ...NEW_KITS];
 
 /** A biblioteca grande tem destaque próprio: não entra nos "kits que trazem este livro". */
 export const EXPANDIDA: NewKit | undefined = NEW_KITS.find((kit) => kit.slug === "biblioteca-expandida");
+
+/** A coleção inteira: os livros de catalog.ts, os livros novos e as historinhas. */
+export const ALL_BOOKS_COUNT = BOOKS.length + itemsOfGroup("livros").length;
+export const ALL_STORIES_COUNT = itemsOfGroup("historinhas").length;
+/** "16 livros e 6 historinhas" */
+export const COLLECTION_TEXT = listOf([
+  `${ALL_BOOKS_COUNT}${NBSP}livros`,
+  ...(ALL_STORIES_COUNT ? [`${ALL_STORIES_COUNT}${NBSP}${ALL_STORIES_COUNT === 1 ? "historinha" : "historinhas"}`] : []),
+]);
+
+/** Kits da home, sem as bibliotecas, dos menores para os maiores. */
+export type AnyKit = Kit | NewKit;
+export const HOME_KITS: AnyKit[] = [
+  ...LINE_KITS,
+  ...NEW_KITS.filter((kit) => kit.slug !== "biblioteca-expandida").sort((a, b) => a.priceCents - b.priceCents),
+];
 
 /** À venda só com o link do próprio produto na Kiwify. */
 export const isOnSale = (offer: { checkoutUrl: string }): boolean => offer.checkoutUrl !== "";

@@ -6,19 +6,23 @@
  * ficam diferentes entre a página e o Google.
  */
 import {
+  BIBLIOTECA,
   BOOKS,
   LINES,
   NBSP,
   SAMPLE_PAGES,
+  ageText,
   booksOf,
   booksOfLine,
+  brl,
   drawingsOf,
   listOf,
   plain,
+  type Ages,
   type Book,
   type Offer,
 } from "./catalog";
-import { isOnSale, itemsOfKit, unitsText, type NewItem, type NewOffer } from "./lancamentos";
+import { COLLECTION_TEXT, EXPANDIDA, GROUP_PAGES, NEW_ITEMS, isOnSale, itemsOfGroup, itemsOfKit, unitsText, type NewItem, type NewOffer } from "./lancamentos";
 
 export interface SalesFaq {
   question: string;
@@ -34,10 +38,11 @@ const sampleFrom = `${sampleLines.flatMap(booksOfLine).length === sampleBooks.le
 const themes = [...new Set(BOOKS.map((book) => book.theme))];
 const themesText = themes.length > 6 ? `${themes.slice(0, 6).join(", ")} e mais` : listOf(themes);
 
-const youngest = Math.min(...BOOKS.map((book) => book.ages[0]));
-const oldest = Math.max(...BOOKS.map((book) => book.ages[1]));
-/** Faixa de idade de todos os livros à venda. */
-export const ALL_AGES = `${youngest} a ${oldest} anos`;
+/** "3 a 7 anos", do mais novo ao mais velho da lista. */
+const ageRange = (items: { ages: Ages }[]) =>
+  ageText([Math.min(...items.map((item) => item.ages[0])), Math.max(...items.map((item) => item.ages[1]))]);
+/** Faixa de idade da coleção inteira. */
+export const ALL_AGES = ageRange([...BOOKS, ...NEW_ITEMS]);
 
 export const SITE_URL = "https://colorfullittlehands.emersonrdsgn.com.br/";
 
@@ -58,7 +63,7 @@ export const SALES = {
 
   heroTitle: "Desenhos para colorir e imprimir em casa, sem tela e sem\u00a0frustração",
   tagline:
-    `São ${BOOKS.length} livros em PDF com desenhos grandes e traço grosso: ${themesText}. Para crianças de ${ALL_AGES.replace(/ /g, NBSP)}.`,
+    `São ${COLLECTION_TEXT} em PDF, com desenhos grandes e traço grosso: ${themesText}. Para crianças de ${ALL_AGES.replace(/ /g, NBSP)}.`,
   heroSampleLabel: "Quero 10 desenhos grátis",
   heroFacts: ["Pix, cartão ou boleto", "PDFs no seu e-mail", "7\u00a0dias de garantia"],
 
@@ -186,12 +191,34 @@ const FAQ = {
   },
 } satisfies Record<string, SalesFaq>;
 
+/** Na home são muitos títulos: a idade vai por grupo, não um a um. */
+const collectionAgesFaq: SalesFaq = {
+  question: "Para que idade são os livros?",
+  answer: `${[
+    ...LINES.map((line) => ({ name: line.title, items: booksOfLine(line) })),
+    ...GROUP_PAGES.map((page) => ({ name: page.name, items: itemsOfGroup(page.slug) })),
+  ]
+    .filter(({ items }) => items.length > 0)
+    .map(({ name, items }) => `${name}: ${ageRange(items)}.`)
+    .join(" ")} A idade de cada título está na página dele.`,
+};
+
+const librariesFaq: SalesFaq[] = EXPANDIDA
+  ? [
+      {
+        question: "Qual a diferença entre as duas bibliotecas?",
+        answer: `A ${BIBLIOTECA.name} tem ${BIBLIOTECA.bookSlugs.length} livros e custa ${brl(BIBLIOTECA.priceCents)}. A ${EXPANDIDA.title} tem ${EXPANDIDA.itemSlugs.length} PDFs e custa ${brl(EXPANDIDA.priceCents)}: são os mesmos ${EXPANDIDA.current.length} livros, mais ${EXPANDIDA.books.length} livros novos e ${EXPANDIDA.stories.length} historinhas.`,
+      },
+    ]
+  : [];
+
 export const HOME_FAQS: SalesFaq[] = [
   FAQ.digital,
   FAQ.receive,
   FAQ.reprint,
   FAQ.printer,
-  agesFaq(BOOKS),
+  collectionAgesFaq,
+  ...librariesFaq,
   FAQ.outline,
   FAQ.sample,
   FAQ.refund,

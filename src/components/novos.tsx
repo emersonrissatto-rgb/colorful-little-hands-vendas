@@ -1,6 +1,6 @@
 /** Cartões, preço e botões dos livros novos (src/data/novos.ts). */
 import { Clock } from "lucide-react";
-import { BIBLIOTECA, brl, type Book } from "../data/catalog";
+import { BIBLIOTECA, brl, countByLine, type Book } from "../data/catalog";
 import {
   EXPANDIDA,
   expandidaLinkText,
@@ -119,28 +119,34 @@ export function NewGrid({ items, level = 3 }: { items: (Book | NewItem)[]; level
   );
 }
 
+export function NewKitCard({ kit, extra }: { kit: NewKit; extra?: string }) {
+  return (
+    <li className="clh-kit">
+      <SiteLink href={`/${kit.slug}`} tabIndex={-1} aria-hidden="true">
+        <SquareImage src={kit.image} alt="" sizes="(min-width: 768px) 540px, 92vw" />
+      </SiteLink>
+      <h3>
+        <SiteLink href={`/${kit.slug}`}>{kit.name}</SiteLink>
+      </h3>
+      <p>
+        {unitsText(kit)}, de {kit.age.replace(/ /g, "\u00a0")}.{extra && ` ${extra}`}
+      </p>
+      <NewPrice offer={kit} />
+      <div className="clh-actions">
+        <BuyOrSoon offer={kit} label="Comprar o kit" variant="primary" />
+        <SiteLink href={`/${kit.slug}`} className="clh-btn clh-btn-secondary">
+          Ver o que vem
+        </SiteLink>
+      </div>
+    </li>
+  );
+}
+
 export function NewKitCards({ kits }: { kits: NewKit[] }) {
   return (
     <ul className="clh-kits" data-count={kits.length}>
       {kits.map((kit) => (
-        <li key={kit.slug} className="clh-kit">
-          <SiteLink href={`/${kit.slug}`} tabIndex={-1} aria-hidden="true">
-            <SquareImage src={kit.image} alt="" sizes="(min-width: 768px) 540px, 92vw" />
-          </SiteLink>
-          <h3>
-            <SiteLink href={`/${kit.slug}`}>{kit.name}</SiteLink>
-          </h3>
-          <p>
-            {unitsText(kit)}, de {kit.age.replace(/ /g, "\u00a0")}.
-          </p>
-          <NewPrice offer={kit} />
-          <div className="clh-actions">
-            <BuyOrSoon offer={kit} label="Comprar o kit" variant="primary" />
-            <SiteLink href={`/${kit.slug}`} className="clh-btn clh-btn-secondary">
-              Ver o que vem
-            </SiteLink>
-          </div>
-        </li>
+        <NewKitCard key={kit.slug} kit={kit} />
       ))}
     </ul>
   );
@@ -167,10 +173,10 @@ export function CompareLibraries({ kit }: { kit: NewKit }) {
           <li>
             <h3>{BIBLIOTECA.name}</h3>
             <p className="clh-compare-count">{BIBLIOTECA.bookSlugs.length} PDFs</p>
-            <p>Os {BIBLIOTECA.bookSlugs.length} livros de hoje. Já está à venda e continua igual.</p>
+            <p>Os {BIBLIOTECA.bookSlugs.length} primeiros livros: {countByLine(BIBLIOTECA.bookSlugs)}.</p>
             <p className="clh-compare-price">{brl(BIBLIOTECA.priceCents)}</p>
             <SiteLink href={`/${BIBLIOTECA.slug}`} className="clh-btn clh-btn-primary">
-              Ver a biblioteca de hoje
+              Ver a de {BIBLIOTECA.bookSlugs.length} livros
             </SiteLink>
           </li>
           <li>

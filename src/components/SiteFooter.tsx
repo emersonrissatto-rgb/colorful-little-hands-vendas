@@ -1,5 +1,5 @@
 import { BIBLIOTECA, LINES, booksOfLine, kitOfLine } from "../data/catalog";
-import { GROUP_PAGES } from "../data/lancamentos";
+import { EXPANDIDA, GROUP_PAGES, HOME_KITS, NEW_KITS } from "../data/lancamentos";
 import { INSTAGRAM, SALES } from "../data/sales";
 import { openCookiePreferences } from "../lib/consent";
 import BrandLogo from "./BrandLogo";
@@ -33,12 +33,29 @@ export default function SiteFooter({ minimal = false }: { minimal?: boolean }) {
                 </div>
               );
             })}
+            {NEW_KITS.length > 0 && (
+              <div>
+                <h2>Mais kits</h2>
+                <ul>
+                  {HOME_KITS.filter((kit) => kit.kind === "new-kit").map((kit) => (
+                    <li key={kit.slug}>
+                      <SiteLink href={`/${kit.slug}`}>{kit.name}</SiteLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div>
               <h2>Loja</h2>
               <ul>
                 <li>
                   <SiteLink href={`/${BIBLIOTECA.slug}`}>{BIBLIOTECA.name}</SiteLink>
                 </li>
+                {EXPANDIDA && (
+                  <li>
+                    <SiteLink href={`/${EXPANDIDA.slug}`}>{EXPANDIDA.name}</SiteLink>
+                  </li>
+                )}
                 <li>
                   <SiteLink href="/#livros">Todos os livros</SiteLink>
                 </li>

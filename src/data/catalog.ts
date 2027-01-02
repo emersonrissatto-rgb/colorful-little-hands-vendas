@@ -85,6 +85,8 @@ interface KitInput {
   name: string;
   /** Completa "Um ..." na abertura dos kits da home. */
   pitch?: string;
+  /** Para quem é, em uma linha, no cartão da home. */
+  paraQuem?: string;
   body: string;
   priceCents: number;
   checkoutUrl: string;
@@ -395,6 +397,7 @@ export const KIT_PEDAGOGICO = defineKit({
   title: "Kit Pedagógico para Colorir",
   name: "Kit Pedagógico",
   pitch: "para aprender letras e números",
+  paraQuem: "Para quem está aprendendo letras e números",
   body: "Alfabeto, formas, letras, números e colorir por números. {Livros} livros para quem está\u00a0aprendendo.",
   priceCents: 2490,
   checkoutUrl: "https://pay.kiwify.com.br/JDhKajU",
@@ -415,6 +418,7 @@ export const KIT_PERSONAGENS = defineKit({
   title: "Kit Personagens para Colorir",
   name: "Kit Personagens",
   pitch: "para brincar com os\u00a0personagens",
+  paraQuem: "Para quem já tem um personagem favorito",
   body: "Capivara, axolote, comidinhas squish e carrinhos heróis. {Livros} turmas para a criança escolher a\u00a0favorita.",
   priceCents: 2990,
   checkoutUrl: "https://pay.kiwify.com.br/yBVfRdl",
@@ -455,7 +459,7 @@ export const BIBLIOTECA = defineKit({
 /** Kits, sem a biblioteca, na ordem do menu e da home. */
 export const LINE_KITS: Kit[] = [KIT_PEDAGOGICO, KIT_PERSONAGENS];
 export const KITS: Kit[] = [BIBLIOTECA, ...LINE_KITS];
-/** "Escolha seu pacote", na home: a biblioteca fecha a lista, em destaque. */
+/** Os pacotes dos primeiros livros, em /livros e /historinhas: a biblioteca fecha a lista, em destaque. */
 export const PACKS: Kit[] = [...LINE_KITS, BIBLIOTECA];
 export const OFFERS: Offer[] = [...KITS, ...BOOKS];
 
@@ -488,11 +492,10 @@ export function singlesCents(kit: Kit): number {
 
 export const perBookCents = (kit: Kit) => Math.round(kit.priceCents / kit.bookSlugs.length);
 
-/** Etiqueta do pacote na home. Só aparece enquanto for verdade. */
+/** Etiqueta do pacote. Só aparece enquanto for verdade. */
 export function packTag(kit: Kit): string | null {
-  if (kit === BIBLIOTECA)
-    return LINE_KITS.every((other) => perBookCents(other) > perBookCents(kit)) ? "Melhor custo por livro" : null;
   const sample = BOOKS.filter((book) => book.inSample);
+  if (kit === BIBLIOTECA) return null;
   return sample.length > 0 && sample.every((book) => kit.bookSlugs.includes(book.slug)) ? "Para quem gostou da amostra" : null;
 }
 

@@ -4,11 +4,11 @@ import SiteHeader from "../components/SiteHeader";
 import SiteLink from "../components/SiteLink";
 import { ExpandidaLink, NewGrid, NewKitCards, SoonNote } from "../components/novos";
 import { MobileBar, PackCard, SampleLink } from "../components/shop";
-import { PACKS } from "../data/catalog";
+import { BIBLIOTECA, PACKS } from "../data/catalog";
 import { isOnSale, itemsOfGroup, type GroupPage as Group } from "../data/lancamentos";
 import "../styles/clh-tokens.css";
 
-/** /livros e /historinhas: a grade, os kits e o que já dá para comprar hoje. */
+/** /livros e /historinhas: a grade, os kits e os pacotes dos primeiros livros. */
 export default function GroupPage({ page }: { page: Group }) {
   const items = itemsOfGroup(page.slug);
   const soon = [...items, ...page.kits].some((offer) => !isOnSale(offer));
@@ -62,9 +62,9 @@ export default function GroupPage({ page }: { page: Group }) {
         <section data-hide-bar className="clh-section clh-packs-section" aria-labelledby="hoje-titulo">
           <div className="clh-wrap">
             <h2 id="hoje-titulo" className="clh-heading">
-              Para colorir&nbsp;hoje
+              Mais pacotes para&nbsp;colorir
             </h2>
-            <p className="clh-lead">Estes pacotes já estão à venda, com o PDF no seu&nbsp;e-mail.</p>
+            <p className="clh-lead">Os kits e a biblioteca dos nossos {BIBLIOTECA.bookSlugs.length} primeiros&nbsp;livros.</p>
             <ul className="clh-packs">
               {PACKS.map((kit) => (
                 <PackCard key={kit.slug} kit={kit} />
@@ -78,7 +78,7 @@ export default function GroupPage({ page }: { page: Group }) {
 
       <MobileBar>
         <SiteLink href="/#livros" className="clh-btn clh-btn-secondary">
-          Já à venda
+          Ver a coleção
         </SiteLink>
         <SampleLink href="/amostra-gratis" label="Amostra grátis" variant="primary" />
       </MobileBar>

@@ -45,6 +45,8 @@ export interface NewKitInput {
   /** Endereços do que vem no kit, dos livros atuais e dos novos. */
   itemSlugs: string[];
   image: string;
+  /** Para quem é, em uma linha, no cartão da home. A biblioteca não usa. */
+  paraQuem?: string;
   body: string;
   metaDescription: string;
 }
@@ -346,6 +348,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     publicado: true,
     itemSlugs: LIVROS_NOVOS,
     image: "/images/vendas/kit-livros-novos",
+    paraQuem: "Para quem quer bastante desenho de\u00a0uma\u00a0vez",
     body: `Capi na escola e na vila em miniatura, monstrinhos, vaquinha, dino, gatinho pão, oceano, dragãozinho e robozinho. Os ${NOVOS} livros novos juntos.`,
     metaDescription:
       `Os ${NOVOS} livros novos de colorir juntos: Capi, monstrinhos, vaquinha, dino, gatinho, oceano, dragãozinho e robozinho. ${NOVOS * LIVRO.units} desenhos em PDF A4.`,
@@ -358,6 +361,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     publicado: true,
     itemSlugs: HISTORINHAS,
     image: "/images/vendas/kit-historinhas",
+    paraQuem: "Para quem gosta de ouvir a história e depois colorir",
     body: "As seis historinhas pra ler e colorir, com frases curtas: Capi, Lote, Turma Squish, Carrinhos Heróis, Beto e Dino Bebê.",
     metaDescription:
       "6 historinhas para ler e colorir: Capi, Lote, Turma Squish, Carrinhos Heróis, Beto e Dino Bebê. 90 páginas em PDF A4 para imprimir em casa.",
@@ -370,6 +374,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     publicado: true,
     itemSlugs: ["volta-as-aulas-capi", "mini-mundo-capi", "historinha-bolo-cenoura"],
     image: "/images/vendas/kit-capi",
+    paraQuem: "Para quem é fã de capivara",
     body: "A capivara Capi na escola, no mundinho em miniatura e na cozinha da vovó: dois livros de desenhos e uma historinha.",
     metaDescription:
       "A capivara Capi em 2 livros de colorir e 1 historinha: Volta às Aulas, Mini Mundo e Bolo de Cenoura. PDF A4 para imprimir em casa, de 3 a 7 anos.",
@@ -382,6 +387,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     publicado: true,
     itemSlugs: ["oceano-lote", "historinha-lote-medo-agua"],
     image: "/images/vendas/kit-lote",
+    paraQuem: "Para quem ama axolote e bichos do mar",
     body: "O axolote Lote com os animais do oceano e na historinha em que ele perde o medo da água.",
     metaDescription:
       "O axolote Lote em 1 livro de colorir e 1 historinha: Animais do Oceano e o Medo da Água. PDF A4 para imprimir em casa, de 3 a 6 anos.",
@@ -394,6 +400,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     publicado: true,
     itemSlugs: ["dino-bebe", "historinha-dino-escola"],
     image: "/images/vendas/kit-dino",
+    paraQuem: "Para quem gosta de dinossauro e está começando na escola",
     body: "O Dino Bebê no dia a dia de casa e na historinha do primeiro dia de escola.",
     metaDescription:
       "O Dino Bebê em 1 livro de colorir e 1 historinha: o Dia a Dia e o Primeiro Dia de Escola. PDF A4 para imprimir em casa, de 3 a 6 anos.",
@@ -402,11 +409,11 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     slug: "biblioteca-expandida",
     title: "Biblioteca Completa Expandida",
     priceCents: 7990,
-    checkoutUrl: "",
+    checkoutUrl: "https://pay.kiwify.com.br/74azNRD",
     publicado: true,
     itemSlugs: [...bibliotecaAtual, ...LIVROS_NOVOS, ...HISTORINHAS],
     image: "/images/vendas/biblioteca-expandida",
-    body: `São ${bibliotecaAtual.length + NOVOS + HISTORINHAS.length} PDFs: os ${bibliotecaAtual.length} livros da Biblioteca Completa de hoje, mais os ${NOVOS} livros novos e as ${HISTORINHAS.length} historinhas.`,
+    body: `São ${bibliotecaAtual.length + NOVOS + HISTORINHAS.length} PDFs: os ${bibliotecaAtual.length} livros da Biblioteca Completa, mais os ${NOVOS} livros novos e as ${HISTORINHAS.length} historinhas.`,
     metaDescription:
       `${bibliotecaAtual.length + NOVOS + HISTORINHAS.length} PDFs para colorir: os ${bibliotecaAtual.length} livros da Biblioteca Completa, ${NOVOS} livros novos e ${HISTORINHAS.length} historinhas. ${(bibliotecaAtual.length + NOVOS) * LIVRO.units} desenhos e ${HISTORINHAS.length * HISTORINHA.units} páginas de historinha.`,
   },

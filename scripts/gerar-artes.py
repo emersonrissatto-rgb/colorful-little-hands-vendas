@@ -144,8 +144,8 @@ def montar(nome, dados):
     tipo, slug = nome.split("/")
     livros = {livro["slug"]: livro for livro in dados["books"]}
     if slug == "home":
-        todos = dados["books"]
-        return og("Desenhos para colorir e&nbsp;imprimir", f"{len(todos)} livros em PDF A4", grade(todos, 640, 440, 262, 14))
+        todos = dados["books"] + dados["colecao"]["capas"]
+        return og("Desenhos para colorir e&nbsp;imprimir", dados["colecao"]["etiqueta"], grade(todos, 490, 542, 262, 12))
     if slug == "amostra-gratis":
         return og("10 desenhos grátis", "Receba o PDF por e-mail", folhas([1, 5]))
     novo = next((n for n in dados["novos"] if n["slug"] == slug), None)

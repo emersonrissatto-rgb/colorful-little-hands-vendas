@@ -1,6 +1,6 @@
 # Colorful Little Hands — site de vendas
 
-Loja da marca: 7 livros de colorir em PDF, 2 kits e a Biblioteca Completa.
+Loja da marca: 16 livros de colorir e 6 historinhas em PDF, 7 kits e 2 bibliotecas.
 
 | Endereço | Página |
 |---|---|
@@ -9,7 +9,7 @@ Loja da marca: 7 livros de colorir em PDF, 2 kits e a Biblioteca Completa.
 | `/capivara`, `/axolote`, `/squish`, `/carrinhos` | Livros de personagens |
 | `/abc`, `/formas-letras-numeros`, `/colorir-por-numeros` | Livros pedagógicos |
 | `/livros`, `/historinhas` | Livros novos e historinhas, com uma página por título (só o Robozinho em breve) |
-| `/kit-livros-novos`, `/kit-historinhas`, `/kit-capi`, `/kit-lote`, `/kit-dino`, `/biblioteca-expandida` | Kits novos (só a Expandida em breve) |
+| `/kit-livros-novos`, `/kit-historinhas`, `/kit-capi`, `/kit-lote`, `/kit-dino`, `/biblioteca-expandida` | Kits novos e a biblioteca com os 22 PDFs |
 | `/amostra-gratis` | Pedido da amostra |
 | `/kwai` | Para quem vem dos vídeos do Kwai: amostra, Kit Pedagógico, Kit Personagens e um avulso. Fora do Google e do sitemap |
 | `/privacidade` | Política de privacidade |
@@ -36,7 +36,7 @@ Os dados ficam em `src/data/novos.ts`; as regras, em `src/data/lancamentos.ts`.
   breve" vira compra, e entram os eventos e a oferta para o Google. Kit só fica à
   venda com o link do próprio kit. Link repetido ou de fora da Kiwify para o build.
   Ao vender o primeiro, o site para de dizer "todos os livros" na Biblioteca; os
-  números da abertura da home continuam os dos livros de `catalog.ts`.
+  números da home (livros, historinhas, idades, menor preço) saem da soma com os de `catalog.ts`.
 - **Tirar do site:** `publicado: false`. Some a página, os links, o sitemap e os kits
   que trazem o produto.
 - **Páginas de dentro:** `pages` do produto, com as imagens de `scripts/gerar-paginas.py
@@ -76,6 +76,14 @@ livro aparece no catálogo sem preço, compra, página nem sitemap.
 
 **Ver antes com livros de mentira:** `node tests/servir-ficticio.mjs 13` abre o site
 com 20 livros em `http://localhost:5199/`. Nada disso vai para o ar.
+
+## Kit da semana (home)
+
+Uma lista só, `KIT_DA_SEMANA` em `src/data/semana.ts`: dia em que entra, kit e frase.
+A troca acontece sozinha à meia-noite de Brasília, sem publicar de novo; a última
+linha vale até entrar outra. O HTML publicado traz o kit do dia do build e o
+navegador acerta ao abrir; sem JavaScript, fica o do build. O build para se o kit
+não existir, não estiver à venda ou a data estiver fora de ordem.
 
 ## Deploy (Cloudflare Workers)
 
@@ -203,7 +211,7 @@ direto pelo `gtag.js`, sem GTM. O site dispara (ver `src/lib/analytics.ts`):
 | Ação | Meta Pixel | GA4 | Valor |
 |---|---|---|---|
 | Abrir livro ou kit | `ViewContent` | `view_item` | O preço e o código daquela oferta |
-| Abrir a home | nada além do `PageView` | `view_item_list` | Os pacotes de "Escolha seu pacote" (`pacotes_home`), com código e preço de cada um |
+| Abrir a home | nada além do `PageView` | `view_item_list` | Os kits e as bibliotecas da home (`pacotes_home`), com código e preço de cada um |
 | Clicar em qualquer CTA Kiwify | `AddToCart` | `begin_checkout` | Preço da oferta clicada, com `content_ids` (código da Kiwify) e `content_name`, vindos de `catalog.ts` |
 | Pedir a amostra (só quando o Brevo aceita o envio) | `Lead` | `generate_lead` | `content_category: amostra_gratis` |
 

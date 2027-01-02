@@ -207,9 +207,8 @@ function OfferTile({ kit, title, button }: { kit: Kit; title: string; button: st
     <li className="clh-card clh-card-library clh-on-purple">
       <h4>{title}</h4>
       <p>
-        {kit.bookSlugs.length} livros juntos por {brl(kit.priceCents)}, com{"\u00a0"}
-        {drawingsOf(kit)}
-        {"\u00a0"}desenhos
+        {kit.bookSlugs.length} livros e {drawingsOf(kit)}{"\u00a0"}desenhos por{"\u00a0"}
+        {brl(kit.priceCents)}
       </p>
       <SiteLink href={`/${kit.slug}`} className="clh-btn clh-btn-amber">
         {button}
