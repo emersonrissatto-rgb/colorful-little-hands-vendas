@@ -49,6 +49,7 @@ const ON_SALE = {
   "kit-historinhas": "4NVuHs0",
   "kit-livros-novos": "EeSZ4qf",
   "biblioteca-expandida": "74azNRD",
+  "kit-primeiras-palavras": "6RabIR9",
 };
 
 describe("livros novos", { concurrency: true }, () => {
@@ -82,10 +83,11 @@ describe("livros novos", { concurrency: true }, () => {
   });
 
   it("em breve: sem link da Kiwify próprio, sem oferta no Google e com a amostra ao lado", async () => {
-    const { pages, news } = await load();
-    const soon = news.NEW_OFFERS.filter((offer) => !ON_SALE[offer.slug]);
-    assert.equal(soon.length, 22 - Object.keys(ON_SALE).length);
-    for (const offer of soon.filter((item) => item.slug !== "aventura-no-espaco")) {
+    // Hoje nada está em breve (Aventura no Espaço vem em kit): tira o link de um livro e de um kit.
+    const { pages, news } = await load(["dino-bebe", "kit-dino", "kit-livros-novos"].map(unsell));
+    const soon = news.NEW_OFFERS.filter((offer) => news.isSoon(offer));
+    assert.deepEqual(soon.map((offer) => offer.slug).sort(), ["aventura-no-espaco", "dino-bebe", "kit-dino", "kit-livros-novos"]);
+    for (const offer of soon) {
       const page = pages[offer.slug];
       const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
       assert.match(hero, /href="#checkout-em-breve" role="link" aria-disabled="true"/, offer.slug);
@@ -124,7 +126,7 @@ describe("livros novos", { concurrency: true }, () => {
       const page = pages[slug];
       const item = news.NEW_OFFERS.find((other) => other.slug === slug);
       // Livro: no grupo e nos kits dele. Kit: na página de cada livro que ele traz. Expandida: na home.
-      const shown = slug === "biblioteca-expandida" ? [""] : item.kind === "new-kit" ? item.itemSlugs : [item.group, ...news.NEW_KITS.filter((kit) => kit.itemSlugs.includes(slug)).map((kit) => kit.slug)];
+      const shown = slug === "biblioteca-expandida" ? [""] : item.kind === "activities" ? ["", "kit-pedagogico"] : item.kind === "new-kit" ? item.itemSlugs : [item.group, ...news.NEW_KITS.filter((kit) => kit.itemSlugs.includes(slug)).map((kit) => kit.slug)];
       const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
       assert.ok(hero.includes(`https://pay.kiwify.com.br/${code}?split=1`) && !hero.includes("checkout-em-breve"), slug);
       assert.doesNotMatch(text(page.html), /Ainda não está à venda|Já posso comprar\?/, slug);

@@ -30,6 +30,7 @@ describe("home e kit da semana", () => {
   const PERSONAGENS = ["Kit Personagens", "Férias sem tela", "yBVfRdl", "R$ 29,90"];
   const CAPI = ["Kit Capi Completo", "Uma semana com a Capi", "RqxPiab", "R$ 19,90"];
   const PEDAGOGICO = ["Kit Pedagógico", "Letras e números, colorindo", "JDhKajU", "R$ 24,90"];
+  const PALAVRAS = ["Primeiras palavras com a Capi", "Vogais, sílabas e leitura", "6RabIR9", "R$ 24,90"];
   const DINO = ["Kit Dino Completo", "O primeiro dia de escola do Dino Bebê", "MHINQUm", "R$ 14,90"];
 
   for (const [when, [kit, phrase, code, price]] of [
@@ -38,8 +39,8 @@ describe("home e kit da semana", () => {
     ["2027-01-10T23:59:59-03:00", PERSONAGENS],
     ["2027-01-11T00:00:00-03:00", CAPI],
     ["2027-01-17T23:59:59-03:00", CAPI],
-    ["2027-01-18T00:00:00-03:00", PEDAGOGICO],
-    ["2027-01-24T23:59:59-03:00", PEDAGOGICO],
+    ["2027-01-18T00:00:00-03:00", PALAVRAS],
+    ["2027-01-24T23:59:59-03:00", PALAVRAS],
     ["2027-01-25T00:00:00-03:00", DINO],
     ["2027-01-31T23:59:59-03:00", DINO],
     ["2027-02-01T00:00:00-03:00", PEDAGOGICO],
