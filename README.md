@@ -12,6 +12,7 @@ Loja da marca: 16 livros de colorir e 6 historinhas em PDF, 7 kits e 2 bibliotec
 | `/kit-livros-novos`, `/kit-historinhas`, `/kit-capi`, `/kit-lote`, `/kit-dino`, `/biblioteca-expandida` | Kits novos e a biblioteca com os 22 PDFs |
 | `/kit-primeiras-palavras` | Kit de atividades, um PDF só (`src/data/atividades.ts`) |
 | `/amostra-gratis` | Pedido da amostra |
+| `/ferias-sem-tela` | Amostra temática de férias: 12 desenhos grátis com download direto (`public/amostra-ferias-sem-tela.pdf`), mais o formulário da amostra pedagógica. Para reels com palavra-chave, Pinterest e QR do PDF |
 | `/kwai` | Para quem vem dos vídeos do Kwai: amostra, Kit Pedagógico, Kit Personagens e um avulso. Fora do Google e do sitemap |
 | `/ler` | Para quem vem do vídeo "Qual vogal falta?" do Kwai: o desafio e uma oferta só, o kit de atividades. Fora do Google e do sitemap |
 | `/contato` | Fale com a gente: o que fazer em cada caso e o Direct do Instagram |
