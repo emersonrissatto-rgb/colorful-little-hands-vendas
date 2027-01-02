@@ -71,6 +71,17 @@ describe("catálogo de hoje", { concurrency: true }, () => {
     assert.ok(text(home).includes(`cerca de ${size.toFixed(1).replace(".", ",")} MB`), `o PDF tem ${size.toFixed(2)} MB`);
   });
 
+  it("férias sem tela mostra as 12 páginas do PDF e o botão de baixar", async () => {
+    const { pages } = await load([]);
+    const html = pages["ferias-sem-tela"].html;
+    const list = html.match(/<ul[^>]*clh-sheets[\s\S]*?<\/ul>/)[0];
+    const expected = Array.from({ length: 12 }, (_, i) => `/images/paginas/ferias-${String(i + 1).padStart(2, "0")}.webp`);
+    assert.deepEqual([...list.matchAll(/<img[^>]*?src="([^"]+)"/g)].map((match) => match[1]), expected);
+    for (const src of expected) assert.ok(statSync(join(root, "public", src)).size > 0, src);
+    const hero = html.slice(html.indexOf("<main"), html.indexOf('id="paginas-titulo"'));
+    assert.match(hero, /<a [^>]*href="\/amostra-ferias-sem-tela\.pdf"[^>]*download/);
+  });
+
   it("toda página leva a todos os livros, kits e biblioteca, e nenhum link interno quebra", async () => {
     const { pages, catalog } = await load([]);
     for (const [path, page] of Object.entries(pages)) {
