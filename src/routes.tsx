@@ -24,8 +24,10 @@ import {
   type GroupPage as Group,
   type NewOffer,
 } from "./data/lancamentos";
+import { CONTATO_META, REDES } from "./data/contatos";
 import { PRIVACY_META } from "./data/privacy";
-import { ALL_AGES, HOME_FAQS, INSTAGRAM, SALES, SITE_URL, newOfferFaqs, offerFaqs, type SalesFaq } from "./data/sales";
+import { ALL_AGES, HOME_FAQS, SALES, SITE_URL, newOfferFaqs, offerFaqs, type SalesFaq } from "./data/sales";
+import Contact from "./pages/Contact";
 import GroupPage from "./pages/GroupPage";
 import Home from "./pages/Home";
 import Kwai from "./pages/Kwai";
@@ -62,7 +64,7 @@ const ORGANIZATION = {
   name: SALES.brandName,
   url: SITE_URL,
   logo: `${SITE_URL}images/logo/mao-icone-512.png`,
-  sameAs: [INSTAGRAM.href],
+  sameAs: REDES.map((rede) => rede.href),
 };
 
 /** Os 7 dias de garantia da Kiwify. */
@@ -302,6 +304,24 @@ export const ROUTES: Route[] = [
     imageAlt: "Três páginas da amostra grátis: letra C com capivara, sol sorrindo e leão para colorir por números",
     jsonLd: [],
     noindex: true,
+  },
+  {
+    path: CONTATO_META.path,
+    element: <Contact />,
+    title: CONTATO_META.title,
+    description: CONTATO_META.description,
+    image: "images/og/home.jpg",
+    imageAlt: HOME_IMAGE_ALT,
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        name: CONTATO_META.title,
+        url: `${SITE_URL}${CONTATO_META.path}`,
+        inLanguage: "pt-BR",
+        mainEntity: ORGANIZATION,
+      },
+    ],
   },
   {
     path: PRIVACY_META.path,

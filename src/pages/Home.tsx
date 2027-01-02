@@ -15,6 +15,7 @@ import {
   Sheets,
   SquareImage,
 } from "../components/shop";
+import { ContactHelp } from "../components/contato";
 import { KitSections, Libraries, NewShelves } from "../components/pacotes";
 import {
   BIBLIOTECA,
@@ -146,6 +147,7 @@ export default function Home() {
 
         <HowItWorks />
         <FaqSection faqs={HOME_FAQS} />
+        <ContactHelp />
       </main>
 
       <SiteFooter />

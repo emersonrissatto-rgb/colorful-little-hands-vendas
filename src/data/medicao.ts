@@ -8,6 +8,7 @@ export const PAGINAS = new Set<string>([
   "kwai",
   "amostra-gratis",
   "privacidade",
+  "contato",
   ...OFFERS.map((offer) => offer.slug),
   ...GROUP_PAGES.map((page) => page.slug),
   ...NEW_OFFERS.map((offer) => offer.slug),

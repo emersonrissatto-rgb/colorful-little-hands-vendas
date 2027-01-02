@@ -1,11 +1,13 @@
 import { BIBLIOTECA, LINES, booksOfLine, kitOfLine } from "../data/catalog";
 import { EXPANDIDA, GROUP_PAGES, HOME_KITS, NEW_KITS } from "../data/lancamentos";
-import { INSTAGRAM, SALES } from "../data/sales";
+import { INSTAGRAM } from "../data/contatos";
+import { SALES } from "../data/sales";
 import { openCookiePreferences } from "../lib/consent";
 import BrandLogo from "./BrandLogo";
 import SiteLink from "./SiteLink";
+import { SocialLinks } from "./contato";
 
-/** `minimal`: sem a lista de livros, para página com uma oferta só. */
+/** `minimal`: sem a lista de livros e com as redes discretas, para página com uma oferta só. */
 export default function SiteFooter({ minimal = false }: { minimal?: boolean }) {
   return (
     <footer className="clh-footer">
@@ -70,17 +72,25 @@ export default function SiteFooter({ minimal = false }: { minimal?: boolean }) {
                 <li>
                   <SiteLink href="/#duvidas">Dúvidas</SiteLink>
                 </li>
+                <li>
+                  <SiteLink href="/contato">Fale com a gente</SiteLink>
+                </li>
               </ul>
             </div>
           </nav>
         )}
+        {!minimal && <SocialLinks />}
         <div className="clh-footer-legal">
           <p>{SALES.footerNote}</p>
           <p>{SALES.footerLicense}</p>
           <ul className="clh-footer-links">
-            <li>
-              <a href={INSTAGRAM.href}>Contato: Instagram {INSTAGRAM.label}</a>
-            </li>
+            {minimal && (
+              <li>
+                <a href={INSTAGRAM.direct} target="_blank" rel="noopener" aria-label="Contato pelo Direct do Instagram (abre em outra aba)">
+                  Contato pelo Direct
+                </a>
+              </li>
+            )}
             <li>
               <SiteLink href="/privacidade">Política de privacidade</SiteLink>
             </li>
@@ -90,6 +100,7 @@ export default function SiteFooter({ minimal = false }: { minimal?: boolean }) {
               </button>
             </li>
           </ul>
+          {minimal && <SocialLinks discreet />}
         </div>
       </div>
     </footer>
