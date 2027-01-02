@@ -85,7 +85,7 @@ describe("livros novos", { concurrency: true }, () => {
     const { pages, news } = await load();
     const soon = news.NEW_OFFERS.filter((offer) => !ON_SALE[offer.slug]);
     assert.equal(soon.length, 22 - Object.keys(ON_SALE).length);
-    for (const offer of soon.filter((item) => item.slug !== "robozinho-espaco")) {
+    for (const offer of soon.filter((item) => item.slug !== "aventura-no-espaco")) {
       const page = pages[offer.slug];
       const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
       assert.match(hero, /href="#checkout-em-breve" role="link" aria-disabled="true"/, offer.slug);
@@ -96,24 +96,25 @@ describe("livros novos", { concurrency: true }, () => {
     }
   });
 
-  it("Robozinho, sem venda avulsa: leva ao kit e fica fora da soma até ter link", async () => {
-    const [now, later] = await Promise.all([load(), load([sell("robozinho-espaco", "TesteRobo")])]);
-    const { html, jsonLd } = now.pages["robozinho-espaco"];
+  it("Aventura no Espaço, sem venda avulsa: leva ao kit e fica fora da soma até ter link", async () => {
+    const [now, later] = await Promise.all([load(), load([sell("aventura-no-espaco", "TesteEspaco")])]);
+    const { html, jsonLd } = now.pages["aventura-no-espaco"];
     const hero = html.slice(html.indexOf("clh-hero "), html.indexOf("</section>"));
     assert.match(text(hero), /Ver o Kit Livros Novos.*Já disponível dentro do Kit Livros Novos: 9 livros \(450 desenhos\) por R\$ 49,90\. Ainda não é vendido avulso/);
     assert.ok(hero.includes('href="/kit-livros-novos"') && !hero.includes("Em breve") && !text(hero).includes("12,90"));
     assert.doesNotMatch(JSON.stringify(jsonLd), /"Offer"/);
+    for (const page of Object.values(now.pages)) assert.doesNotMatch(page.html + page.title + page.description + page.imageAlt + JSON.stringify(page.jsonLd), /Robozinho no Espaço|robozinho-espaco/, page.path);
     for (const [slug, sum, saving, where] of [["kit-livros-novos", "103,20", "53,30", "no kit"], ["biblioteca-expandida", "252,90", "173,00", "na biblioteca"]])
       for (const path of [slug, "home"]) {
         const page = text(now.pages[path].html);
-        for (const part of [`Soma dos livros avulsos: R$ ${sum}`, `Economia de R$ ${saving}`, `Robozinho no Espaço vem junto ${where}, sem entrar na soma.`]) assert.ok(page.includes(part), `${path}: ${part}`);
+        for (const part of [`Soma dos livros avulsos: R$ ${sum}`, `Economia de R$ ${saving}`, `Aventura no Espaço vem junto ${where}, sem entrar na soma.`]) assert.ok(page.includes(part), `${path}: ${part}`);
       }
     for (const page of Object.values(now.pages)) assert.doesNotMatch(text(page.html) + JSON.stringify(page.jsonLd), /116,10|265,80|66,20|185,90/, page.path);
 
     // Ganhou link: volta à soma e o aviso some, sem mexer em mais nada.
     assert.match(text(later.pages["kit-livros-novos"].html), /R\$ 116,10.*Economia de R\$ 66,20/);
     for (const page of Object.values(later.pages)) assert.doesNotMatch(text(page.html), /sem entrar na soma|Ainda não é vendido avulso/, page.path);
-    assert.ok(later.pages["robozinho-espaco"].html.includes("TesteRobo?split=1"));
+    assert.ok(later.pages["aventura-no-espaco"].html.includes("TesteEspaco?split=1"));
   });
 
   it("à venda: link próprio, oferta no Google e Comprar também nos cartões; o resto continua em breve", async () => {
@@ -147,7 +148,7 @@ describe("livros novos", { concurrency: true }, () => {
     assert.ok(!page.html.includes("checkout-em-breve"), "sem vizinho em breve, sem aviso");
     for (const slug of ["dragaozinho-gentil", "livros", "kit-livros-novos"]) {
       assert.ok(text(pages[slug].html).includes("Só em kit"), slug);
-      assert.ok(!pages[slug].html.includes("checkout-em-breve"), `${slug}: o Robozinho vem em kit, não está "Em breve"`);
+      assert.ok(!pages[slug].html.includes("checkout-em-breve"), `${slug}: Aventura no Espaço vem em kit, não está "Em breve"`);
     }
     assert.doesNotMatch(JSON.stringify(pages["biblioteca-expandida"].jsonLd), /"Offer"/);
     assert.match(pages["biblioteca-expandida"].html, /aria-label="Em breve: Biblioteca Completa Expandida"/);

@@ -40,7 +40,7 @@ describe("catálogo de hoje", { concurrency: true }, () => {
       [
         "home", "biblioteca-completa", "kit-pedagogico", "kit-personagens", "capivara", "axolote", "squish", "carrinhos",
         "abc", "formas-letras-numeros", "colorir-por-numeros", "amostra-gratis", "privacidade", "kwai",
-        "livros", "volta-as-aulas-capi", "monstrinhos", "vaquinha-peluda", "dino-bebe", "mini-mundo-capi", "gatinho-pao", "oceano-lote", "dragaozinho-gentil", "robozinho-espaco",
+        "livros", "volta-as-aulas-capi", "monstrinhos", "vaquinha-peluda", "dino-bebe", "mini-mundo-capi", "gatinho-pao", "oceano-lote", "dragaozinho-gentil", "aventura-no-espaco",
         "historinhas", "historinha-bolo-cenoura", "historinha-lote-medo-agua", "historinha-squish-feira", "historinha-carrinhos-gatinho",
         "historinha-beto-boto", "historinha-dino-escola",
         "kit-livros-novos", "kit-historinhas", "kit-capi", "kit-lote", "kit-dino", "biblioteca-expandida", "kit-primeiras-palavras",

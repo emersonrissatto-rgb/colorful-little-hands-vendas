@@ -44,11 +44,16 @@ function shortRedirect(url: URL): Response {
   return new Response(null, { status: 302, headers: { Location: target.href, "Cache-Control": "no-store" } });
 }
 
+/** Página que mudou de endereço: 301 para o novo, com os parâmetros. Não apagar: há links publicados. */
+const RENAMED: Record<string, string> = { "/robozinho-espaco": "/aventura-no-espaco" };
+
 /** Forma única do caminho de uma página: minúsculo, sem .html e sem barra no fim. */
 function pagePath(path: string): string {
   const page = path.replace(/\.html$/i, "").replace(/\/+$/, "").replace(/^\/+/, "/").replace(/^\/index$/i, "");
   // Com ponto é arquivo (favicon.ico, robots.txt): fica como veio.
-  return page.includes(".") ? path : page.toLowerCase() || "/";
+  if (page.includes(".")) return path;
+  const lower = page.toLowerCase() || "/";
+  return RENAMED[lower] ?? lower;
 }
 
 export default {

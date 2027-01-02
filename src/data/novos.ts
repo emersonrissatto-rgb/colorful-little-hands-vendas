@@ -206,17 +206,17 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
   },
   {
     ...LIVRO,
-    slug: "robozinho-espaco",
-    title: "Robozinho no Espaço",
+    slug: "aventura-no-espaco",
+    title: "Aventura no Espaço",
     ages: [4, 7],
     checkoutUrl: "",
     publicado: true,
-    cover: "/images/vendas/capa-robozinho-espaco",
+    cover: "/images/vendas/capa-aventura-no-espaco",
     coverShows: "um robozinho acenando na Lua ao lado de um foguete, com planetas ao fundo",
-    body: "Um robozinho fofo explorando o espaço: nave espacial, Lua, planetas, estrelas, amigos alienígenas e até pizza na cozinha da nave! São 50 desenhos grandes, com traços grossos, para crianças de 4 a 7 anos. Arquivo digital em PDF A4, enviado por e-mail após a confirmação do pagamento. Imprima em casa quantas vezes quiser. Não é livro físico.",
+    body: "Uma viagem divertida pelo espaço: nave espacial, Lua, planetas, estrelas, amigos alienígenas e até pizza na cozinha da nave! São 50 desenhos grandes, com traços grossos, para crianças de 4 a 7 anos. Arquivo digital em PDF A4, enviado por e-mail após a confirmação do pagamento. Imprima em casa quantas vezes quiser. Não é livro físico.",
     metaDescription:
-      "Um robozinho explorando o espaço: 50 desenhos para colorir de nave espacial, Lua, planetas e amigos alienígenas. PDF A4 para imprimir, de 4 a 7 anos.",
-    pages: pagesOf("robozinho-espaco", [
+      "Uma viagem divertida pelo espaço: 50 desenhos para colorir de nave espacial, Lua, planetas e amigos alienígenas. PDF A4 para imprimir, de 4 a 7 anos.",
+    pages: pagesOf("aventura-no-espaco", [
       "Robozinho acenando montado em um foguete, entre planetas e estrelas",
       "Robozinho passeando no espaço em cima de uma baleia, com estrelas e planetas em volta",
       "Robozinho pousando na Lua de paraquedas, ao lado de um foguete",
@@ -349,9 +349,9 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     itemSlugs: LIVROS_NOVOS,
     image: "/images/vendas/kit-livros-novos",
     paraQuem: "Para quem quer bastante desenho de\u00a0uma\u00a0vez",
-    body: `Capi na escola e na vila em miniatura, monstrinhos, vaquinha, dino, gatinho pão, oceano, dragãozinho e robozinho. Os ${NOVOS} livros novos juntos.`,
+    body: `Capi na escola e na vila em miniatura, monstrinhos, vaquinha, dino, gatinho pão, oceano, dragãozinho e aventura no espaço. Os ${NOVOS} livros novos juntos.`,
     metaDescription:
-      `Os ${NOVOS} livros novos de colorir juntos: Capi, monstrinhos, vaquinha, dino, gatinho, oceano, dragãozinho e robozinho. ${NOVOS * LIVRO.units} desenhos em PDF A4.`,
+      `Os ${NOVOS} livros novos de colorir juntos: Capi, monstrinhos, vaquinha, dino, gatinho, oceano, dragãozinho e aventura no espaço. ${NOVOS * LIVRO.units} desenhos em PDF A4.`,
   },
   {
     slug: "kit-historinhas",

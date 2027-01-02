@@ -126,7 +126,7 @@ it("recusa o que está fora das listas, corpo grande, outro site e robô", async
   assert.deepEqual(db.rows(), []);
   assert.ok(OFERTAS.has("volta-as-aulas-capi") && OFERTAS.has("kit-personagens"));
   for (const slug of ["kit-capi", "kit-lote", "kit-dino", "kit-historinhas", "kit-livros-novos", "biblioteca-expandida"]) assert.ok(OFERTAS.has(slug), slug);
-  assert.ok(!OFERTAS.has("robozinho-espaco"));
+  assert.ok(!OFERTAS.has("aventura-no-espaco"));
 });
 
 it("sem a base, ou com erro nela, o site continua normal", async () => {

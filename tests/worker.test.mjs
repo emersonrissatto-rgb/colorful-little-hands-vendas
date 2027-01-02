@@ -20,6 +20,8 @@ it("endereço único com 301 em um salto", async () => {
     [`${NEW.replace("https", "http")}/capivara`, `${NEW}/capivara`],
     [`${NEW}/abc.html`, `${NEW}/abc`],
     [`${NEW}/ABC`, `${NEW}/abc`],
+    [`${NEW}/robozinho-espaco?utm_source=kwai&utm_medium=video`, `${NEW}/aventura-no-espaco?utm_source=kwai&utm_medium=video`],
+    [`http://${OLD}/Robozinho-Espaco.html?utm_source=x`, `${NEW}/aventura-no-espaco?utm_source=x`],
     [`${NEW}/index.html`, `${NEW}/`],
     [`${NEW}//outro.site/`, `${NEW}//outro.site/`],
   ]) {
