@@ -125,7 +125,7 @@ it("recusa o que está fora das listas, corpo grande, outro site e robô", async
     assert.equal((await send(db, body, options)).status, status, name);
   assert.deepEqual(db.rows(), []);
   assert.ok(OFERTAS.has("volta-as-aulas-capi") && OFERTAS.has("kit-personagens"));
-  for (const slug of ["kit-capi", "kit-lote", "kit-dino", "kit-historinhas", "kit-livros-novos", "biblioteca-expandida"]) assert.ok(OFERTAS.has(slug), slug);
+  for (const slug of ["kit-capi", "kit-lote", "kit-dino", "kit-historinhas", "kit-livros-novos", "biblioteca-expandida", "kit-primeiras-palavras"]) assert.ok(OFERTAS.has(slug), slug);
   assert.ok(!OFERTAS.has("aventura-no-espaco"));
 });
 

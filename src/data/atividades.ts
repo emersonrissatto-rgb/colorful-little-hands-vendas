@@ -41,7 +41,7 @@ export const ACTIVITY_KITS_DATA: ActivityKitInput[] = [
     slug: "kit-primeiras-palavras",
     title: "Primeiras palavras com a Capi",
     priceCents: 2490,
-    checkoutUrl: "",
+    checkoutUrl: "https://pay.kiwify.com.br/6RabIR9",
     publicado: true,
     ages: [5, 7],
     units: 100,
