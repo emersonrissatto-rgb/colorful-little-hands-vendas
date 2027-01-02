@@ -350,8 +350,8 @@ function Sheet({ page }: { page: Page }) {
   );
 }
 
-/** Folhas por fileira no computador: 4, 5, ou 7 na tela larga. */
-const sheetCols = (count: number) => (count === 7 ? 7 : count <= 4 || count === 8 ? 4 : 5);
+/** Folhas por fileira no computador: 4, 5, ou 7 na tela larga. 12 fecha em 4+4+4, sem sobrar duas órfãs. */
+const sheetCols = (count: number) => (count === 7 ? 7 : count <= 4 || count === 8 || count === 12 ? 4 : 5);
 
 /** Folhas reais em fila: rolagem lateral no celular, grade no computador. */
 export function Sheets({ pages, label }: { pages: Page[]; label: string }) {
