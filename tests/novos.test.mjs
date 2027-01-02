@@ -44,6 +44,8 @@ const ON_SALE = {
   "kit-capi": "RqxPiab",
   "kit-lote": "vH6zegs",
   "kit-dino": "MHINQUm",
+  "kit-historinhas": "4NVuHs0",
+  "kit-livros-novos": "EeSZ4qf",
 };
 
 describe("livros novos", { concurrency: true }, () => {
@@ -119,9 +121,10 @@ describe("livros novos", { concurrency: true }, () => {
     assert.ok(page.html.includes("https://pay.kiwify.com.br/TesteDino?split=1"));
     assert.match(JSON.stringify(page.jsonLd), /"price":"12.90".*InStock/);
     assert.equal(page.product["product:retailer_item_id"], "TesteDino");
-    assert.equal(page.html.match(/id="checkout-em-breve"/g).length, 1, "os vizinhos em breve continuam explicados");
-    assert.doesNotMatch(JSON.stringify(pages["kit-livros-novos"].jsonLd), /"Offer"/);
-    assert.match(pages["kit-livros-novos"].html, /aria-label="Em breve: Kit Livros Novos"/);
+    assert.ok(!page.html.includes("checkout-em-breve"), "sem vizinho em breve, sem aviso");
+    assert.equal(pages["dragaozinho-gentil"].html.match(/id="checkout-em-breve"/g).length, 1, "o Robozinho vizinho, em breve, continua explicado");
+    assert.doesNotMatch(JSON.stringify(pages["biblioteca-expandida"].jsonLd), /"Offer"/);
+    assert.match(pages["biblioteca-expandida"].html, /aria-label="Em breve: Biblioteca Completa Expandida"/);
     // A biblioteca de hoje deixa de ter todos os livros à venda, e o site para de dizer isso.
     assert.doesNotMatch(text(pages["biblioteca-completa"].html), /Todos os livros da/);
   });
