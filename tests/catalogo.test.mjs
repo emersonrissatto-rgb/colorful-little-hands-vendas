@@ -79,7 +79,7 @@ describe("catálogo de hoje", { concurrency: true }, () => {
       if (!["kwai", "ler"].includes(path)) for (const offer of catalog.OFFERS) assert.ok(links.has(`/${offer.slug}`), `${path} não leva a ${offer.slug}`);
       for (const link of links) {
         const [target, hash] = link.split("#");
-        if (/^https?:/.test(link)) continue;
+        if (/^(https?|mailto):/.test(link)) continue;
         const to = target === "" ? page : pages[target.slice(1) || "home"];
         assert.ok(to, `${path}: ${link} não existe`);
         if (hash) assert.ok(to.html.includes(`id="${hash}"`), `${path}: ${link} sem destino`);

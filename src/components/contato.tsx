@@ -1,3 +1,4 @@
+import { Mail } from "lucide-react";
 import { CONTATO, INSTAGRAM, OUTROS_CONTATOS, REDES } from "../data/contatos";
 import SocialIcon from "./SocialIcon";
 
@@ -62,11 +63,18 @@ export function ContactHelp({ page = false }: { page?: boolean }) {
             </a>
           )}
           {email && (
-            <a href={`mailto:${email}`} className="clh-btn clh-btn-secondary">
-              {email}
+            <a href={`mailto:${email}`} className="clh-btn clh-btn-secondary" aria-label={`Mandar e-mail para ${email}`}>
+              <Mail size={22} aria-hidden />
+              {CONTATO.emailLabel}
             </a>
           )}
         </div>
+        {/* Escrito também, para copiar: nem todo celular abre um programa de e-mail. */}
+        {email && (
+          <p className="clh-contact-email">
+            E-mail: <strong>{email}</strong>
+          </p>
+        )}
         <p className="clh-note">{CONTATO.note}</p>
       </div>
     </section>

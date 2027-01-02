@@ -8,6 +8,7 @@ const site = await server.ssrLoadModule("/src/entry-server.tsx");
 const { OUTROS_CONTATOS } = await server.ssrLoadModule("/src/data/contatos.ts");
 await server.close();
 
+const EMAIL = "contato@emersonrdsgn.com.br";
 const pages = site.renderPages();
 const REDES = [
   "https://www.instagram.com/colorfullittlehandsbr/",
@@ -46,7 +47,16 @@ it("o Google recebe as 5 redes na organização", () => {
   assert.deepEqual(organization.sameAs, REDES);
 });
 
-it("nada pessoal: sem e-mail, telefone ou WhatsApp enquanto os campos estão vazios", () => {
-  assert.deepEqual(OUTROS_CONTATOS, { email: "", whatsapp: "" });
-  for (const { path, html, jsonLd } of pages) assert.doesNotMatch(html + JSON.stringify(jsonLd), /mailto:|tel:|wa\.me|@rissatto/i, path);
+it("o e-mail da marca está no rodapé de toda página, na home, em /contato e na política", () => {
+  const link = `href="mailto:${EMAIL}"`;
+  for (const { path, html } of pages) assert.ok(html.slice(html.indexOf("<footer")).includes(link), path);
+  for (const path of ["", "contato", "privacidade"]) {
+    const { html } = page(path);
+    assert.ok(html.slice(html.indexOf("<main"), html.indexOf("<footer")).includes(link), path);
+  }
+});
+
+it("nada pessoal: só o e-mail da marca, sem telefone nem WhatsApp", () => {
+  assert.deepEqual(OUTROS_CONTATOS, { email: EMAIL, whatsapp: "" });
+  for (const { path, html, jsonLd } of pages) assert.doesNotMatch(html + JSON.stringify(jsonLd), /mailto:(?!contato@emersonrdsgn\.com\.br")|tel:|wa\.me|@rissatto/i, path);
 });

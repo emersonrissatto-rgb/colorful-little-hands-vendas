@@ -103,7 +103,9 @@ export default function Privacy() {
           <li>retirar um aceite que você deu, ou saber o que acontece se não aceitar.</li>
         </ul>
         <p>
-          {PRIVACY_CONTACT.intro} <a href={PRIVACY_CONTACT.href}>{PRIVACY_CONTACT.label}</a>. Não envie documentos nem
+          Para fazer um pedido, escreva para{" "}
+          <a href={`mailto:${PRIVACY_CONTACT.email}`}>{PRIVACY_CONTACT.email}</a> ou mande uma mensagem direta no
+          Instagram para <a href={PRIVACY_CONTACT.instagram.href}>{PRIVACY_CONTACT.instagram.label}</a>. Não envie documentos nem
           dados de pagamento pela&nbsp;mensagem.
         </p>
         <p>

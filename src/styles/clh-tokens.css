@@ -718,6 +718,7 @@
 
 /* Fale com a gente */
 .clh-cases { display: grid; gap: 1.5rem 2.5rem; margin-top: 2rem; }
+.clh-contact-email { margin-top: 1rem; overflow-wrap: anywhere; }
 .clh-cases ~ .clh-note { margin-top: 0.75rem; }
 .clh-cases li { padding-top: 1.25rem; border-top: 2px solid var(--clh-purple-border); }
 .clh-cases h2, .clh-cases h3 { font-family: var(--clh-font-display); font-size: var(--clh-type-h3); font-weight: 700; line-height: 1.2; }

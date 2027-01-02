@@ -1,15 +1,12 @@
-import { INSTAGRAM } from "./contatos";
+import { INSTAGRAM, OUTROS_CONTATOS } from "./contatos";
 
 /**
- * Contato público para pedidos de privacidade (LGPD). Nunca e-mail pessoal.
- * Para trocar por um e-mail, mude só estas três linhas:
- * intro: "Para fazer um pedido, escreva para", label: "contato@dominio",
- * href: "mailto:contato@dominio"
+ * Contato público para pedidos de privacidade (LGPD): o e-mail da marca e, como
+ * segunda opção, o Instagram. Os dois vêm de contatos.ts. Nunca e-mail pessoal.
  */
 export const PRIVACY_CONTACT = {
-  intro: "Para fazer um pedido, mande uma mensagem direta no Instagram para",
-  label: INSTAGRAM.label,
-  href: INSTAGRAM.href,
+  email: OUTROS_CONTATOS.email,
+  instagram: INSTAGRAM,
 };
 
 export const PRIVACY_META = {
@@ -17,6 +14,6 @@ export const PRIVACY_META = {
   description:
     "Quais dados o site da Colorful Little Hands usa, para quê, com quem são compartilhados e como mudar sua escolha de cookies ou pedir a exclusão.",
   path: "privacidade",
-  updatedIso: "2027-01-01",
-  updatedLabel: "1º de janeiro de 2027",
+  updatedIso: "2027-01-02",
+  updatedLabel: "2 de janeiro de 2027",
 };
