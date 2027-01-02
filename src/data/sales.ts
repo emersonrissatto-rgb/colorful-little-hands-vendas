@@ -22,7 +22,7 @@ import {
   type Book,
   type Offer,
 } from "./catalog";
-import { ACTIVITY_KITS, COLLECTION_TEXT, EXPANDIDA, GROUP_PAGES, NEW_ITEMS, isOnSale, itemsOfGroup, itemsOfKit, unitsText, type ActivityKit, type NewItem, type NewOffer } from "./lancamentos";
+import { ACTIVITY_KITS, COLLECTION_TEXT, EXPANDIDA, GROUP_PAGES, NEW_ITEMS, isOnSale, itemsOfGroup, itemsOfKit, notSoldAlone, onlyInKit, unitsText, type ActivityKit, type NewItem, type NewOffer } from "./lancamentos";
 
 export interface SalesFaq {
   question: string;
@@ -292,6 +292,22 @@ export function newOfferFaqs(offer: NewOffer): SalesFaq[] {
     question: "Posso testar os desenhos antes?",
     answer: `Pode: a amostra grátis tem 10 desenhos ${sampleFrom}, que já estão à venda. Ela não traz páginas dos lançamentos, mas mostra como um PDF nosso sai na sua impressora.`,
   };
-  if (isOnSale(offer)) return [FAQ.digital, FAQ.receive, FAQ.reprint, FAQ.printer, age, sample, FAQ.refund];
-  return [WHEN_FAQ, FAQ.digital, FAQ.reprint, FAQ.printer, age, sample];
+  const extra = offer.kind === "new-kit" ? notSoldAlone(offer) : [];
+  const sum: SalesFaq[] = extra.length
+    ? [
+        {
+          question: "Todos os títulos entram na soma dos avulsos?",
+          answer: `Não. A soma conta só os títulos vendidos avulsos. ${listOf(extra)} ${extra.length > 1 ? "vêm" : "vem"} junto, mas ainda não ${extra.length > 1 ? "são vendidos avulsos" : "é vendido avulso"}.`,
+        },
+      ]
+    : [];
+  if (isOnSale(offer)) return [...sum, FAQ.digital, FAQ.receive, FAQ.reprint, FAQ.printer, age, sample, FAQ.refund];
+  const home = onlyInKit(offer);
+  const where: SalesFaq = home
+    ? {
+        question: "Onde encontro este título?",
+        answer: `${offer.title} já está disponível dentro do ${home.title}, com ${unitsText(home)}, por ${brl(home.priceCents)}. Ainda não é vendido avulso.`,
+      }
+    : WHEN_FAQ;
+  return [where, FAQ.digital, FAQ.reprint, FAQ.printer, age, sample];
 }

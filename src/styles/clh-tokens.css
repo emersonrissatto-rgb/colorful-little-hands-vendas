@@ -584,6 +584,7 @@
 .clh-pack-art { align-self: center; }
 .clh-pack-art .clh-square { border-radius: var(--clh-radius-sm); }
 .clh-page .clh-pack h3 { font-size: 1.25rem; }
+.clh-price .clh-price-extra { flex-basis: 100%; font-size: 0.9375rem; line-height: 1.4; }
 .clh-pack h3 a:hover { text-decoration: underline; text-decoration-color: var(--clh-amber); text-underline-offset: 0.2em; }
 .clh-pack-text p { font-size: 0.9375rem; line-height: 1.4; color: var(--clh-ink-soft); }
 .clh-pack .clh-badge { grid-column: 1 / -1; margin-bottom: 0; padding: 0.125rem 0.625rem; font-size: 0.875rem; font-weight: 800; background-color: var(--clh-purple-tint); color: var(--clh-purple); }
@@ -597,7 +598,7 @@
 .clh-pack-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; }
 .clh-pack-buy .clh-btn { flex: 1 1 auto; min-height: 3rem; gap: 0.375rem; padding-inline: 0.5rem; font-size: 1rem; }
 .clh-pack-more { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
-.clh-pack-main .clh-pack-text p, .clh-pack-main .clh-price > p:first-child { color: var(--clh-purple-tint); }
+.clh-pack-main .clh-pack-text p, .clh-pack-main .clh-price > p:first-child:not(.clh-price-kit) { color: var(--clh-purple-tint); }
 .clh-pack-main .clh-badge, .clh-pack-main .clh-saving { background-color: var(--clh-white); }
 .clh-pack-main .clh-pack-more { color: var(--clh-white); }
 

@@ -51,7 +51,7 @@ export const itemsOfGroup = (group: Group): NewItem[] => NEW_ITEMS.filter((item)
 function contentText(books: { units: number }[], stories: { units: number }[]): string {
   const total = (items: { units: number }[]) => items.reduce((sum, item) => sum + item.units, 0);
   const parts: string[] = [];
-  if (books.length) parts.push(`${books.length} ${books.length === 1 ? "livro" : "livros"} (${total(books)}${NBSP}desenhos)`);
+  if (books.length) parts.push(`${books.length}${NBSP}${books.length === 1 ? "livro" : "livros"} (${total(books)}${NBSP}desenhos)`);
   if (stories.length)
     parts.push(`${stories.length}${NBSP}${stories.length === 1 ? "historinha" : "historinhas"} (${total(stories)}${NBSP}páginas)`);
   return listOf(parts);
@@ -117,8 +117,19 @@ export function unitsText(offer: NewOffer): string {
 /** Tudo o que vem no kit, na ordem da página. */
 export const itemsOfKit = (kit: NewKit): (Book | NewItem)[] => [...kit.current, ...kit.books, ...kit.stories];
 
-/** Soma real dos avulsos, em centavos. */
-export const newSinglesCents = (kit: NewKit): number => itemsOfKit(kit).reduce((sum, item) => sum + item.priceCents, 0);
+/** Soma real dos avulsos, em centavos. Só entra o que tem venda avulsa. */
+export const newSinglesCents = (kit: NewKit): number =>
+  itemsOfKit(kit).reduce((sum, item) => sum + (isOnSale(item) ? item.priceCents : 0), 0);
+
+/** O que vem no kit e não é vendido avulso: fica fora da soma até ter link de compra. */
+export const notSoldAlone = (kit: NewKit): string[] => itemsOfKit(kit).filter((item) => !isOnSale(item)).map((item) => item.title);
+
+/** O menor kit à venda que traz um produto sem venda avulsa. */
+export const onlyInKit = (offer: NewOffer): NewKit | undefined =>
+  offer.kind === "new" && !isOnSale(offer) ? kitsWith(offer.slug).find(isOnSale) : undefined;
+
+/** "Em breve" de verdade: sem link próprio e sem kit à venda que o traga. */
+export const isSoon = (offer: NewOffer): boolean => !isOnSale(offer) && !onlyInKit(offer);
 
 /** Kits novos que trazem o produto, do menor para o maior. */
 export const kitsWith = (slug: string): NewKit[] =>

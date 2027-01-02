@@ -5,13 +5,13 @@ import SiteLink from "../components/SiteLink";
 import { ExpandidaLink, NewGrid, NewKitCards, SoonNote } from "../components/novos";
 import { MobileBar, PackCard, SampleLink } from "../components/shop";
 import { BIBLIOTECA, PACKS } from "../data/catalog";
-import { isOnSale, itemsOfGroup, type GroupPage as Group } from "../data/lancamentos";
+import { isSoon, itemsOfGroup, type GroupPage as Group } from "../data/lancamentos";
 import "../styles/clh-tokens.css";
 
 /** /livros e /historinhas: a grade, os kits e os pacotes dos primeiros livros. */
 export default function GroupPage({ page }: { page: Group }) {
   const items = itemsOfGroup(page.slug);
-  const soon = [...items, ...page.kits].some((offer) => !isOnSale(offer));
+  const soon = [...items, ...page.kits].some(isSoon);
   return (
     <div className="clh-page">
       <a href="#conteudo" className="clh-skip">
