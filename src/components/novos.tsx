@@ -1,11 +1,13 @@
 /** Cartões, preço e botões dos livros novos (src/data/novos.ts). */
 import { Clock } from "lucide-react";
-import { BIBLIOTECA, brl, countByLine, type Book } from "../data/catalog";
+import { BIBLIOTECA, brl, countByLine, listOf, type Book } from "../data/catalog";
 import {
   EXPANDIDA,
   expandidaLinkText,
   isOnSale,
   newSinglesCents,
+  notSoldAlone,
+  onlyInKit,
   unitsText,
   type ActivityKit,
   type NewItem,
@@ -57,9 +59,11 @@ export function BuyOrSoon({ offer, label, variant }: { offer: NewOffer; label: s
 /** Kit: soma real dos livros avulsos riscada, preço e economia. Livro: só o preço. */
 export function NewPrice({ offer }: { offer: NewOffer }) {
   const singles = offer.kind === "new-kit" ? newSinglesCents(offer) : 0;
+  const saves = singles > offer.priceCents;
+  const extra = offer.kind === "new-kit" && saves ? notSoldAlone(offer) : [];
   return (
     <div className="clh-price">
-      {offer.kind === "new-kit" && (
+      {saves && (
         <p>
           Soma dos livros avulsos: <s>{brl(singles)}</s>
         </p>
@@ -68,7 +72,12 @@ export function NewPrice({ offer }: { offer: NewOffer }) {
         {offer.kind === "new-kit" && (offer === EXPANDIDA ? "Juntos: " : "No\u00a0kit: ")}
         <strong>{brl(offer.priceCents)}</strong>
       </p>
-      {offer.kind === "new-kit" && <p className="clh-saving">Economia de {brl(singles - offer.priceCents)}</p>}
+      {saves && <p className="clh-saving">Economia de {brl(singles - offer.priceCents)}</p>}
+      {extra.length > 0 && (
+        <p className="clh-price-extra">
+          {listOf(extra)} {extra.length > 1 ? "vêm" : "vem"} junto {offer === EXPANDIDA ? "na biblioteca" : "no kit"}, sem entrar na{"\u00a0"}soma.
+        </p>
+      )}
     </div>
   );
 }
@@ -88,8 +97,19 @@ function NewCard({ item, level }: { item: NewItem; level: 3 | 4 }) {
         <p>{unitsText(item)}</p>
       </div>
       <div className="clh-card-buy">
-        <strong>{brl(item.priceCents)}</strong>
-        <BuyOrSoon offer={item} label="Comprar" variant="secondary" />
+        {onlyInKit(item) ? (
+          <>
+            <strong>Só em kit</strong>
+            <SiteLink href={`/${item.slug}`} className="clh-btn clh-btn-secondary" aria-label={`Ver em qual kit vem: ${item.title}`}>
+              Ver o kit
+            </SiteLink>
+          </>
+        ) : (
+          <>
+            <strong>{brl(item.priceCents)}</strong>
+            <BuyOrSoon offer={item} label="Comprar" variant="secondary" />
+          </>
+        )}
         {/* Sempre um link embaixo: mantém preço e botão alinhados entre cartões à venda e em breve. */}
         {isOnSale(item) ? (
           <SiteLink href={`/${item.slug}`} className="clh-card-sample" aria-label={`Ver ${item.group === "livros" ? "o livro" : "a historinha"}: ${item.title}`}>

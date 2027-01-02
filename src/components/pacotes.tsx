@@ -15,7 +15,7 @@ import {
   HOME_KITS,
   isOnSale,
   itemsOfGroup,
-  kitsWith,
+  onlyInKit,
   unitsText,
   type AnyKit,
   type NewKit,
@@ -162,8 +162,8 @@ export function NewShelves() {
         const items = itemsOfGroup(page.slug);
         const title = `${page.slug}-novos-titulo`;
         // Avulso em breve, mas dentro de um kit à venda.
-        const onlyInKit = items.flatMap((item) => {
-          const kit = isOnSale(item) ? undefined : kitsWith(item.slug).find(isOnSale);
+        const kitNotes = items.flatMap((item) => {
+          const kit = onlyInKit(item);
           return kit ? [`${item.title} vem só em pacotes, como o ${kit.title.replace(/ /g, NBSP)}`] : [];
         });
         return (
@@ -183,7 +183,7 @@ export function NewShelves() {
                 </li>
               ))}
             </ul>
-            {onlyInKit.length > 0 && <p className="clh-note">Por enquanto, {listOf(onlyInKit)}.</p>}
+            {kitNotes.length > 0 && <p className="clh-note">Por enquanto, {listOf(kitNotes)}.</p>}
           </section>
         );
       })}

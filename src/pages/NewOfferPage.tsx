@@ -10,9 +10,11 @@ import {
   EXPANDIDA,
   groupPageOf,
   isOnSale,
+  isSoon,
   itemsOfGroup,
   itemsOfKit,
   kitsWith,
+  onlyInKit,
   unitsText,
   type ActivityKit,
   type NewKit,
@@ -102,6 +104,8 @@ function ActivityContent({ kit }: { kit: ActivityKit }) {
 /** Página de um livro novo, de uma historinha ou de um kit novo. */
 export default function NewOfferPage({ offer }: { offer: NewOffer }) {
   const onSale = isOnSale(offer);
+  /** Sem venda avulsa, mas dentro de um kit à venda: a página leva ao kit. */
+  const home = onlyInKit(offer);
   const group = offer.kind === "new" ? groupPageOf(offer) : undefined;
   const kits = offer.kind === "new" ? kitsWith(offer.slug) : [];
   const siblings = offer.kind === "new" ? itemsOfGroup(offer.group).filter((item) => item !== offer) : [];
@@ -116,7 +120,7 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
   ];
   // Página já à venda que ainda mostra vizinho em breve precisa da explicação.
   // Ela vai uma vez só, na primeira seção que tem algum.
-  const hasSoon = (items: NewOffer[]) => onSale && items.some((item) => !isOnSale(item));
+  const hasSoon = (items: NewOffer[]) => (onSale || home !== undefined) && items.some(isSoon);
   const noteInContent = offer.kind === "new-kit" && hasSoon([...offer.books, ...offer.stories]);
   const noteInKits = hasSoon(kits);
   const noteInOthers = !noteInKits && hasSoon(others);
@@ -161,12 +165,26 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
                   </li>
                 ))}
               </ul>
-              <NewPrice offer={offer} />
+              {!home && <NewPrice offer={offer} />}
               <div className="clh-actions">
-                <BuyOrSoon offer={offer} label={offer.kind === "new" ? "Comprar" : offer.kind === "activities" ? "Comprar o kit" : "Comprar o kit completo"} variant="amber" />
-                <SampleLink href="/amostra-gratis" label="Quero a amostra grátis" variant={onSale ? "ghost" : "amber"} />
+                {home ? (
+                  <SiteLink href={`/${home.slug}`} className="clh-btn clh-btn-amber">
+                    Ver o {home.name}
+                  </SiteLink>
+                ) : (
+                  <BuyOrSoon offer={offer} label={offer.kind === "new" ? "Comprar" : offer.kind === "activities" ? "Comprar o kit" : "Comprar o kit completo"} variant="amber" />
+                )}
+                <SampleLink href="/amostra-gratis" label="Quero a amostra grátis" variant={onSale || home ? "ghost" : "amber"} />
               </div>
-              {onSale ? <p className="clh-note">{SALES.offerNote}</p> : <SoonNote />}
+              {home ? (
+                <p className="clh-note">
+                  Já disponível dentro do {home.name}: {unitsText(home)} por {brl(home.priceCents)}. Ainda não é vendido{"\u00a0"}avulso.
+                </p>
+              ) : onSale ? (
+                <p className="clh-note">{SALES.offerNote}</p>
+              ) : (
+                <SoonNote />
+              )}
             </div>
             <div className="clh-hero-art">
               {offer.kind === "new" ? (
@@ -247,8 +265,8 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
           </>
         ) : (
           <>
-            <SiteLink href="/#livros" className="clh-btn clh-btn-secondary">
-              Já à venda
+            <SiteLink href={home ? `/${home.slug}` : "/#livros"} className="clh-btn clh-btn-secondary">
+              {home ? "Ver o kit" : "Já à venda"}
             </SiteLink>
             <SampleLink href="/amostra-gratis" label="Amostra grátis" variant="primary" />
           </>

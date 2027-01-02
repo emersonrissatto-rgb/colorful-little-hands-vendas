@@ -59,12 +59,12 @@ describe("livros novos", { concurrency: true }, () => {
     assert.equal(news.itemsOfGroup("historinhas").length, 6);
     for (const item of news.NEW_ITEMS) assert.deepEqual([item.priceCents, item.units], item.group === "livros" ? [1290, 50] : [990, 15], item.slug);
     assert.deepEqual(Object.fromEntries(news.NEW_KITS.map((kit) => [kit.slug, [kit.itemSlugs.length, news.newSinglesCents(kit), kit.priceCents]])), {
-      "kit-livros-novos": [9, 11610, 4990],
+      "kit-livros-novos": [9, 10320, 4990],
       "kit-historinhas": [6, 5940, 2990],
       "kit-capi": [3, 3570, 1990],
       "kit-lote": [2, 2280, 1490],
       "kit-dino": [2, 2280, 1490],
-      "biblioteca-expandida": [22, 26580, 7990],
+      "biblioteca-expandida": [22, 25290, 7990],
     });
   });
 
@@ -85,7 +85,7 @@ describe("livros novos", { concurrency: true }, () => {
     const { pages, news } = await load();
     const soon = news.NEW_OFFERS.filter((offer) => !ON_SALE[offer.slug]);
     assert.equal(soon.length, 22 - Object.keys(ON_SALE).length);
-    for (const offer of soon) {
+    for (const offer of soon.filter((item) => item.slug !== "robozinho-espaco")) {
       const page = pages[offer.slug];
       const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
       assert.match(hero, /href="#checkout-em-breve" role="link" aria-disabled="true"/, offer.slug);
@@ -94,6 +94,26 @@ describe("livros novos", { concurrency: true }, () => {
       assert.equal(page.product, undefined, offer.slug);
       assert.doesNotMatch(JSON.stringify(page.jsonLd), /"Offer"|InStock|"price"|"Product"/, offer.slug);
     }
+  });
+
+  it("Robozinho, sem venda avulsa: leva ao kit e fica fora da soma até ter link", async () => {
+    const [now, later] = await Promise.all([load(), load([sell("robozinho-espaco", "TesteRobo")])]);
+    const { html, jsonLd } = now.pages["robozinho-espaco"];
+    const hero = html.slice(html.indexOf("clh-hero "), html.indexOf("</section>"));
+    assert.match(text(hero), /Ver o Kit Livros Novos.*Já disponível dentro do Kit Livros Novos: 9 livros \(450 desenhos\) por R\$ 49,90\. Ainda não é vendido avulso/);
+    assert.ok(hero.includes('href="/kit-livros-novos"') && !hero.includes("Em breve") && !text(hero).includes("12,90"));
+    assert.doesNotMatch(JSON.stringify(jsonLd), /"Offer"/);
+    for (const [slug, sum, saving, where] of [["kit-livros-novos", "103,20", "53,30", "no kit"], ["biblioteca-expandida", "252,90", "173,00", "na biblioteca"]])
+      for (const path of [slug, "home"]) {
+        const page = text(now.pages[path].html);
+        for (const part of [`Soma dos livros avulsos: R$ ${sum}`, `Economia de R$ ${saving}`, `Robozinho no Espaço vem junto ${where}, sem entrar na soma.`]) assert.ok(page.includes(part), `${path}: ${part}`);
+      }
+    for (const page of Object.values(now.pages)) assert.doesNotMatch(text(page.html) + JSON.stringify(page.jsonLd), /116,10|265,80|66,20|185,90/, page.path);
+
+    // Ganhou link: volta à soma e o aviso some, sem mexer em mais nada.
+    assert.match(text(later.pages["kit-livros-novos"].html), /R\$ 116,10.*Economia de R\$ 66,20/);
+    for (const page of Object.values(later.pages)) assert.doesNotMatch(text(page.html), /sem entrar na soma|Ainda não é vendido avulso/, page.path);
+    assert.ok(later.pages["robozinho-espaco"].html.includes("TesteRobo?split=1"));
   });
 
   it("à venda: link próprio, oferta no Google e Comprar também nos cartões; o resto continua em breve", async () => {
@@ -125,7 +145,10 @@ describe("livros novos", { concurrency: true }, () => {
     assert.match(JSON.stringify(page.jsonLd), /"price":"12.90".*InStock/);
     assert.equal(page.product["product:retailer_item_id"], "TesteDino");
     assert.ok(!page.html.includes("checkout-em-breve"), "sem vizinho em breve, sem aviso");
-    assert.equal(pages["dragaozinho-gentil"].html.match(/id="checkout-em-breve"/g).length, 1, "o Robozinho vizinho, em breve, continua explicado");
+    for (const slug of ["dragaozinho-gentil", "livros", "kit-livros-novos"]) {
+      assert.ok(text(pages[slug].html).includes("Só em kit"), slug);
+      assert.ok(!pages[slug].html.includes("checkout-em-breve"), `${slug}: o Robozinho vem em kit, não está "Em breve"`);
+    }
     assert.doesNotMatch(JSON.stringify(pages["biblioteca-expandida"].jsonLd), /"Offer"/);
     assert.match(pages["biblioteca-expandida"].html, /aria-label="Em breve: Biblioteca Completa Expandida"/);
     // A biblioteca de hoje deixa de ter todos os livros à venda, e o site para de dizer isso.
