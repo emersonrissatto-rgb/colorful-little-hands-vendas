@@ -209,7 +209,7 @@ export const NEW_ITEMS_DATA: NewItemInput[] = [
     slug: "aventura-no-espaco",
     title: "Aventura no Espaço",
     ages: [4, 7],
-    checkoutUrl: "",
+    checkoutUrl: "https://pay.kiwify.com.br/zbqT3zU",
     publicado: true,
     cover: "/images/vendas/capa-aventura-no-espaco",
     coverShows: "um robozinho acenando na Lua ao lado de um foguete, com planetas ao fundo",

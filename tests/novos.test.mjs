@@ -50,6 +50,7 @@ const ON_SALE = {
   "kit-livros-novos": "EeSZ4qf",
   "biblioteca-expandida": "74azNRD",
   "kit-primeiras-palavras": "6RabIR9",
+  "aventura-no-espaco": "zbqT3zU",
 };
 
 describe("livros novos", { concurrency: true }, () => {
@@ -60,12 +61,12 @@ describe("livros novos", { concurrency: true }, () => {
     assert.equal(news.itemsOfGroup("historinhas").length, 6);
     for (const item of news.NEW_ITEMS) assert.deepEqual([item.priceCents, item.units], item.group === "livros" ? [1290, 50] : [990, 15], item.slug);
     assert.deepEqual(Object.fromEntries(news.NEW_KITS.map((kit) => [kit.slug, [kit.itemSlugs.length, news.newSinglesCents(kit), kit.priceCents]])), {
-      "kit-livros-novos": [9, 10320, 4990],
+      "kit-livros-novos": [9, 11610, 4990],
       "kit-historinhas": [6, 5940, 2990],
       "kit-capi": [3, 3570, 1990],
       "kit-lote": [2, 2280, 1490],
       "kit-dino": [2, 2280, 1490],
-      "biblioteca-expandida": [22, 25290, 7990],
+      "biblioteca-expandida": [22, 26580, 7990],
     });
   });
 
@@ -83,8 +84,8 @@ describe("livros novos", { concurrency: true }, () => {
   });
 
   it("em breve: sem link da Kiwify próprio, sem oferta no Google e com a amostra ao lado", async () => {
-    // Hoje nada está em breve (Aventura no Espaço vem em kit): tira o link de um livro e de um kit.
-    const { pages, news } = await load(["dino-bebe", "kit-dino", "kit-livros-novos"].map(unsell));
+    // Hoje está tudo à venda: tira o link de dois livros e de dois kits.
+    const { pages, news } = await load(["aventura-no-espaco", "dino-bebe", "kit-dino", "kit-livros-novos"].map(unsell));
     const soon = news.NEW_OFFERS.filter((offer) => news.isSoon(offer));
     assert.deepEqual(soon.map((offer) => offer.slug).sort(), ["aventura-no-espaco", "dino-bebe", "kit-dino", "kit-livros-novos"]);
     for (const offer of soon) {
@@ -98,8 +99,8 @@ describe("livros novos", { concurrency: true }, () => {
     }
   });
 
-  it("Aventura no Espaço, sem venda avulsa: leva ao kit e fica fora da soma até ter link", async () => {
-    const [now, later] = await Promise.all([load(), load([sell("aventura-no-espaco", "TesteEspaco")])]);
+  it("livro sem venda avulsa: leva ao kit e fica fora da soma; com link, volta à soma", async () => {
+    const [now, later] = await Promise.all([load([unsell("aventura-no-espaco")]), load()]);
     const { html, jsonLd } = now.pages["aventura-no-espaco"];
     const hero = html.slice(html.indexOf("clh-hero "), html.indexOf("</section>"));
     assert.match(text(hero), /Ver o Kit Livros Novos.*Já disponível dentro do Kit Livros Novos: 9 livros \(450 desenhos\) por R\$ 49,90\. Ainda não é vendido avulso/);
@@ -115,8 +116,10 @@ describe("livros novos", { concurrency: true }, () => {
 
     // Ganhou link: volta à soma e o aviso some, sem mexer em mais nada.
     assert.match(text(later.pages["kit-livros-novos"].html), /R\$ 116,10.*Economia de R\$ 66,20/);
-    for (const page of Object.values(later.pages)) assert.doesNotMatch(text(page.html), /sem entrar na soma|Ainda não é vendido avulso/, page.path);
-    assert.ok(later.pages["aventura-no-espaco"].html.includes("TesteEspaco?split=1"));
+    assert.match(text(later.pages["biblioteca-expandida"].html), /R\$ 265,80.*Economia de R\$ 185,90/);
+    // E hoje está tudo à venda: nenhuma página fala em "Em breve" nem em "Só em kit".
+    for (const page of Object.values(later.pages))
+      assert.doesNotMatch(page.html, /sem entrar na.soma|vendido.avulso\.|Só em kit|vem só em pacotes|em breve/i, page.path);
   });
 
   it("à venda: link próprio, oferta no Google e Comprar também nos cartões; o resto continua em breve", async () => {
@@ -141,7 +144,7 @@ describe("livros novos", { concurrency: true }, () => {
   });
 
   it("com o link, o livro fica à venda sozinho; o kit ainda sem link continua em breve", async () => {
-    const { problems, pages } = await load([sell("dino-bebe", "TesteDino"), unsell("biblioteca-expandida")]);
+    const { problems, pages } = await load([sell("dino-bebe", "TesteDino"), unsell("biblioteca-expandida"), unsell("aventura-no-espaco")]);
     assert.deepEqual(problems, []);
     const page = pages["dino-bebe"];
     assert.ok(page.html.includes("https://pay.kiwify.com.br/TesteDino?split=1"));
@@ -171,7 +174,7 @@ describe("livros novos", { concurrency: true }, () => {
   });
 
   it("a conferência recusa link repetido ou de outro lugar", async () => {
-    const [repeated, other] = await Promise.all([load([sell("dino-bebe", "PvDxxPm")]), load([[/checkoutUrl: ""/, 'checkoutUrl: "https://exemplo.com/x"']])]);
+    const [repeated, other] = await Promise.all([load([sell("dino-bebe", "PvDxxPm")]), load([[/checkoutUrl: "[^"]*"/, 'checkoutUrl: "https://exemplo.com/x"']])]);
     assert.ok(repeated.problems.some((problem) => /checkout repetido/.test(problem)));
     assert.ok(other.problems.some((problem) => /link da Kiwify inválido/.test(problem)));
   });
