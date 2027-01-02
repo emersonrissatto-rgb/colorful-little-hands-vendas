@@ -37,5 +37,6 @@ it("o presente não é produto para o Google e o PDF não está no site", () => 
     for (const item of page.jsonLd.filter((data) => data["@type"] !== "FAQPage"))
       assert.doesNotMatch(JSON.stringify(item), /Caixinha/, page.path);
   const files = readdirSync(join(root, "public"), { recursive: true }).map(String);
-  assert.deepEqual(files.filter((file) => file.endsWith(".pdf")), ["amostra-gratis-10-desenhos.pdf"]);
+  // Só as duas amostras grátis podem ficar em link aberto; PDF pago, nunca.
+  assert.deepEqual(files.filter((file) => file.endsWith(".pdf")).sort(), ["amostra-ferias-sem-tela.pdf", "amostra-gratis-10-desenhos.pdf"]);
 });

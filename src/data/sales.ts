@@ -59,7 +59,7 @@ export const SALES = {
 
   heroTitle: "Desenhos para colorir e imprimir em casa, sem tela e sem\u00a0frustração",
   tagline:
-    `São ${COLLECTION_TEXT} em PDF, com desenhos grandes e traço grosso: ${themesText}. Para crianças de ${ALL_AGES.replace(/ /g, NBSP)}.`,
+    `São ${COLLECTION_TEXT} em PDF para imprimir em minutos nas férias e na rotina em casa, sem tela, com desenhos grandes e traço grosso: ${themesText}. Para crianças de ${ALL_AGES.replace(/ /g, NBSP)}.`,
   heroSampleLabel: "Quero 10 desenhos grátis",
   heroFacts: ["Pix, cartão ou boleto", "PDFs no seu e-mail", "7\u00a0dias de garantia"],
 

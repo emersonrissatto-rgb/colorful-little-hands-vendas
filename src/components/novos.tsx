@@ -190,6 +190,12 @@ export function CompareLibraries({ kit }: { kit: NewKit }) {
         <h2 id="comparar-titulo" className="clh-heading">
           Qual a diferença entre as duas&nbsp;bibliotecas?
         </h2>
+        <p className="clh-lead">
+          A expandida não é só mais desenho solto: são {kit.current.length + kit.books.length} livros e{" "}
+          {kit.stories.length} historinhas organizados por idade e tema, com os mesmos personagens em cada página —
+          Capi, Lote, Dino e Turma Squish. É essa organização, e não a quantidade sozinha, que justifica o preço
+          frente a um pacote genérico de desenhos sem ordem.
+        </p>
         <ul className="clh-compare">
           <li>
             <h3>{BIBLIOTECA.name}</h3>

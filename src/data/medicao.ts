@@ -7,6 +7,7 @@ export const PAGINAS = new Set<string>([
   "",
   "kwai",
   "amostra-gratis",
+  "ferias-sem-tela",
   "privacidade",
   "contato",
   ...(LER_KIT ? ["ler"] : []),
@@ -16,7 +17,7 @@ export const PAGINAS = new Set<string>([
 ]);
 
 /** Páginas com o formulário da amostra. */
-export const PAGINAS_COM_AMOSTRA = new Set(["", "kwai", "amostra-gratis"]);
+export const PAGINAS_COM_AMOSTRA = new Set(["", "kwai", "amostra-gratis", "ferias-sem-tela"]);
 
 /** Código da Kiwify -> endereço da oferta à venda. */
 export const OFERTA_DO_CHECKOUT = new Map<string, string>(

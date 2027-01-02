@@ -29,6 +29,7 @@ import { CONTATO_META, REDES } from "./data/contatos";
 import { PRIVACY_META } from "./data/privacy";
 import { ALL_AGES, HOME_FAQS, SALES, SITE_URL, newOfferFaqs, offerFaqs, type SalesFaq } from "./data/sales";
 import Contact from "./pages/Contact";
+import Ferias from "./pages/Ferias";
 import GroupPage from "./pages/GroupPage";
 import Home from "./pages/Home";
 import Kwai from "./pages/Kwai";
@@ -295,6 +296,16 @@ export const ROUTES: Route[] = [
       "Receba por e-mail 10 desenhos grátis para colorir em PDF A4: letras, formas e colorir por números. Imprima em casa e teste com a criança.",
     image: "images/og/amostra-gratis.jpg",
     imageAlt: "Três páginas da amostra grátis: letra C com capivara, sol sorrindo e leão para colorir por números",
+    jsonLd: [],
+  },
+  {
+    path: "ferias-sem-tela",
+    element: <Ferias />,
+    title: "Férias sem tela: 12 desenhos grátis para imprimir | Colorful Little Hands",
+    description:
+      "Baixe grátis 12 desenhos de férias para colorir em PDF A4: Capi, Dino, Lote e Turma Squish em piquenique, praia, pipa e bicicleta. Imprima em casa, preto e branco.",
+    image: "images/og/amostra-gratis.jpg",
+    imageAlt: "Páginas da amostra Férias sem Tela: Capi de bicicleta, Dino no piquenique e Lote na praia",
     jsonLd: [],
   },
   {
