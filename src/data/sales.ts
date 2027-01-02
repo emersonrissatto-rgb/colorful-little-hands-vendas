@@ -46,11 +46,6 @@ export const ALL_AGES = ageRange([...BOOKS, ...NEW_ITEMS]);
 
 export const SITE_URL = "https://colorfullittlehands.emersonrdsgn.com.br/";
 
-export const INSTAGRAM = {
-  label: "@colorfullittlehandsbr",
-  href: "https://www.instagram.com/colorfullittlehandsbr/",
-};
-
 export const SALES = {
   brandName: "Colorful Little Hands",
 

@@ -13,6 +13,7 @@ Loja da marca: 16 livros de colorir e 6 historinhas em PDF, 7 kits e 2 bibliotec
 | `/kit-primeiras-palavras` | Kit de atividades, um PDF só (`src/data/atividades.ts`) |
 | `/amostra-gratis` | Pedido da amostra |
 | `/kwai` | Para quem vem dos vídeos do Kwai: amostra, Kit Pedagógico, Kit Personagens e um avulso. Fora do Google e do sitemap |
+| `/contato` | Fale com a gente: o que fazer em cada caso e o Direct do Instagram |
 | `/privacidade` | Política de privacidade |
 
 Fonte: código aprovado no PR #1 do repositório `Portfolio` (que permanece
@@ -100,7 +101,7 @@ npx wrangler rollback     # volta para a versão anterior, se precisar
 ```
 
 Publicar sempre a partir da `main`, depois do merge.
-O contato de privacidade fica em `src/data/privacy.ts`.
+Redes e contatos ficam só em `src/data/contatos.ts`.
 
 - `public/_headers`: cabeçalhos de segurança (CSP, bloqueio de iframe) e cache.
   O Web Analytics da Cloudflare, ligado no painel, já está liberado.
@@ -132,6 +133,10 @@ O contato de privacidade fica em `src/data/privacy.ts`.
 - `scripts/gerar-artes.py`: monta as capas do Kit Personagens e da Biblioteca e
   as imagens de `public/images/og/`, com as capas reais
 - `src/components/SampleForm.tsx`: pedido da amostra por e-mail
+- `src/data/contatos.ts`: as 5 redes, o Direct, o reembolso e o texto de "Fale com a
+  gente". Rodapé, home, `/contato`, privacidade e `sameAs` do Google saem daqui.
+  `OUTROS_CONTATOS` guarda e-mail e WhatsApp da marca: vazio, nada aparece
+- `src/components/contato.tsx` e `SocialIcon.tsx`: redes, "Fale com a gente" e ícones
 - `src/pages/Privacy.tsx` e `src/data/privacy.ts`: política, contato e data
 - `src/components/CookieNotice.tsx` e `src/lib/consent.ts`: aviso de cookies
 - `src/pages/NotFound.tsx`: página 404

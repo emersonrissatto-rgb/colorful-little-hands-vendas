@@ -662,6 +662,38 @@
 .clh-cookies a,
 .clh-policy p a { color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
 
+/* Redes sociais */
+.clh-social h2 { font-family: var(--clh-font-display); font-size: 1.125rem; font-weight: 700; line-height: 1.2; }
+.clh-social ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.clh-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-inline: 0.875rem 1rem;
+  border: 2px solid var(--clh-purple-border);
+  border-radius: var(--clh-radius-pill);
+  background-color: var(--clh-white);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--clh-purple);
+}
+.clh-social a:hover { border-color: var(--clh-purple); }
+.clh-social svg, .clh-actions .clh-btn svg { flex: none; }
+.clh-social-discreet ul { gap: 0 1.25rem; margin-top: 0.25rem; }
+.clh-social-discreet a { gap: 0.375rem; padding-inline: 0; border: 0; background: none; font-weight: 600; color: var(--clh-ink-soft); }
+.clh-social-discreet a:hover { color: var(--clh-purple); }
+.clh-social-discreet svg { width: 1.125rem; height: 1.125rem; }
+
+/* Fale com a gente */
+.clh-cases { display: grid; gap: 1.5rem 2.5rem; margin-top: 2rem; }
+.clh-cases ~ .clh-note { margin-top: 0.75rem; }
+.clh-cases li { padding-top: 1.25rem; border-top: 2px solid var(--clh-purple-border); }
+.clh-cases h2, .clh-cases h3 { font-family: var(--clh-font-display); font-size: var(--clh-type-h3); font-weight: 700; line-height: 1.2; }
+.clh-cases p { max-width: 38rem; margin-top: 0.5rem; color: var(--clh-ink-soft); }
+.clh-cases a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 0.25rem; font-weight: 700; color: var(--clh-purple); text-decoration: underline; text-underline-offset: 0.2em; }
+@media (min-width: 960px) { .clh-cases { grid-template-columns: repeat(3, 1fr); } }
+
 /* Aviso de cookies. A altura dele (--clh-cookie-h, do CookieNotice) empurra a
    barra de compra do celular e o fim da página, para nada ficar escondido. */
 .clh-cookies {

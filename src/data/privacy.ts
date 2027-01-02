@@ -1,3 +1,5 @@
+import { INSTAGRAM } from "./contatos";
+
 /**
  * Contato público para pedidos de privacidade (LGPD). Nunca e-mail pessoal.
  * Para trocar por um e-mail, mude só estas três linhas:
@@ -6,8 +8,8 @@
  */
 export const PRIVACY_CONTACT = {
   intro: "Para fazer um pedido, mande uma mensagem direta no Instagram para",
-  label: "@colorfullittlehandsbr",
-  href: "https://www.instagram.com/colorfullittlehandsbr/",
+  label: INSTAGRAM.label,
+  href: INSTAGRAM.href,
 };
 
 export const PRIVACY_META = {
