@@ -65,6 +65,8 @@ it("origem em grupos: utm_source manda, depois o site de onde veio", () => {
     ["?utm_source=kwai", "https://www.instagram.com/", "kwai"],
     ["?utm_source=kwai&utm_medium=video&utm_campaign=endereco-curto", "", "kwai/video/endereco-curto"],
     ["?utm_source=kwai&utm_medium=video&utm_campaign=ler", "", "kwai/video/ler"],
+    ["?utm_source=kwai&utm_medium=video&utm_campaign=kit", "", "kwai/video/kit"],
+    ["?utm_source=teste&utm_medium=video&utm_campaign=kit", "", "teste"],
     ["?utm_source=kwai&utm_medium=social&utm_campaign=perfil", "", "kwai"],
     ["?utm_source=IG", "", "instagram"],
     ["?utm_source=teste", "", "teste"],

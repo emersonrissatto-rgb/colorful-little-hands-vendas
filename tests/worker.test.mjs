@@ -43,9 +43,10 @@ it("asset que não existe nunca fica guardado no navegador", async () => {
   assert.match(found.headers.get("Cache-Control"), /immutable/);
 });
 
-it("endereços curtos levam à /kwai e à /ler com a origem, num salto só e sem cache", async () => {
+it("endereços curtos levam à /kwai, à /ler e à /kit-personagens com a origem, num salto só e sem cache", async () => {
   const utm = "utm_source=kwai&utm_medium=video&utm_campaign=endereco-curto";
   const LER = "utm_source=kwai&utm_medium=video&utm_campaign=ler";
+  const KIT = "utm_source=kwai&utm_medium=video&utm_campaign=kit";
   for (const [from, query, path = "/kwai"] of [
     ["http://capi.emersonrdsgn.com.br", utm],
     ["https://capi.emersonrdsgn.com.br/", utm],
@@ -56,6 +57,9 @@ it("endereços curtos levam à /kwai e à /ler com a origem, num salto só e sem
     ["http://ler.emersonrdsgn.com.br", LER, "/ler"],
     ["https://ler.emersonrdsgn.com.br/Ler/?x=1", `x=1&${LER}`, "/ler"],
     ["https://ler.emersonrdsgn.com.br/?utm_source=teste", "utm_source=teste", "/ler"],
+    ["http://kit.emersonrdsgn.com.br", KIT, "/kit-personagens"],
+    ["https://kit.emersonrdsgn.com.br/Kit/?x=1", `x=1&${KIT}`, "/kit-personagens"],
+    ["https://kit.emersonrdsgn.com.br/?utm_source=teste", "utm_source=teste", "/kit-personagens"],
   ]) {
     const response = await worker.fetch(new Request(from), env());
     assert.deepEqual([response.status, response.headers.get("Location"), response.headers.get("Cache-Control")], [302, `${NEW}${path}?${query}`, "no-store"], from);
