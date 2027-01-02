@@ -16,6 +16,7 @@ import {
   booksOfLine,
   brl,
   drawingsOf,
+  hasBonus,
   listOf,
   plain,
   type Ages,
@@ -186,6 +187,17 @@ const FAQ = {
   },
 } satisfies Record<string, SalesFaq>;
 
+/** Presente do 8º dia. `ready`: o que foi comprado e sai na hora, sem esperar por ele. */
+const bonusFaq = (offer: { checkoutUrl: string; bonus8dia?: boolean }, ready: string): SalesFaq[] =>
+  hasBonus(offer)
+    ? [
+        {
+          question: "O que é o presente do 8º dia?",
+          answer: `É a Caixinha de brincadeiras, um PDF com 11 páginas para brincar: jogo da memória, dominó, jogo da velha, etiquetas, marca-páginas e mais. Ela aparece sozinha na sua área de compras 8 dias depois da compra, sem custo. ${ready} na hora, assim que o pagamento é confirmado.`,
+        },
+      ]
+    : [];
+
 /** Na home são muitos títulos: a idade vai por grupo, não um a um. */
 const collectionAgesFaq: SalesFaq = {
   question: "Para que idade são os livros?",
@@ -228,7 +240,8 @@ export function offerFaqs(offer: Offer): SalesFaq[] {
           question: "Para que idade é este livro?",
           answer: `${offer.title} é para crianças de ${offer.age}. São ${drawingsOf(offer)} desenhos, com traço grosso.`,
         };
-  return [FAQ.digital, FAQ.receive, FAQ.reprint, FAQ.printer, age, FAQ.sample, FAQ.refund];
+  const bonus = offer.kind === "kit" ? bonusFaq(offer, "Os livros são liberados") : [];
+  return [FAQ.digital, FAQ.receive, ...bonus, FAQ.reprint, FAQ.printer, age, FAQ.sample, FAQ.refund];
 }
 
 const WHEN_FAQ: SalesFaq = {
@@ -256,6 +269,7 @@ function activityFaqs(kit: ActivityKit): SalesFaq[] {
       answer: `É para crianças de ${kit.age}, que estão conhecendo as letras e as sílabas. É um apoio para praticar, com um adulto por perto, e não substitui a escola.`,
     },
     ...(onSale ? [FAQ.receive] : []),
+    ...bonusFaq(kit, "O PDF do kit é liberado"),
     {
       question: "Posso imprimir mais de uma vez?",
       answer: "Pode. O arquivo é seu: imprima para irmãos, para a turma inteira ou de novo quando a criança quiser refazer uma atividade.",
@@ -300,7 +314,14 @@ export function newOfferFaqs(offer: NewOffer): SalesFaq[] {
         },
       ]
     : [];
-  if (isOnSale(offer)) return [...sum, FAQ.digital, FAQ.receive, FAQ.reprint, FAQ.printer, age, sample, FAQ.refund];
+  const ready =
+    offer.kind !== "new-kit" || !offer.stories.length
+      ? "Os livros são liberados"
+      : offer.books.length + offer.current.length
+        ? "Os livros e as historinhas são liberados"
+        : "As historinhas são liberadas";
+  const bonus = offer.kind === "new-kit" ? bonusFaq(offer, ready) : [];
+  if (isOnSale(offer)) return [...sum, FAQ.digital, FAQ.receive, ...bonus, FAQ.reprint, FAQ.printer, age, sample, FAQ.refund];
   const home = onlyInKit(offer);
   const where: SalesFaq = home
     ? {

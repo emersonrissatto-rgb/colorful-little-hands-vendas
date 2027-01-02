@@ -89,6 +89,14 @@ principal ter `checkoutUrl`. O HTML publicado traz o kit do dia do build e o
 navegador acerta ao abrir; sem JavaScript, fica o do build. O build para se o kit
 não existir, não estiver à venda ou a data estiver fora de ordem.
 
+## Presente do 8º dia
+
+Quem compra kit ou biblioteca recebe a "Caixinha de brincadeiras" na área de compras, 8
+dias depois. `bonus8dia: true` no produto (`catalog.ts`, `novos.ts`, `atividades.ts`) mostra
+o aviso e a dúvida na página dele; sem o campo, nada aparece. Os textos estão em `BONUS`
+(`catalog.ts`) e `bonusFaq` (`sales.ts`). Só ligar com o presente ativo na Kiwify. Livro e
+historinha avulsos não têm, e o PDF nunca entra no repositório.
+
 ## Deploy (Cloudflare Workers)
 
 Produção em **Workers · Assets**, servindo `dist/` (ver `wrangler.json`), no

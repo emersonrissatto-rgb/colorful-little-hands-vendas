@@ -99,6 +99,8 @@ interface KitInput {
   booksLead?: string;
   /** Foto "Por dentro" própria. Sem ela, o kit mostra uma página de cada livro. */
   inside?: { image: string; alt: string };
+  /** Ganha o presente do 8º dia (BONUS, em catalog.ts). Ligar só depois de ligar na Kiwify. */
+  bonus8dia?: boolean;
   metaDescription: string;
 }
 
@@ -108,6 +110,22 @@ export interface Kit extends KitInput {
 }
 
 export type Offer = Book | Kit;
+
+/**
+ * Presente do 8º dia: aparece sozinho na área de compras, sem custo. Liga e desliga por
+ * produto com `bonus8dia`. Só kit e biblioteca; livro e historinha avulsos não têm.
+ * O PDF nunca entra no repositório: aqui só as duas miniaturas, que não servem para imprimir.
+ */
+export const BONUS = {
+  /** Cada parte desce inteira no celular. */
+  title: ["Presente no 8º\u00a0dia:", "Caixinha de\u00a0brincadeiras"],
+  body: "11\u00a0páginas com jogo da memória, dominó e\u00a0mais. Aparece na sua área de compras 8\u00a0dias depois da\u00a0compra.",
+  images: ["/images/paginas/caixinha-1.webp", "/images/paginas/caixinha-2.webp"],
+};
+
+/** Em breve não anuncia presente. */
+export const hasBonus = (offer: { checkoutUrl: string; bonus8dia?: boolean }): boolean =>
+  offer.bonus8dia === true && offer.checkoutUrl !== "";
 
 /** As 10 páginas da amostra grátis (páginas 2 a 11 do PDF dela). */
 export const SAMPLE_PAGES: Page[] = [
@@ -401,6 +419,7 @@ export const KIT_PEDAGOGICO = defineKit({
   body: "Alfabeto, formas, letras, números e colorir por números. {Livros} livros para quem está\u00a0aprendendo.",
   priceCents: 2490,
   checkoutUrl: "https://pay.kiwify.com.br/JDhKajU",
+  bonus8dia: true,
   image: "/images/vendas/anuncio-kit",
   imageAlt: "Kit Pedagógico para Colorir: os livros em tablets e folhas com dinossauro, foguete e borboleta",
   bookSlugs: ["abc", "formas-letras-numeros", "colorir-por-numeros"],
@@ -422,6 +441,7 @@ export const KIT_PERSONAGENS = defineKit({
   body: "Capivara, axolote, comidinhas squish e carrinhos heróis. {Livros} turmas para a criança escolher a\u00a0favorita.",
   priceCents: 2990,
   checkoutUrl: "https://pay.kiwify.com.br/yBVfRdl",
+  bonus8dia: true,
   image: "/images/vendas/kit-personagens",
   imageAlt:
     "Kit Personagens para Colorir: capas dos livros Capivara, Axolote Fofo, Turma Squish e Carrinhos Heróis",
@@ -450,6 +470,7 @@ export const BIBLIOTECA = defineKit({
     : `{livros} livros da Colorful Little Hands de uma vez: ${countByLine(LIBRARY_BOOKS)}.`,
   priceCents: 4490,
   checkoutUrl: "https://pay.kiwify.com.br/PvDxxPm",
+  bonus8dia: true,
   image: "/images/vendas/biblioteca-completa",
   imageAlt: "Biblioteca Completa: as capas dos livros de colorir",
   bookSlugs: LIBRARY_BOOKS,

@@ -4,6 +4,7 @@
  */
 import {
   BIBLIOTECA,
+  BONUS,
   BOOKS,
   KITS,
   KIT_PEDAGOGICO,
@@ -144,6 +145,7 @@ export function validateCatalog({
   for (const line of LINES)
     check(!line.kitSlug || KITS.some((kit) => kit.slug === line.kitSlug && kit !== BIBLIOTECA), `linha ${line.slug}: kit "${line.kitSlug}" não existe`);
 
+  need("presente do 8º dia", ...BONUS.images);
   for (const [path, owner] of images) check(hasFile(path), `${owner}: imagem faltando: public${path}`);
 
   for (const [name, content] of Object.entries(expectedArt()))

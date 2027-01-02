@@ -42,6 +42,8 @@ export interface NewKitInput {
   priceCents: number;
   checkoutUrl: string;
   publicado: boolean;
+  /** Ganha o presente do 8º dia (BONUS, em catalog.ts). Ligar só depois de ligar na Kiwify. */
+  bonus8dia?: boolean;
   /** Endereços do que vem no kit, dos livros atuais e dos novos. */
   itemSlugs: string[];
   image: string;
@@ -346,6 +348,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     priceCents: 4990,
     checkoutUrl: "https://pay.kiwify.com.br/EeSZ4qf",
     publicado: true,
+    bonus8dia: true,
     itemSlugs: LIVROS_NOVOS,
     image: "/images/vendas/kit-livros-novos",
     paraQuem: "Para quem quer bastante desenho de\u00a0uma\u00a0vez",
@@ -359,6 +362,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     priceCents: 2990,
     checkoutUrl: "https://pay.kiwify.com.br/4NVuHs0",
     publicado: true,
+    bonus8dia: true,
     itemSlugs: HISTORINHAS,
     image: "/images/vendas/kit-historinhas",
     paraQuem: "Para quem gosta de ouvir a história e depois colorir",
@@ -372,6 +376,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     priceCents: 1990,
     checkoutUrl: "https://pay.kiwify.com.br/RqxPiab",
     publicado: true,
+    bonus8dia: true,
     itemSlugs: ["volta-as-aulas-capi", "mini-mundo-capi", "historinha-bolo-cenoura"],
     image: "/images/vendas/kit-capi",
     paraQuem: "Para quem é fã de capivara",
@@ -385,6 +390,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     priceCents: 1490,
     checkoutUrl: "https://pay.kiwify.com.br/vH6zegs",
     publicado: true,
+    bonus8dia: true,
     itemSlugs: ["oceano-lote", "historinha-lote-medo-agua"],
     image: "/images/vendas/kit-lote",
     paraQuem: "Para quem ama axolote e bichos do mar",
@@ -398,6 +404,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     priceCents: 1490,
     checkoutUrl: "https://pay.kiwify.com.br/MHINQUm",
     publicado: true,
+    bonus8dia: true,
     itemSlugs: ["dino-bebe", "historinha-dino-escola"],
     image: "/images/vendas/kit-dino",
     paraQuem: "Para quem gosta de dinossauro e está começando na escola",
@@ -411,6 +418,7 @@ export const newKitsData = (bibliotecaAtual: string[]): NewKitInput[] => [
     priceCents: 7990,
     checkoutUrl: "https://pay.kiwify.com.br/74azNRD",
     publicado: true,
+    bonus8dia: true,
     itemSlugs: [...bibliotecaAtual, ...LIVROS_NOVOS, ...HISTORINHAS],
     image: "/images/vendas/biblioteca-expandida",
     body: `São ${bibliotecaAtual.length + NOVOS + HISTORINHAS.length} PDFs: os ${bibliotecaAtual.length} livros da Biblioteca Completa, mais os ${NOVOS} livros novos e as ${HISTORINHAS.length} historinhas.`,

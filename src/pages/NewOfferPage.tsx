@@ -4,7 +4,7 @@ import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
 import SiteLink from "../components/SiteLink";
 import { BuyOrSoon, CompareLibraries, ExpandidaLink, NewGrid, NewKitCards, NewPrice, SoonNote } from "../components/novos";
-import { CheckoutLink, Cover, FaqSection, HowItWorks, KitCard, MobileBar, SampleLink, Sheets, SquareImage } from "../components/shop";
+import { BonusNote, CheckoutLink, Cover, FaqSection, HowItWorks, KitCard, MobileBar, SampleLink, Sheets, SquareImage } from "../components/shop";
 import { KIT_PEDAGOGICO, brl } from "../data/catalog";
 import {
   EXPANDIDA,
@@ -185,6 +185,7 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
               ) : (
                 <SoonNote />
               )}
+              {offer.kind !== "new" && <BonusNote offer={offer} />}
             </div>
             <div className="clh-hero-art">
               {offer.kind === "new" ? (
