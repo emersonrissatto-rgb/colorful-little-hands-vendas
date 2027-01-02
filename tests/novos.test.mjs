@@ -41,6 +41,9 @@ const ON_SALE = {
   "historinha-carrinhos-gatinho": "7U2s7Hd",
   "historinha-beto-boto": "9M5inJ5",
   "historinha-dino-escola": "XJzp215",
+  "kit-capi": "RqxPiab",
+  "kit-lote": "vH6zegs",
+  "kit-dino": "MHINQUm",
 };
 
 describe("livros novos", { concurrency: true }, () => {
@@ -93,8 +96,9 @@ describe("livros novos", { concurrency: true }, () => {
     assert.deepEqual(Object.fromEntries(news.NEW_OFFERS.filter(news.isOnSale).map((offer) => [offer.slug, offer.checkoutUrl.split("/").pop()])), ON_SALE);
     for (const [slug, code] of Object.entries(ON_SALE)) {
       const page = pages[slug];
-      const item = news.NEW_ITEMS.find((other) => other.slug === slug);
-      const shown = [item.group, ...news.NEW_KITS.filter((kit) => kit.itemSlugs.includes(slug)).map((kit) => kit.slug)];
+      const item = news.NEW_OFFERS.find((other) => other.slug === slug);
+      // Livro: no grupo e nos kits dele. Kit: na página de cada livro que ele traz.
+      const shown = item.kind === "new-kit" ? item.itemSlugs : [item.group, ...news.NEW_KITS.filter((kit) => kit.itemSlugs.includes(slug)).map((kit) => kit.slug)];
       const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
       assert.ok(hero.includes(`https://pay.kiwify.com.br/${code}?split=1`) && !hero.includes("checkout-em-breve"), slug);
       assert.doesNotMatch(text(page.html), /Ainda não está à venda|Já posso comprar\?/, slug);
@@ -102,13 +106,13 @@ describe("livros novos", { concurrency: true }, () => {
       assert.equal(page.product["product:retailer_item_id"], code);
       // Em qualquer página, o cartão do livro vende: nunca "Em breve".
       for (const { path, html } of Object.values(pages)) {
-        assert.ok(!html.includes(`aria-label="Em breve: ${page.title.split(" em PDF")[0]}"`), `${path}: ${slug}`);
+        assert.ok(!html.includes(`aria-label="Em breve: ${item.title}"`), `${path}: ${slug}`);
         if (shown.includes(path)) assert.ok(html.includes(code), `${path}: ${slug}`);
       }
     }
   });
 
-  it("com o link, o livro fica à venda sozinho; o kit dele continua em breve", async () => {
+  it("com o link, o livro fica à venda sozinho; o kit ainda sem link continua em breve", async () => {
     const { problems, pages } = await load([sell("dino-bebe", "TesteDino")]);
     assert.deepEqual(problems, []);
     const page = pages["dino-bebe"];
@@ -116,8 +120,8 @@ describe("livros novos", { concurrency: true }, () => {
     assert.match(JSON.stringify(page.jsonLd), /"price":"12.90".*InStock/);
     assert.equal(page.product["product:retailer_item_id"], "TesteDino");
     assert.equal(page.html.match(/id="checkout-em-breve"/g).length, 1, "os vizinhos em breve continuam explicados");
-    assert.doesNotMatch(JSON.stringify(pages["kit-dino"].jsonLd), /"Offer"/);
-    assert.match(pages["kit-dino"].html, /aria-label="Em breve: Kit Dino Completo"/);
+    assert.doesNotMatch(JSON.stringify(pages["kit-livros-novos"].jsonLd), /"Offer"/);
+    assert.match(pages["kit-livros-novos"].html, /aria-label="Em breve: Kit Livros Novos"/);
     // A biblioteca de hoje deixa de ter todos os livros à venda, e o site para de dizer isso.
     assert.doesNotMatch(text(pages["biblioteca-completa"].html), /Todos os livros da/);
   });
