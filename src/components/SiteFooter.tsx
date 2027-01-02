@@ -1,6 +1,6 @@
 import { BIBLIOTECA, LINES, booksOfLine, kitOfLine } from "../data/catalog";
 import { EXPANDIDA, GROUP_PAGES, HOME_KITS, NEW_KITS } from "../data/lancamentos";
-import { INSTAGRAM } from "../data/contatos";
+import { INSTAGRAM, OUTROS_CONTATOS } from "../data/contatos";
 import { SALES } from "../data/sales";
 import { openCookiePreferences } from "../lib/consent";
 import BrandLogo from "./BrandLogo";
@@ -84,6 +84,13 @@ export default function SiteFooter({ minimal = false }: { minimal?: boolean }) {
           <p>{SALES.footerNote}</p>
           <p>{SALES.footerLicense}</p>
           <ul className="clh-footer-links">
+            {OUTROS_CONTATOS.email && (
+              <li>
+                <a href={`mailto:${OUTROS_CONTATOS.email}`} aria-label={`Mandar e-mail para ${OUTROS_CONTATOS.email}`}>
+                  {OUTROS_CONTATOS.email}
+                </a>
+              </li>
+            )}
             {minimal && (
               <li>
                 <a href={INSTAGRAM.direct} target="_blank" rel="noopener" aria-label="Contato pelo Direct do Instagram (abre em outra aba)">

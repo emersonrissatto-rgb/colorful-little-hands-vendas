@@ -136,7 +136,7 @@ Redes e contatos ficam só em `src/data/contatos.ts`.
 - `src/components/SampleForm.tsx`: pedido da amostra por e-mail
 - `src/data/contatos.ts`: as 5 redes, o Direct, o reembolso e o texto de "Fale com a
   gente". Rodapé, home, `/contato`, privacidade e `sameAs` do Google saem daqui.
-  `OUTROS_CONTATOS` guarda e-mail e WhatsApp da marca: vazio, nada aparece
+  `OUTROS_CONTATOS` guarda o e-mail e o WhatsApp da marca: vazio, nada aparece
 - `src/components/contato.tsx` e `SocialIcon.tsx`: redes, "Fale com a gente" e ícones
 - `src/pages/Privacy.tsx` e `src/data/privacy.ts`: política, contato e data
 - `src/components/CookieNotice.tsx` e `src/lib/consent.ts`: aviso de cookies
