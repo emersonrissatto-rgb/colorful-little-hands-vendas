@@ -166,7 +166,7 @@ export const GROUP_PAGES: GroupPage[] = (
       title: "Livros novos para colorir",
       metaTitle: "Livros novos para colorir em PDF | Colorful Little Hands",
       lead: `São ${count("livros")} livros com 50 desenhos grandes de traço grosso, em PDF A4, para crianças de ${agesOf("livros").replace(/ /g, NBSP)}.`,
-      metaDescription: `Conheça os ${count("livros")} livros novos da Colorful Little Hands: Capi, monstrinhos, vaquinha, dino, oceano, dragãozinho e robozinho. 50 desenhos em PDF A4 cada.`,
+      metaDescription: `Conheça os ${count("livros")} livros novos da Colorful Little Hands: Capi, monstrinhos, vaquinha, dino, oceano, dragãozinho e espaço. 50 desenhos em PDF A4 cada.`,
     },
     {
       slug: "historinhas",

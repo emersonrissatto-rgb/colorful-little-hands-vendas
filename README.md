@@ -8,7 +8,7 @@ Loja da marca: 16 livros de colorir e 6 historinhas em PDF, 7 kits e 2 bibliotec
 | `/biblioteca-completa`, `/kit-pedagogico`, `/kit-personagens` | Kits |
 | `/capivara`, `/axolote`, `/squish`, `/carrinhos` | Livros de personagens |
 | `/abc`, `/formas-letras-numeros`, `/colorir-por-numeros` | Livros pedagógicos |
-| `/livros`, `/historinhas` | Livros novos e historinhas, com uma página por título (só o Robozinho em breve) |
+| `/livros`, `/historinhas` | Livros novos e historinhas, com uma página por título (Aventura no Espaço só em kit) |
 | `/kit-livros-novos`, `/kit-historinhas`, `/kit-capi`, `/kit-lote`, `/kit-dino`, `/biblioteca-expandida` | Kits novos e a biblioteca com os 22 PDFs |
 | `/kit-primeiras-palavras` | Kit de atividades, um PDF só (`src/data/atividades.ts`) |
 | `/amostra-gratis` | Pedido da amostra |
