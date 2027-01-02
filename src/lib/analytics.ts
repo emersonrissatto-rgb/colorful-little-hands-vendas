@@ -205,7 +205,7 @@ function trackGa(event: string, params: Record<string, unknown>) {
 }
 
 /** O que a página mostra: uma oferta (livro ou kit) ou a lista de pacotes da home. */
-export type PageView = Offer | NewOffer | readonly Offer[];
+export type PageView = Offer | NewOffer | readonly (Offer | NewOffer)[];
 
 export function trackPageView(view: PageView) {
   if ("kind" in view) trackViewContent(view.checkoutUrl);
@@ -213,14 +213,14 @@ export function trackPageView(view: PageView) {
 }
 
 /** Só GA4. O Pixel não recebe ViewContent aqui: a home não é de uma oferta só. */
-function trackViewList(offers: readonly Offer[]) {
+function trackViewList(offers: readonly (Offer | NewOffer)[]) {
   if (!active || ga.viewed) return;
   ga.viewed = true;
   trackGa("view_item_list", {
     item_list_id: "pacotes_home",
-    item_list_name: "Escolha seu pacote",
+    item_list_name: "Kits e bibliotecas",
     currency: "BRL",
-    items: offers.map((offer, index) => {
+    items: offers.filter(isOnSale).map((offer, index) => {
       const id = checkoutIdFromUrl(offer.checkoutUrl)!;
       const { name, value } = CHECKOUT_EVENTS.get(id)!;
       return { item_id: id, item_name: name, price: value, quantity: 1, index };

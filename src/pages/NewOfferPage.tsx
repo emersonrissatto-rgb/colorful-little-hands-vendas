@@ -20,10 +20,10 @@ import {
 import { SALES, newOfferFaqs } from "../data/sales";
 import "../styles/clh-tokens.css";
 
-/** O que vem no kit. Na expandida, em três grupos, com os livros de hoje primeiro. */
+/** O que vem no kit. Na expandida, em três grupos, com os livros da Biblioteca Completa primeiro. */
 function KitContent({ kit, note }: { kit: NewKit; note: boolean }) {
   const groups = [
-    { title: `${kit.current.length} livros que já estão à venda`, items: kit.current },
+    { title: `Os ${kit.current.length} livros da Biblioteca Completa`, items: kit.current },
     { title: `${kit.books.length} livros novos`, items: kit.books },
     { title: `${kit.stories.length} historinhas`, items: kit.stories },
   ].filter((group) => group.items.length > 0);

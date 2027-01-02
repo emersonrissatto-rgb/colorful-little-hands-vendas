@@ -6,32 +6,27 @@ import SiteHeader from "../components/SiteHeader";
 import {
   BookSheets,
   Catalog,
-  CheckoutLink,
   Cover,
   FaqSection,
   HowItWorks,
   InsideFacts,
   MobileBar,
-  PackCard,
   SampleLink,
   Sheets,
   SquareImage,
 } from "../components/shop";
-import SiteLink from "../components/SiteLink";
+import { KitSections, Libraries, NewShelves } from "../components/pacotes";
 import {
   BIBLIOTECA,
   BOOKS,
   KIT_PEDAGOGICO,
   KIT_PERSONAGENS,
-  LIBRARY_HAS_ALL,
-  LINE_KITS,
-  PACKS,
   booksOf,
   brl,
   sameDrawings,
   singlesPriceText,
 } from "../data/catalog";
-import { GROUP_PAGES, isOnSale, itemsOfGroup } from "../data/lancamentos";
+import { EXPANDIDA, HOME_KITS, itemsOfGroup, unitsText } from "../data/lancamentos";
 import { HOME_FAQS, SALES } from "../data/sales";
 import "../styles/clh-tokens.css";
 
@@ -39,8 +34,10 @@ import "../styles/clh-tokens.css";
 const inside = KIT_PEDAGOGICO.inside!;
 const book = (slug: string) => BOOKS.find((item) => item.slug === slug)!;
 
-const libraryCount = BIBLIOTECA.bookSlugs.length;
-const packsLead = `${LINE_KITS.map((kit, i) => `${i ? "outro" : "Um"} ${kit.pitch}`).join(", ")}. A biblioteca junta ${LIBRARY_HAS_ALL ? "os " : ""}${libraryCount}\u00a0livros.`;
+const story = itemsOfGroup("historinhas")[0];
+
+/** Pacotes da página, para a medição. A ordem não muda com o kit da semana. */
+const HOME_LIST = [...HOME_KITS, BIBLIOTECA, ...(EXPANDIDA ? [EXPANDIDA] : [])];
 
 export default function Home() {
   const drawings = sameDrawings(BOOKS);
@@ -50,7 +47,7 @@ export default function Home() {
       <a href="#conteudo" className="clh-skip">
         Pular para o conteúdo
       </a>
-      <CookieNotice view={PACKS} />
+      <CookieNotice view={HOME_LIST} />
       <SiteHeader home />
 
       <main id="conteudo" tabIndex={-1}>
@@ -63,8 +60,8 @@ export default function Home() {
               <p className="clh-lead">{SALES.tagline}</p>
               <div className="clh-actions">
                 <SampleLink href="#amostra" label={SALES.heroSampleLabel} variant="amber" />
-                <a href="#livros" className="clh-btn clh-btn-ghost">
-                  Ver os {BOOKS.length} livros
+                <a href="#kits" className="clh-btn clh-btn-ghost">
+                  Ver a coleção
                 </a>
               </div>
               <ul className="clh-facts" aria-label="Pagamento, entrega e garantia">
@@ -109,24 +106,14 @@ export default function Home() {
           <Sheets pages={SALES.samplePages} label={`As ${SALES.samplePages.length} páginas da amostra grátis`} />
         </section>
 
-        {/* #biblioteca fica no cartão dela. #oferta era a oferta do kit na página antiga. Links já publicados continuam valendo. */}
-        <section data-hide-bar id="kits" className="clh-section clh-packs-section" aria-labelledby="kits-titulo">
-          <span id="oferta" />
-          <div className="clh-wrap">
-            <h2 id="kits-titulo" className="clh-heading">
-              Escolha seu&nbsp;pacote
-            </h2>
-            <p className="clh-lead">{packsLead}</p>
-            <ul className="clh-packs">
-              {PACKS.map((kit) => (
-                <PackCard key={kit.slug} kit={kit} />
-              ))}
-            </ul>
-            <p className="clh-note">{SALES.offerNote}</p>
-          </div>
-        </section>
+        {/* Um caminho por momento: kit da semana, outros kits e, por último, as bibliotecas.
+            #biblioteca fica no cartão dela e #oferta era a oferta do kit na página antiga:
+            links já publicados continuam valendo. */}
+        <span id="oferta" />
+        <KitSections note={SALES.offerNote} />
+        <Libraries />
 
-        <section id="livros" className="clh-section clh-tinted" aria-labelledby="livros-titulo">
+        <section id="livros" className="clh-section" aria-labelledby="livros-titulo">
           <div className="clh-wrap">
             <h2 id="livros-titulo" className="clh-heading">
               Só um livro? Também&nbsp;pode
@@ -134,28 +121,10 @@ export default function Home() {
             <p className="clh-lead">
               Cada livro {drawings ? `tem ${drawings} desenhos em PDF A4 e ` : "vem em PDF A4 e "}
               custa {singlesPriceText()}.
+              {story && ` Cada historinha tem ${unitsText(story)} e custa ${brl(story.priceCents)}.`}
             </p>
             <Catalog />
-            <p className="clh-catalog-end">
-              {LIBRARY_HAS_ALL ? "Quer todos os livros?" : "Quer levar mais livros?"}{" "}
-              <SiteLink href={`/${BIBLIOTECA.slug}`}>
-                {BIBLIOTECA.name}: {libraryCount} livros por {brl(BIBLIOTECA.priceCents)}
-              </SiteLink>
-            </p>
-            {/* Lançamentos: uma linha só. O foco da home é o que já está à venda. */}
-            {GROUP_PAGES.length > 0 && (
-              <p className="clh-catalog-new">
-                {GROUP_PAGES.some((page) => itemsOfGroup(page.slug).some(isOnSale)) ? "Novidades:" : "Em breve:"}{" "}
-                {GROUP_PAGES.map((page, i) => (
-                  <span key={page.slug}>
-                    {i > 0 && " e "}
-                    <SiteLink href={`/${page.slug}`}>
-                      {itemsOfGroup(page.slug).length} {page.name.toLowerCase()}
-                    </SiteLink>
-                  </span>
-                ))}
-              </p>
-            )}
+            <NewShelves />
           </div>
         </section>
 
@@ -183,7 +152,9 @@ export default function Home() {
 
       <MobileBar>
         <SampleLink href="#amostra" label="Amostra grátis" variant="secondary" />
-        <CheckoutLink offer={BIBLIOTECA} label={`${libraryCount} livros ${brl(BIBLIOTECA.priceCents)}`} variant="primary" />
+        <a href="#kits" className="clh-btn clh-btn-primary">
+          Ver os kits
+        </a>
       </MobileBar>
     </div>
   );

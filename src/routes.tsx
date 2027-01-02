@@ -1,8 +1,6 @@
 import type { ReactElement } from "react";
 import {
-  BIBLIOTECA,
   BOOKS,
-  LIBRARY_HAS_ALL,
   OFFERS,
   brl,
   checkoutIdFromUrl,
@@ -10,11 +8,13 @@ import {
   lineHref,
   lineOf,
   plain,
-  singlesPriceText,
   type Offer,
 } from "./data/catalog";
 import {
+  COLLECTION_TEXT,
   GROUP_PAGES,
+  HOME_KITS,
+  NEW_ITEMS,
   NEW_OFFERS,
   groupPageOf,
   isOnSale,
@@ -49,7 +49,11 @@ export interface Route {
   noindex?: boolean;
 }
 
-const HOME_IMAGE_ALT = `As capas dos ${BOOKS.length} livros de colorir da Colorful Little Hands`;
+const HOME_IMAGE_ALT = plain(`As capas dos ${COLLECTION_TEXT} para colorir da Colorful Little Hands`);
+
+const lowest = (offers: { priceCents: number }[]) => Math.min(...offers.map((offer) => offer.priceCents));
+const LOWEST_PRICE = lowest([...BOOKS, ...NEW_ITEMS.filter(isOnSale)]);
+const LOWEST_KIT_PRICE = lowest(HOME_KITS.filter(isOnSale));
 
 const ORGANIZATION_ID = `${SITE_URL}#marca`;
 const ORGANIZATION = {
@@ -248,7 +252,7 @@ export const ROUTES: Route[] = [
     element: <Home />,
     title: "Desenhos para colorir e imprimir em PDF | Colorful Little Hands",
     description: plain(
-      `${BOOKS.length} livros de colorir em PDF A4 para imprimir em casa, de ${ALL_AGES}. Avulsos ${singlesPriceText().replace(/^R/, "por R")} ou ${LIBRARY_HAS_ALL ? "os " : ""}${BIBLIOTECA.bookSlugs.length}${LIBRARY_HAS_ALL ? "" : " juntos"} por ${brl(BIBLIOTECA.priceCents)}. Peça a amostra grátis!`,
+      `${COLLECTION_TEXT} para colorir em PDF A4, de ${ALL_AGES}. Avulsos a partir de ${brl(LOWEST_PRICE)} e kits a partir de ${brl(LOWEST_KIT_PRICE)}. Peça a amostra grátis!`,
     ),
     image: "images/og/home.jpg",
     imageAlt: HOME_IMAGE_ALT,
@@ -265,7 +269,7 @@ export const ROUTES: Route[] = [
       {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        itemListElement: OFFERS.map((offer, i) => ({
+        itemListElement: [...OFFERS, ...NEW_OFFERS].map((offer, i) => ({
           "@type": "ListItem",
           position: i + 1,
           name: offer.title,

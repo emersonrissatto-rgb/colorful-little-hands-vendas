@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ChevronDown, Menu } from "lucide-react";
-import { BIBLIOTECA, LINES, booksOfLine, brl, kitOfLine, lineHref } from "../data/catalog";
-import { GROUP_PAGES } from "../data/lancamentos";
+import { BIBLIOTECA, LINES, booksOfLine, brl, kitOfLine } from "../data/catalog";
+import { EXPANDIDA, GROUP_PAGES, HOME_KITS, NEW_KITS, itemsOfGroup } from "../data/lancamentos";
 import BrandLogo from "./BrandLogo";
 import SiteLink from "./SiteLink";
 
@@ -46,14 +46,13 @@ export default function SiteHeader({ home = false, current }: { home?: boolean; 
           <BrandLogo />
         </SiteLink>
         <nav aria-label="Principal" className="clh-nav">
-          {LINES.map((line) => (
-            <SiteLink key={line.slug} href={lineHref(line)} aria-current={here(line.kitSlug)}>
-              {line.name}
+          <SiteLink href={`${base}#kits`}>Kits</SiteLink>
+          {GROUP_PAGES.map((page) => (
+            <SiteLink key={page.slug} href={`/${page.slug}`} aria-current={here(page.slug)}>
+              {page.name}
             </SiteLink>
           ))}
-          <SiteLink href={`/${BIBLIOTECA.slug}`} aria-current={here(BIBLIOTECA.slug)}>
-            Biblioteca
-          </SiteLink>
+          <SiteLink href={`${base}#bibliotecas`}>Bibliotecas</SiteLink>
           <SiteLink href={`${base}#livros`}>Todos os livros</SiteLink>
           <SiteLink href={`${base}#duvidas`}>Dúvidas</SiteLink>
         </nav>
@@ -100,18 +99,44 @@ export default function SiteHeader({ home = false, current }: { home?: boolean; 
                 </div>
               );
             })}
+            {NEW_KITS.length > 0 && (
+              <details className="clh-menu-books">
+                <summary>
+                  Mais kits
+                  <ChevronDown size={20} aria-hidden />
+                </summary>
+                <ul>
+                  {HOME_KITS.filter((kit) => kit.kind === "new-kit").map((kit) => (
+                    <li key={kit.slug}>
+                      <SiteLink href={`/${kit.slug}`} aria-current={here(kit.slug)}>
+                        {kit.name}
+                      </SiteLink>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {GROUP_PAGES.map((page) => (
+              <SiteLink key={page.slug} href={`/${page.slug}`} aria-current={here(page.slug)} className="clh-menu-kit">
+                {page.name}
+                <span>{itemsOfGroup(page.slug).length} títulos</span>
+              </SiteLink>
+            ))}
             <SiteLink href={`/${BIBLIOTECA.slug}`} aria-current={here(BIBLIOTECA.slug)} className="clh-menu-kit">
               {BIBLIOTECA.name}
               <span>
                 {BIBLIOTECA.bookSlugs.length} livros, {brl(BIBLIOTECA.priceCents)}
               </span>
             </SiteLink>
-            <SiteLink href={`${base}#livros`}>Todos os livros</SiteLink>
-            {GROUP_PAGES.map((page) => (
-              <SiteLink key={page.slug} href={`/${page.slug}`} aria-current={here(page.slug)}>
-                {page.name}
+            {EXPANDIDA && (
+              <SiteLink href={`/${EXPANDIDA.slug}`} aria-current={here(EXPANDIDA.slug)} className="clh-menu-kit">
+                Biblioteca Expandida
+                <span>
+                  {EXPANDIDA.itemSlugs.length} PDFs, {brl(EXPANDIDA.priceCents)}
+                </span>
               </SiteLink>
-            ))}
+            )}
+            <SiteLink href={`${base}#livros`}>Todos os livros</SiteLink>
             <SiteLink href={sample}>Amostra grátis</SiteLink>
             <SiteLink href={`${base}#duvidas`}>Dúvidas</SiteLink>
           </nav>

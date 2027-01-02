@@ -562,6 +562,15 @@
 /* Pacotes da home. No celular: arte pequena ao lado do texto. No computador: três colunas. */
 .clh-packs { display: grid; gap: 0.875rem; margin-top: 1.5rem; }
 .clh-packs + .clh-note { margin-top: 1.25rem; }
+.clh-pack-text .clh-pack-who { font-weight: 700; color: var(--clh-ink); }
+.clh-pack-main .clh-pack-text .clh-pack-who { color: var(--clh-white); }
+.clh-week { background-color: var(--clh-purple-wash); }
+.clh-week .clh-kits { margin-top: 1.25rem; }
+.clh-week .clh-note { margin-top: 1.5rem; }
+.clh-shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.875rem; margin-top: 1rem; }
+.clh-shelf + .clh-note { margin-top: 1rem; }
+.clh-shelf a { display: block; }
+.clh-shelf img { width: 100%; height: auto; border-radius: var(--clh-radius-sm); box-shadow: var(--clh-shadow-sheet); }
 .clh-pack {
   display: grid;
   grid-template-columns: 5.75rem minmax(0, 1fr);
@@ -785,6 +794,11 @@
   .clh-cards[data-cols="4"] { gap: 3rem 2rem; }
   .clh-sheets[data-cols="7"] { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.25rem; }
   .clh-faq { grid-template-columns: 1fr 1.5fr; gap: 4rem; align-items: start; }
+  .clh-packs-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .clh-packs-two .clh-pack { grid-template-columns: 11rem minmax(0, 1fr); grid-template-rows: 1fr auto auto; }
+  .clh-packs-two .clh-pack-art { align-self: start; }
+  .clh-shelf[data-count="9"] { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .clh-shelf { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 /* Links diretos no topo a partir daqui; abaixo, o botão Menu */

@@ -23,6 +23,8 @@ async function load(newEdits = []) {
 
 /** Cola um link de mentira no produto, como o dono fará com o de verdade. */
 const sell = (slug, code) => [new RegExp(`(slug: "${slug}",[^]*?checkoutUrl: )"[^"]*"`), `$1"https://pay.kiwify.com.br/${code}"`];
+/** Tira o link do produto: volta a ser "Em breve". */
+const unsell = (slug) => [new RegExp(`(slug: "${slug}",[^]*?checkoutUrl: )"[^"]*"`), '$1""'];
 const hide = (slug) => [new RegExp(`(slug: "${slug}",[^]*?publicado: )true`), "$1false"];
 
 /** Produtos novos já à venda, com o código da Kiwify de cada um. Novo lote: acrescentar aqui. */
@@ -46,6 +48,7 @@ const ON_SALE = {
   "kit-dino": "MHINQUm",
   "kit-historinhas": "4NVuHs0",
   "kit-livros-novos": "EeSZ4qf",
+  "biblioteca-expandida": "74azNRD",
 };
 
 describe("livros novos", { concurrency: true }, () => {
@@ -99,8 +102,8 @@ describe("livros novos", { concurrency: true }, () => {
     for (const [slug, code] of Object.entries(ON_SALE)) {
       const page = pages[slug];
       const item = news.NEW_OFFERS.find((other) => other.slug === slug);
-      // Livro: no grupo e nos kits dele. Kit: na página de cada livro que ele traz.
-      const shown = item.kind === "new-kit" ? item.itemSlugs : [item.group, ...news.NEW_KITS.filter((kit) => kit.itemSlugs.includes(slug)).map((kit) => kit.slug)];
+      // Livro: no grupo e nos kits dele. Kit: na página de cada livro que ele traz. Expandida: na home.
+      const shown = slug === "biblioteca-expandida" ? [""] : item.kind === "new-kit" ? item.itemSlugs : [item.group, ...news.NEW_KITS.filter((kit) => kit.itemSlugs.includes(slug)).map((kit) => kit.slug)];
       const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
       assert.ok(hero.includes(`https://pay.kiwify.com.br/${code}?split=1`) && !hero.includes("checkout-em-breve"), slug);
       assert.doesNotMatch(text(page.html), /Ainda não está à venda|Já posso comprar\?/, slug);
@@ -115,7 +118,7 @@ describe("livros novos", { concurrency: true }, () => {
   });
 
   it("com o link, o livro fica à venda sozinho; o kit ainda sem link continua em breve", async () => {
-    const { problems, pages } = await load([sell("dino-bebe", "TesteDino")]);
+    const { problems, pages } = await load([sell("dino-bebe", "TesteDino"), unsell("biblioteca-expandida")]);
     assert.deepEqual(problems, []);
     const page = pages["dino-bebe"];
     assert.ok(page.html.includes("https://pay.kiwify.com.br/TesteDino?split=1"));

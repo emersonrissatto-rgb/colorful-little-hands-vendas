@@ -59,18 +59,14 @@ describe("catálogo de hoje", { concurrency: true }, () => {
       l2Ky5YC: ["colorir-por-numeros", 1290],
     });
     const home = text(pages.home.html);
-    for (const part of ["São 7 livros", "Ver os 7 livros", "350 desenhos", "R$ 90,30", "Economize R$ 45,40", "R$ 6,41", "Comprar a biblioteca"])
+    for (const part of ["São 16 livros e 6 historinhas", "Ver a coleção", "350 desenhos", "R$ 90,30", "Economize R$ 45,40", "R$ 6,41 por livro", "R$ 3,63 por PDF", "Comprar a biblioteca"])
       assert.ok(home.includes(part), part);
     assert.match(text(pages["biblioteca-completa"].html), /7 livros da Colorful Little Hands de uma vez: 3 livros pedagógicos e 4 de personagens\./);
   });
 
-  it("home mostra os três pacotes, com o Kit Pedagógico primeiro, e o tamanho certo da amostra", async () => {
+  it("home diz o tamanho certo da amostra", async () => {
     const { pages } = await load([]);
     const home = pages.home.html;
-    const block = home.slice(home.indexOf('id="kits"'), home.indexOf('id="livros"'));
-    const names = [...block.matchAll(/<h3><a [^>]*>([^<]+)/g)].map((match) => match[1]);
-    assert.deepEqual(names, ["Kit Pedagógico", "Kit Personagens", "Biblioteca Completa"]);
-    assert.match(text(block), /Para quem gostou da amostra.*Kit Pedagógico.*Kit Personagens.*Melhor custo por livro.*Biblioteca Completa/s);
     const size = statSync(join(root, "public/amostra-gratis-10-desenhos.pdf")).size / 1e6;
     assert.ok(text(home).includes(`cerca de ${size.toFixed(1).replace(".", ",")} MB`), `o PDF tem ${size.toFixed(2)} MB`);
   });
@@ -97,15 +93,15 @@ describe("livro novo", { concurrency: true }, () => {
   it("livro 8 é vendido avulso, sem entrar nos kits nem na biblioteca", async () => {
     const { problems, pages, catalog } = await load([fakeBook(1)]);
     assert.ok(problems.length && problems.every((problem) => FAKE_ART.test(problem)), problems.join("\n"));
-    assert.ok(problems.some((problem) => problem.includes("og/home")), "a imagem da home diz 7 livros");
+    assert.ok(problems.some((problem) => problem.includes("og/home")), "a imagem da home mostra a coleção");
 
     const home = text(pages.home.html);
-    for (const part of ["São 8 livros", "Ver os 8 livros", "a partir de R$ 12,90", "Comprar a biblioteca", "7 livros por R$ 44,90", "de 2 a 8 anos"])
+    for (const part of ["São 17 livros e 6 historinhas", "a partir de R$ 12,90", "Comprar a biblioteca", "7 livros, R$ 44,90", "de 2 a 8 anos"])
       assert.ok(home.includes(part), part);
-    assert.match(pages.home.description, /^8 livros .* a partir de R\$ 12,90 ou 7 juntos por R\$ 44,90/);
-    // A expandida fala dos 7 livros da biblioteca de hoje, e isso continua verdade.
+    assert.match(pages.home.description, /^17 livros e 6 historinhas .* a partir de R\$ 9,90/);
+    // A expandida fala dos 7 livros da Biblioteca Completa, e isso continua verdade.
     for (const page of Object.values(pages).filter((page) => page.path !== "biblioteca-expandida"))
-      assert.doesNotMatch(text(page.html) + page.description, /todos os livros da|quer todos os livros|os 7 livros(?! que vêm)|Todos:/i, page.path);
+      assert.doesNotMatch(text(page.html) + page.description, /todos os livros da|quer todos os livros|\bos 7 livros(?! que vêm)|Todos:/i, page.path);
 
     const book = pages["livro-ficticio-1"];
     assert.ok(book.html.includes("https://pay.kiwify.com.br/Teste1"));

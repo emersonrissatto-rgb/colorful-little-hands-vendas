@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "deploy": "npm run build && node scripts/manter-assets.mjs && npx wrangler deploy",
     "artes": "vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/dados-artes.mjs && python scripts/gerar-artes.py",
-    "test": "node --test --test-force-exit tests/catalogo.test.mjs tests/novos.test.mjs tests/worker.test.mjs tests/kwai.test.mjs",
+    "test": "node --test --test-force-exit tests/catalogo.test.mjs tests/novos.test.mjs tests/semana.test.mjs tests/worker.test.mjs tests/kwai.test.mjs",
     "numeros": "node scripts/numeros.mjs",
     "lint": "tsc --noEmit"
   },

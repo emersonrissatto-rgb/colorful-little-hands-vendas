@@ -4,7 +4,7 @@ import NotFound from "./pages/NotFound";
 import { ROUTES } from "./routes";
 import { expectedArt, validateCatalog } from "./data/validate";
 import { BOOKS, KITS, LINES, plain } from "./data/catalog";
-import { GROUP_PAGES, NEW_ITEMS, NEW_KITS, itemsOfGroup, itemsOfKit, unitsText } from "./data/lancamentos";
+import { COLLECTION_TEXT, GROUP_PAGES, NEW_ITEMS, NEW_KITS, itemsOfGroup, itemsOfKit, unitsText } from "./data/lancamentos";
 
 /** Problemas do catálogo. O build para se houver algum. */
 export function catalogProblems(hasFile: (path: string) => boolean, art: Record<string, string>): string[] {
@@ -19,6 +19,8 @@ export function artData() {
     books: BOOKS,
     kits: KITS,
     content: expectedArt(),
+    /** Capas que entram na imagem da home, além de `books`. */
+    colecao: { etiqueta: `${plain(COLLECTION_TEXT)} em PDF`, capas: NEW_ITEMS },
     novos: [
       ...NEW_ITEMS.map((item) => ({ slug: item.slug, name: item.name, etiqueta: etiqueta(unitsText(item)), capas: [item] })),
       ...GROUP_PAGES.map((page) => {

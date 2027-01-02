@@ -126,7 +126,7 @@ preenchimento com texto tinta em cima) e âmbar/roxo sobre âmbar =
   (`<details>`), com kits, livros por linha e biblioteca. Alvos de 44px ou mais.
 - `.clh-footer-map`: rodapé com todos os livros, uma coluna por linha.
 - `.clh-kits`: kits lado a lado, com arte quadrada, preço e dois botões.
-- `.clh-packs`: "Escolha seu pacote", na home. Três colunas a partir de 960px; abaixo,
+- `.clh-packs`: kits e bibliotecas, na home (`.clh-packs-two` para as duas bibliotecas). Três colunas a partir de 960px; abaixo,
   cartões compactos com a arte ao lado. A Biblioteca fecha a lista em roxo, com o
   único botão âmbar do bloco.
 - `.clh-badge`: selo branco sobre roxo, só para fato conferível.
