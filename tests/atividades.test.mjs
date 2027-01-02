@@ -52,7 +52,7 @@ describe("kit de atividades", { concurrency: true }, () => {
     assert.equal(pages[""].html.match(/id="checkout-em-breve"/g).length, 1, "a home explica o Em breve uma vez");
     assert.equal(week("2027-01-20").kit.slug, "kit-pedagogico");
     assert.ok(PAGINAS.has(SLUG) && !OFERTAS.has(SLUG));
-    for (const page of Object.values(pages)) if (page.path !== "kwai") assert.ok(page.html.includes(`href="/${SLUG}"`), page.path);
+    for (const page of Object.values(pages)) if (!["kwai", "ler"].includes(page.path)) assert.ok(page.html.includes(`href="/${SLUG}"`), page.path);
   });
 
   it("só com o link: à venda na página, na home, no pedagógico, na contagem e na semana de 18/01", async () => {

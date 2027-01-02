@@ -8,7 +8,8 @@
  *    sem JavaScript para aquela pessoa.
  *
  * 3. /contar soma visitas, pedidos de amostra e cliques em comprar (contador.ts).
- * 4. capi.emersonrdsgn.com.br, o endereço curto falado nos vídeos, leva à /kwai.
+ * 4. Endereços curtos falados nos vídeos: capi.emersonrdsgn.com.br leva à /kwai e
+ *    ler.emersonrdsgn.com.br, à /ler.
  *
  * /images, /fonts e os PDFs nem passam por aqui (run_worker_first no
  * wrangler.json): continuam respondendo nos dois endereços, porque e-mails já
@@ -28,19 +29,21 @@ interface Env {
 const OLD_HOST = "colorfullh.emersonrdsgn.com.br";
 const NEW_HOST = "colorfullittlehands.emersonrdsgn.com.br";
 
-/** Endereço para digitar: no Kwai, o link do perfil não abre com um toque. */
-const SHORT_HOST = "capi.emersonrdsgn.com.br";
-const SHORT_UTM = { utm_source: "kwai", utm_medium: "video", utm_campaign: "endereco-curto" };
+/** Endereços para digitar: no Kwai, o link do perfil não abre com um toque. */
+const SHORT_HOSTS: Record<string, { path: string; campaign: string }> = {
+  "capi.emersonrdsgn.com.br": { path: "/kwai", campaign: "endereco-curto" },
+  "ler.emersonrdsgn.com.br": { path: "/ler", campaign: "ler" },
+};
 
 /**
- * Qualquer caminho do endereço curto vai para a /kwai, num salto só. É 302 e sem
+ * Qualquer caminho do endereço curto vai para a página dele, num salto só. É 302 e sem
  * cache: o destino pode mudar. Campanha que já veio no endereço fica como está.
  */
-function shortRedirect(url: URL): Response {
-  const target = new URL(`https://${NEW_HOST}/kwai`);
+function shortRedirect(url: URL, { path, campaign }: { path: string; campaign: string }): Response {
+  const target = new URL(`https://${NEW_HOST}${path}`);
   target.search = url.search;
   if (!target.searchParams.get("utm_source"))
-    for (const [name, value] of Object.entries(SHORT_UTM)) target.searchParams.set(name, value);
+    for (const [name, value] of Object.entries({ utm_source: "kwai", utm_medium: "video", utm_campaign: campaign })) target.searchParams.set(name, value);
   return new Response(null, { status: 302, headers: { Location: target.href, "Cache-Control": "no-store" } });
 }
 
@@ -60,7 +63,8 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
-    if (url.hostname === SHORT_HOST) return shortRedirect(url);
+    const short = SHORT_HOSTS[url.hostname];
+    if (short) return shortRedirect(url, short);
 
     if (url.pathname === ROTA_CONTAGEM) return countRequest(request, env.CONTAGEM);
 

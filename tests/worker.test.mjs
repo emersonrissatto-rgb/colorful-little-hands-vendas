@@ -43,17 +43,21 @@ it("asset que não existe nunca fica guardado no navegador", async () => {
   assert.match(found.headers.get("Cache-Control"), /immutable/);
 });
 
-it("endereço curto leva à /kwai com a origem, num salto só e sem cache", async () => {
+it("endereços curtos levam à /kwai e à /ler com a origem, num salto só e sem cache", async () => {
   const utm = "utm_source=kwai&utm_medium=video&utm_campaign=endereco-curto";
-  for (const [from, query] of [
+  const LER = "utm_source=kwai&utm_medium=video&utm_campaign=ler";
+  for (const [from, query, path = "/kwai"] of [
     ["http://capi.emersonrdsgn.com.br", utm],
     ["https://capi.emersonrdsgn.com.br/", utm],
     ["https://capi.emersonrdsgn.com.br/Kwai/?x=1", `x=1&${utm}`],
     ["https://capi.emersonrdsgn.com.br/assets/a.js", utm],
     ["http://capi.emersonrdsgn.com.br/contar", utm],
     ["https://capi.emersonrdsgn.com.br/?utm_source=teste", "utm_source=teste"],
+    ["http://ler.emersonrdsgn.com.br", LER, "/ler"],
+    ["https://ler.emersonrdsgn.com.br/Ler/?x=1", `x=1&${LER}`, "/ler"],
+    ["https://ler.emersonrdsgn.com.br/?utm_source=teste", "utm_source=teste", "/ler"],
   ]) {
     const response = await worker.fetch(new Request(from), env());
-    assert.deepEqual([response.status, response.headers.get("Location"), response.headers.get("Cache-Control")], [302, `${NEW}/kwai?${query}`, "no-store"], from);
+    assert.deepEqual([response.status, response.headers.get("Location"), response.headers.get("Cache-Control")], [302, `${NEW}${path}?${query}`, "no-store"], from);
   }
 });

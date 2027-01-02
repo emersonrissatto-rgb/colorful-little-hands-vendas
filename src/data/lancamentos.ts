@@ -83,6 +83,9 @@ export const ACTIVITY_KITS: ActivityKit[] = ACTIVITY_KITS_DATA.filter((kit) => k
   return { ...kit, kind: "activities", name: noWidow(kit.title), age: ageText(kit.ages), alt, imageAlt: alt };
 });
 
+/** Kit da página /ler, do vídeo do Kwai. Fora do site, a página some junto. */
+export const LER_KIT = ACTIVITY_KITS.find((kit) => kit.slug === "kit-primeiras-palavras");
+
 export const NEW_OFFERS: NewOffer[] = [...NEW_ITEMS, ...NEW_KITS, ...ACTIVITY_KITS];
 
 /** A biblioteca grande tem destaque próprio: não entra nos "kits que trazem este livro". */

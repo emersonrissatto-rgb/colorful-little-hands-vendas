@@ -16,6 +16,8 @@ const REDES = [
   "https://br.pinterest.com/colorfullittlehandsbr/",
   "https://www.kwai.com/@colorfulllhandsbr",
 ];
+/** Uma oferta ou uma decisão por vez: redes sem destaque. */
+const DISCRETAS = new Set(["kwai", "ler"]);
 const page = (path) => pages.find((item) => item.path === path);
 
 it("o rodapé de toda página traz as 5 redes, em outra aba e com rótulo", () => {
@@ -25,8 +27,8 @@ it("o rodapé de toda página traz as 5 redes, em outra aba e com rótulo", () =
     const links = [...nav.matchAll(/<a [^>]*>/g)].map(([tag]) => tag);
     assert.deepEqual(links.map((tag) => tag.match(/href="([^"]+)"/)[1]), REDES, path);
     for (const tag of links) assert.match(tag, /target="_blank" rel="noopener" aria-label="\w+ \(abre em outra aba\)"/, path);
-    assert.equal(nav.includes("Siga a"), path !== "kwai", `/${path}: na /kwai as redes são discretas`);
-    assert.equal(html.includes('href="/contato"'), path !== "kwai", path);
+    assert.equal(nav.includes("Siga a"), !DISCRETAS.has(path), `/${path}: nas páginas do Kwai as redes são discretas`);
+    assert.equal(html.includes('href="/contato"'), !DISCRETAS.has(path), path);
   }
 });
 

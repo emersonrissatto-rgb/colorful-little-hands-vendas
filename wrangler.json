@@ -21,6 +21,7 @@
   "routes": [
     { "pattern": "colorfullittlehands.emersonrdsgn.com.br", "custom_domain": true },
     { "pattern": "colorfullh.emersonrdsgn.com.br", "custom_domain": true },
-    { "pattern": "capi.emersonrdsgn.com.br", "custom_domain": true }
+    { "pattern": "capi.emersonrdsgn.com.br", "custom_domain": true },
+    { "pattern": "ler.emersonrdsgn.com.br", "custom_domain": true }
   ]
 }

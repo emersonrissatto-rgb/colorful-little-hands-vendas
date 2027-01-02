@@ -39,7 +39,7 @@ describe("catálogo de hoje", { concurrency: true }, () => {
       Object.keys(pages).sort(),
       [
         "home", "biblioteca-completa", "kit-pedagogico", "kit-personagens", "capivara", "axolote", "squish", "carrinhos",
-        "abc", "formas-letras-numeros", "colorir-por-numeros", "amostra-gratis", "privacidade", "contato", "kwai",
+        "abc", "formas-letras-numeros", "colorir-por-numeros", "amostra-gratis", "privacidade", "contato", "kwai", "ler",
         "livros", "volta-as-aulas-capi", "monstrinhos", "vaquinha-peluda", "dino-bebe", "mini-mundo-capi", "gatinho-pao", "oceano-lote", "dragaozinho-gentil", "aventura-no-espaco",
         "historinhas", "historinha-bolo-cenoura", "historinha-lote-medo-agua", "historinha-squish-feira", "historinha-carrinhos-gatinho",
         "historinha-beto-boto", "historinha-dino-escola",
@@ -75,8 +75,8 @@ describe("catálogo de hoje", { concurrency: true }, () => {
     const { pages, catalog } = await load([]);
     for (const [path, page] of Object.entries(pages)) {
       const links = hrefs(page.html);
-      // A /kwai tem só três ofertas, de propósito (tests/kwai.test.mjs).
-      if (path !== "kwai") for (const offer of catalog.OFFERS) assert.ok(links.has(`/${offer.slug}`), `${path} não leva a ${offer.slug}`);
+      // A /kwai tem só três ofertas e a /ler, uma, de propósito.
+      if (!["kwai", "ler"].includes(path)) for (const offer of catalog.OFFERS) assert.ok(links.has(`/${offer.slug}`), `${path} não leva a ${offer.slug}`);
       for (const link of links) {
         const [target, hash] = link.split("#");
         if (/^https?:/.test(link)) continue;
