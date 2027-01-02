@@ -43,7 +43,7 @@ describe("catálogo de hoje", { concurrency: true }, () => {
         "livros", "volta-as-aulas-capi", "monstrinhos", "vaquinha-peluda", "dino-bebe", "mini-mundo-capi", "gatinho-pao", "oceano-lote", "dragaozinho-gentil", "robozinho-espaco",
         "historinhas", "historinha-bolo-cenoura", "historinha-lote-medo-agua", "historinha-squish-feira", "historinha-carrinhos-gatinho",
         "historinha-beto-boto", "historinha-dino-escola",
-        "kit-livros-novos", "kit-historinhas", "kit-capi", "kit-lote", "kit-dino", "biblioteca-expandida",
+        "kit-livros-novos", "kit-historinhas", "kit-capi", "kit-lote", "kit-dino", "biblioteca-expandida", "kit-primeiras-palavras",
       ].sort(),
     );
     assert.deepEqual(Object.fromEntries(catalog.OFFERS.map((o) => [catalog.checkoutIdFromUrl(o.checkoutUrl), [o.slug, o.priceCents]])), {

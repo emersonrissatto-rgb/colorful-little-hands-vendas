@@ -106,7 +106,7 @@ export default function SiteHeader({ home = false, current }: { home?: boolean; 
                   <ChevronDown size={20} aria-hidden />
                 </summary>
                 <ul>
-                  {HOME_KITS.filter((kit) => kit.kind === "new-kit").map((kit) => (
+                  {HOME_KITS.filter((kit) => kit.kind !== "kit").map((kit) => (
                     <li key={kit.slug}>
                       <SiteLink href={`/${kit.slug}`} aria-current={here(kit.slug)}>
                         {kit.name}

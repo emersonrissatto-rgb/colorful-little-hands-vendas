@@ -7,6 +7,7 @@ import {
   isOnSale,
   newSinglesCents,
   unitsText,
+  type ActivityKit,
   type NewItem,
   type NewKit,
   type NewOffer,
@@ -119,7 +120,7 @@ export function NewGrid({ items, level = 3 }: { items: (Book | NewItem)[]; level
   );
 }
 
-export function NewKitCard({ kit, extra }: { kit: NewKit; extra?: string }) {
+export function NewKitCard({ kit, extra }: { kit: NewKit | ActivityKit; extra?: string }) {
   return (
     <li className="clh-kit">
       <SiteLink href={`/${kit.slug}`} tabIndex={-1} aria-hidden="true">
@@ -142,7 +143,7 @@ export function NewKitCard({ kit, extra }: { kit: NewKit; extra?: string }) {
   );
 }
 
-export function NewKitCards({ kits }: { kits: NewKit[] }) {
+export function NewKitCards({ kits }: { kits: (NewKit | ActivityKit)[] }) {
   return (
     <ul className="clh-kits" data-count={kits.length}>
       {kits.map((kit) => (
@@ -156,7 +157,7 @@ export function ExpandidaLink() {
   if (!EXPANDIDA) return null;
   return (
     <p className="clh-catalog-end">
-      Quer tudo junto? <SiteLink href={`/${EXPANDIDA.slug}`}>{expandidaLinkText}</SiteLink>
+      Quer levar mais? <SiteLink href={`/${EXPANDIDA.slug}`}>{expandidaLinkText}</SiteLink>
     </p>
   );
 }

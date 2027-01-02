@@ -3,6 +3,8 @@ import CookieNotice from "../components/CookieNotice";
 import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
 import SiteLink from "../components/SiteLink";
+import { NewKitCards } from "../components/novos";
+import { ACTIVITY_KITS, isOnSale } from "../data/lancamentos";
 import {
   BookGrid,
   BookSheets,
@@ -21,6 +23,7 @@ import {
 } from "../components/shop";
 import {
   BIBLIOTECA,
+  KIT_PEDAGOGICO,
   LIBRARY_HAS_ALL,
   booksOf,
   booksOfLine,
@@ -87,6 +90,9 @@ function InsideSection({ offer }: { offer: Offer }) {
     </section>
   );
 }
+
+/** Só com link de compra: a página do Kit Pedagógico não anuncia o que ainda não vende. */
+const activityKits = ACTIVITY_KITS.filter(isOnSale);
 
 function CrossSell({ offer }: { offer: Offer }) {
   if (offer === BIBLIOTECA) return null;
@@ -230,6 +236,16 @@ export default function OfferPage({ offer }: { offer: Offer }) {
         {/* Kit com foto "Por dentro" já mostra as páginas nela. */}
         {offer.kind === "kit" && !offer.inside && <PagesSection offer={offer} />}
 
+        {offer === KIT_PEDAGOGICO && activityKits.length > 0 && (
+          <section className="clh-section" aria-labelledby="atividades-titulo">
+            <div className="clh-wrap">
+              <h2 id="atividades-titulo" className="clh-heading">
+                Depois das letras, as primeiras&nbsp;palavras
+              </h2>
+              <NewKitCards kits={activityKits} />
+            </div>
+          </section>
+        )}
         <CrossSell offer={offer} />
         <SameLine offer={offer} />
         <InsideSection offer={offer} />

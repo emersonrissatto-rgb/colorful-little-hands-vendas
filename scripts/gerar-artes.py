@@ -109,7 +109,9 @@ def etiqueta(livros):
 
 
 def arte_kit(kit, livros, rotulo=None):
-    nome = kit["name"].split(" ", 1)[-1].upper()
+    """Kit de atividades (`titulo`) é um PDF só: capa maior e sem "PARA COLORIR"."""
+    titulo = kit.get("titulo")
+    nome, rodape = (t.upper() for t in titulo or (kit["name"].split(" ", 1)[-1], "para colorir"))
     corpo = min(138, 138 * 11 / len(nome))
     borda = "color:#fff;-webkit-text-stroke:22px #0b5f63;paint-order:stroke fill"
     return 1080, 1080, (
@@ -117,8 +119,8 @@ def arte_kit(kit, livros, rotulo=None):
         + confete(1080, 1080, ["#f8b43f", "#ffffff", "#ff8a5c", "#c9b3f2"], 7, (150, 110, 930, 950))
         + f'<div class="kit" style="gap:44px"><h1 style="{borda}">'
         f'<div style="font-size:150px">KIT</div><div style="font-size:{corpo:.0f}px">{nome}</div>'
-        '<div style="font-size:84px;margin-top:4px">PARA COLORIR</div></h1>'
-        + grade(livros, 1016, 470, 338, 20)
+        '<div style="font-size:84px;margin-top:4px">' + rodape + "</div></h1>"
+        + grade(livros, 1016, 470, 460 if titulo else 338, 20)
         + f'<div class="pilula">{rotulo or etiqueta(livros)}</div></div>'
     )
 

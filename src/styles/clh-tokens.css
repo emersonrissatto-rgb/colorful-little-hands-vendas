@@ -589,7 +589,7 @@
 .clh-pack .clh-badge { grid-column: 1 / -1; margin-bottom: 0; padding: 0.125rem 0.625rem; font-size: 0.875rem; font-weight: 800; background-color: var(--clh-purple-tint); color: var(--clh-purple); }
 .clh-pack .clh-price, .clh-pack-buy { grid-column: 1 / -1; }
 .clh-pack .clh-price { gap: 0.125rem 0.5rem; }
-.clh-pack .clh-price > p:first-child { font-size: 0.9375rem; color: var(--clh-ink-soft); }
+.clh-pack .clh-price > p:first-child:not(.clh-price-kit) { font-size: 0.9375rem; color: var(--clh-ink-soft); }
 /* No celular, só o valor: o "No kit:" fica para o leitor de tela e para telas largas. */
 .clh-pack .clh-price-kit { gap: 0; font-size: 0; }
 .clh-page .clh-pack .clh-price-kit strong { font-size: 2rem; }
@@ -794,6 +794,8 @@
   .clh-cards[data-cols="4"] { gap: 3rem 2rem; }
   .clh-sheets[data-cols="7"] { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.25rem; }
   .clh-faq { grid-template-columns: 1fr 1.5fr; gap: 4rem; align-items: start; }
+  /* Sete kits: o último, sozinho na fileira, fica no meio. */
+  .clh-packs-kits > :last-child:nth-child(3n + 1) { grid-column: 2; }
   .clh-packs-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .clh-packs-two .clh-pack { grid-template-columns: 11rem minmax(0, 1fr); grid-template-rows: 1fr auto auto; }
   .clh-packs-two .clh-pack-art { align-self: start; }

@@ -20,7 +20,7 @@ import {
   type Book,
   type Offer,
 } from "./catalog";
-import { GROUP_PAGES, NEW_ITEMS, NEW_KITS, NEW_OFFERS, itemsOfGroup, itemsOfKit, newSinglesCents } from "./lancamentos";
+import { ACTIVITY_KITS, GROUP_PAGES, NEW_ITEMS, NEW_KITS, NEW_OFFERS, itemsOfGroup, itemsOfKit, newSinglesCents } from "./lancamentos";
 import { problemasDaSemana } from "./semana";
 
 /** Última página do PDF da amostra: os livros e os preços impressos nela. */
@@ -38,6 +38,7 @@ export function expectedArt(): Record<string, string> {
     ...KITS.map((kit) => [`vendas/${kit.slug}`, content(kit)]),
     ...NEW_ITEMS.map((item) => [`og/${item.slug}`, `${item.slug} ${item.units}`]),
     ...GROUP_PAGES.map((page) => [`og/${page.slug}`, itemsOfGroup(page.slug).map((item) => item.slug).join("+")]),
+    ...ACTIVITY_KITS.flatMap((kit) => ["og", "vendas"].map((type) => [`${type}/${kit.slug}`, `${kit.slug} ${kit.units}`])),
     ...NEW_KITS.flatMap((kit) => ["og", "vendas"].map((type) => [`${type}/${kit.slug}`, itemsOfKit(kit).map((item) => item.slug).join("+")])),
   ]);
 }
@@ -131,6 +132,14 @@ export function validateCatalog({
     need(kit.slug, `${kit.image}-560.webp`, `${kit.image}-1080.webp`);
     for (const slug of repeated(kit.itemSlugs)) problems.push(`${kit.slug}: livro repetido: ${slug}`);
     check(kit.priceCents < newSinglesCents(kit), `${kit.slug}: preço não é menor que a soma dos avulsos`);
+  }
+  for (const kit of ACTIVITY_KITS) {
+    need(kit.slug, `${kit.image}-560.webp`, `${kit.image}-1080.webp`, ...kit.pages.map((page) => page.src));
+    need(kit.slug, ...["480.webp", "720.webp", "480.jpg", "720.jpg"].map((end) => `${kit.cover}-${end}`));
+    for (const [, count] of `${kit.body} ${kit.metaDescription}`.matchAll(/(\d+) atividades/g))
+      check(Number(count) === kit.units, `${kit.slug}: o texto diz ${count} e são ${kit.units}`);
+    const last = kit.content.reduce((end, part) => (part.from === end + 1 && part.to >= part.from ? part.to : NaN), 0);
+    check(last === kit.units, `${kit.slug}: as partes não somam ${kit.units} atividades`);
   }
   for (const line of LINES)
     check(!line.kitSlug || KITS.some((kit) => kit.slug === line.kitSlug && kit !== BIBLIOTECA), `linha ${line.slug}: kit "${line.kitSlug}" não existe`);

@@ -84,7 +84,7 @@ describe("livros novos", { concurrency: true }, () => {
   it("em breve: sem link da Kiwify próprio, sem oferta no Google e com a amostra ao lado", async () => {
     const { pages, news } = await load();
     const soon = news.NEW_OFFERS.filter((offer) => !ON_SALE[offer.slug]);
-    assert.equal(soon.length, 21 - Object.keys(ON_SALE).length);
+    assert.equal(soon.length, 22 - Object.keys(ON_SALE).length);
     for (const offer of soon) {
       const page = pages[offer.slug];
       const hero = page.html.slice(page.html.indexOf("clh-hero "), page.html.indexOf("</section>"));
