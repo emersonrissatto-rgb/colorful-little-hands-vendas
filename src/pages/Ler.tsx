@@ -3,7 +3,7 @@ import BrandLogo from "../components/BrandLogo";
 import CookieNotice from "../components/CookieNotice";
 import Desafio from "../components/Desafio";
 import SiteFooter from "../components/SiteFooter";
-import { CheckoutLink, FaqSection, HowItWorks, MobileBar, SampleLink, Sheets, SquareImage } from "../components/shop";
+import { BonusNote, CheckoutLink, FaqSection, HowItWorks, MobileBar, SampleLink, Sheets, SquareImage } from "../components/shop";
 import { BuyOrSoon, NewPrice } from "../components/novos";
 import { brl } from "../data/catalog";
 import { isOnSale, unitsText, type ActivityKit } from "../data/lancamentos";
@@ -91,6 +91,7 @@ export default function Ler({ kit }: { kit: ActivityKit }) {
               <div className="clh-actions">
                 <BuyOrSoon offer={kit} label="Comprar o kit" variant="primary" />
               </div>
+              <BonusNote offer={kit} />
             </div>
           </div>
         </section>

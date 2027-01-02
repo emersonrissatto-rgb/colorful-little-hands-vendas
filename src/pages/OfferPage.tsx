@@ -6,6 +6,7 @@ import SiteLink from "../components/SiteLink";
 import { NewKitCards } from "../components/novos";
 import { ACTIVITY_KITS, isOnSale } from "../data/lancamentos";
 import {
+  BonusNote,
   BookGrid,
   BookSheets,
   CheckoutLink,
@@ -206,6 +207,7 @@ export default function OfferPage({ offer }: { offer: Offer }) {
                 <SampleLink href="/amostra-gratis" label="Quero a amostra grátis" variant="ghost" />
               </div>
               <p className="clh-note">{SALES.offerNote}</p>
+              {offer.kind === "kit" && <BonusNote offer={offer} />}
             </div>
             <div className="clh-hero-art">
               {offer.kind === "book" ? (

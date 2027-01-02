@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowRight, ChevronDown, ShieldCheck } from "lucide-react";
 import {
   BIBLIOTECA,
+  BONUS,
   LIBRARY_HAS_ALL,
   LINES,
   SOON_BOOKS,
@@ -9,6 +10,7 @@ import {
   brl,
   checkoutHref,
   drawingsOf,
+  hasBonus,
   kitOfLine,
   packTag,
   perBookCents,
@@ -415,6 +417,26 @@ export function HowItWorks() {
         </ol>
       </div>
     </section>
+  );
+}
+
+/** Presente do 8º dia, logo abaixo da compra: nunca acima do preço nem do botão. */
+export function BonusNote({ offer }: { offer: { checkoutUrl: string; bonus8dia?: boolean } }) {
+  if (!hasBonus(offer)) return null;
+  return (
+    <div className="clh-bonus">
+      <div className="clh-bonus-art" aria-hidden>
+        {BONUS.images.map((src) => (
+          <img key={src} src={src} alt="" width={240} height={339} loading="lazy" decoding="async" />
+        ))}
+      </div>
+      <div>
+        <p className="clh-bonus-title">
+          <span>{BONUS.title[0]}</span> <span>{BONUS.title[1]}</span>
+        </p>
+        <p>{BONUS.body}</p>
+      </div>
+    </div>
   );
 }
 

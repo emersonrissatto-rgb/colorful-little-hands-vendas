@@ -563,6 +563,19 @@
 .clh-checks svg { flex: none; margin-top: 0.1em; color: var(--clh-amber); }
 .clh-hero .clh-actions + .clh-note { max-width: 34rem; margin-top: 1rem; }
 .clh-hero-art { display: grid; justify-items: center; }
+
+/* Presente do 8º dia: cartão claro abaixo da compra, no roxo e no papel */
+.clh-bonus { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.875rem; align-items: center; max-width: 34rem; margin-top: 1.25rem; padding: 0.75rem 1rem 0.75rem 0.875rem; border: 1px solid var(--clh-purple-border); border-radius: var(--clh-radius-lg); background-color: var(--clh-purple-wash); color: var(--clh-ink); font-size: 0.9375rem; line-height: 1.4; }
+.clh-bonus-art { display: flex; padding-block: 0.25rem; }
+.clh-bonus-art img { width: 3rem; height: auto; border-radius: 0.25rem; box-shadow: var(--clh-shadow-sheet); transform: rotate(-4deg); }
+.clh-bonus-art img + img { margin-left: -1.25rem; transform: rotate(5deg); }
+.clh-bonus-title { margin-bottom: 0.25rem; font-family: var(--clh-font-display); font-size: 1.125rem; font-weight: 700; line-height: 1.2; color: var(--clh-purple); }
+.clh-bonus-title span { display: inline-block; }
+@media (max-width: 374px) {
+  .clh-bonus { gap: 0.75rem; padding-inline: 0.75rem; }
+  .clh-bonus-art img { width: 2.5rem; }
+  .clh-bonus-title { font-size: 1rem; }
+}
 .clh-hero-book .clh-hero-art img { width: min(62vw, 24rem); height: auto; border-radius: var(--clh-radius-sm); box-shadow: var(--clh-shadow-fan); }
 .clh-inside-wide dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem 2.5rem; }
 .clh-sample-page { padding-top: clamp(1.5rem, 1rem + 2vw, 3rem); }

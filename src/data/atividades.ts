@@ -13,6 +13,8 @@ export interface ActivityKitInput {
   priceCents: number;
   checkoutUrl: string;
   publicado: boolean;
+  /** Ganha o presente do 8º dia (BONUS, em catalog.ts). Ligar só depois de ligar na Kiwify. */
+  bonus8dia?: boolean;
   ages: Ages;
   /** Atividades e páginas do PDF, com capa, guia de uso e respostas. */
   units: number;
@@ -43,6 +45,7 @@ export const ACTIVITY_KITS_DATA: ActivityKitInput[] = [
     priceCents: 2490,
     checkoutUrl: "https://pay.kiwify.com.br/6RabIR9",
     publicado: true,
+    bonus8dia: true,
     ages: [5, 7],
     units: 100,
     pdfPages: 106,
