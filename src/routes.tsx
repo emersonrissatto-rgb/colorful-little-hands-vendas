@@ -113,6 +113,7 @@ function saleData(
   offer: { slug: string; checkoutUrl: string; priceCents: number; metaDescription: string },
   name: string,
   images: string[],
+  category = "Livros de colorir em PDF",
 ) {
   const url = `${SITE_URL}${offer.slug}`;
   const sku = checkoutIdFromUrl(offer.checkoutUrl)!;
@@ -132,7 +133,7 @@ function saleData(
       "@id": `${url}#produto`,
       sku,
       url,
-      category: "Livros de colorir em PDF",
+      category,
       name,
       description: offer.metaDescription,
       brand: { "@type": "Brand", name: SALES.brandName },
@@ -188,10 +189,10 @@ function newOfferRoute(offer: NewOffer): Route {
   const picture = `${SITE_URL}${(offer.kind === "new" ? `${offer.cover}-720.jpg` : `${offer.image}-1080.webp`).slice(1)}`;
   const group = offer.kind === "new" ? groupPageOf(offer) : undefined;
   const sale = isOnSale(offer)
-    ? saleData(offer, `${offer.title}: ${plain(unitsText(offer))} em PDF A4`, [`${SITE_URL}${image}`, picture])
+    ? saleData(offer, `${offer.title}: ${plain(unitsText(offer))} em PDF A4`, [`${SITE_URL}${image}`, picture], offer.kind === "activities" ? "Atividades para imprimir em PDF" : undefined)
     : undefined;
   const about =
-    offer.kind === "new"
+    offer.kind !== "new-kit"
       ? {
           "@context": "https://schema.org",
           "@type": "Book",
@@ -201,7 +202,7 @@ function newOfferRoute(offer: NewOffer): Route {
           description: offer.metaDescription,
           image: picture,
           bookFormat: "https://schema.org/EBook",
-          numberOfPages: offer.group === "historinhas" ? offer.units : undefined,
+          numberOfPages: offer.kind === "activities" ? offer.pdfPages : offer.group === "historinhas" ? offer.units : undefined,
           typicalAgeRange: offer.ages.join("-"),
           inLanguage: "pt-BR",
           publisher: ORGANIZATION,

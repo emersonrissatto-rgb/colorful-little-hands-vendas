@@ -1,5 +1,6 @@
 /** Regras dos livros novos, das historinhas e dos kits novos. Os dados ficam em novos.ts. */
 import { BIBLIOTECA, BOOKS, LINE_KITS, NBSP, ageText, brl, listOf, type Ages, type Book, type Kit } from "./catalog";
+import { ACTIVITY_KITS_DATA, type ActivityKitInput } from "./atividades";
 import { NEW_ITEMS_DATA, newKitsData, type Group, type NewItemInput, type NewKitInput } from "./novos";
 
 export interface NewItem extends NewItemInput {
@@ -21,7 +22,16 @@ export interface NewKit extends NewKitInput {
   imageAlt: string;
 }
 
-export type NewOffer = NewItem | NewKit;
+/** Um PDF só, com várias atividades (atividades.ts). */
+export interface ActivityKit extends ActivityKitInput {
+  kind: "activities";
+  name: string;
+  age: string;
+  alt: string;
+  imageAlt: string;
+}
+
+export type NewOffer = NewItem | NewKit | ActivityKit;
 
 /** Palavra curta no fim ("de Escola") desce junto com a anterior. Par comprido fica solto, para caber no celular. */
 const noWidow = (title: string) =>
@@ -68,7 +78,12 @@ export const NEW_KITS: NewKit[] = newKitsData(BIBLIOTECA.bookSlugs)
     };
   });
 
-export const NEW_OFFERS: NewOffer[] = [...NEW_ITEMS, ...NEW_KITS];
+export const ACTIVITY_KITS: ActivityKit[] = ACTIVITY_KITS_DATA.filter((kit) => kit.publicado).map((kit) => {
+  const alt = `Capa de ${kit.title}, ${kit.units} atividades de ${ageText(kit.ages)}: ${kit.coverShows}`;
+  return { ...kit, kind: "activities", name: noWidow(kit.title), age: ageText(kit.ages), alt, imageAlt: alt };
+});
+
+export const NEW_OFFERS: NewOffer[] = [...NEW_ITEMS, ...NEW_KITS, ...ACTIVITY_KITS];
 
 /** A biblioteca grande tem destaque próprio: não entra nos "kits que trazem este livro". */
 export const EXPANDIDA: NewKit | undefined = NEW_KITS.find((kit) => kit.slug === "biblioteca-expandida");
@@ -83,17 +98,18 @@ export const COLLECTION_TEXT = listOf([
 ]);
 
 /** Kits da home, sem as bibliotecas, dos menores para os maiores. */
-export type AnyKit = Kit | NewKit;
+export type AnyKit = Kit | NewKit | ActivityKit;
 export const HOME_KITS: AnyKit[] = [
   ...LINE_KITS,
-  ...NEW_KITS.filter((kit) => kit.slug !== "biblioteca-expandida").sort((a, b) => a.priceCents - b.priceCents),
+  ...[...NEW_KITS.filter((kit) => kit.slug !== "biblioteca-expandida"), ...ACTIVITY_KITS].sort((a, b) => a.priceCents - b.priceCents),
 ];
 
 /** À venda só com o link do próprio produto na Kiwify. */
 export const isOnSale = (offer: { checkoutUrl: string }): boolean => offer.checkoutUrl !== "";
 
-/** "50 desenhos", "15 páginas" ou o conteúdo do kit. */
+/** "50 desenhos", "15 páginas", "100 atividades" ou o conteúdo do kit. */
 export function unitsText(offer: NewOffer): string {
+  if (offer.kind === "activities") return `${offer.units}${NBSP}atividades`;
   if (offer.kind === "new") return `${offer.units} ${offer.group === "livros" ? "desenhos" : "páginas"}`;
   return contentText([...offer.current.map((book) => ({ units: book.drawings })), ...offer.books], offer.stories);
 }

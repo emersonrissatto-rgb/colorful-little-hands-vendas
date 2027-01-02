@@ -37,7 +37,7 @@ export default function SiteFooter({ minimal = false }: { minimal?: boolean }) {
               <div>
                 <h2>Mais kits</h2>
                 <ul>
-                  {HOME_KITS.filter((kit) => kit.kind === "new-kit").map((kit) => (
+                  {HOME_KITS.filter((kit) => kit.kind !== "kit").map((kit) => (
                     <li key={kit.slug}>
                       <SiteLink href={`/${kit.slug}`}>{kit.name}</SiteLink>
                     </li>

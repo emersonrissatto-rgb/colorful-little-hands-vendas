@@ -42,17 +42,19 @@ export const fakeSoon = {
   alt: "Capa de teste",
 };
 
-/** `edits` e `newEdits`: trocas no catalog.ts e no novos.ts, para simular erro, kit alterado ou link novo. */
-export function startServer(items = [], { edits = [], newEdits = [], port } = {}) {
+/** `edits`, `newEdits` e `activityEdits`: trocas no catalog.ts, no novos.ts e no atividades.ts, para simular erro, kit alterado ou link novo. */
+export function startServer(items = [], { edits = [], newEdits = [], activityEdits = [], port } = {}) {
   const plugin = {
     name: "livros-ficticios",
     enforce: "pre",
     transform(code, id) {
-      if (newEdits.length && id.replace(/\\/g, "/").endsWith("/src/data/novos.ts"))
-        return newEdits.reduce((text, [from, to]) => {
-          if (!from.test(text)) throw new Error(`teste: não achei ${from} em novos.ts`);
-          return text.replace(from, to);
-        }, code);
+      const file = id.replace(/\\/g, "/");
+      for (const [name, list] of [["novos.ts", newEdits], ["atividades.ts", activityEdits]])
+        if (list.length && file.endsWith(`/src/data/${name}`))
+          return list.reduce((text, [from, to]) => {
+            if (!from.test(text)) throw new Error(`teste: não achei ${from} em ${name}`);
+            return text.replace(from, to);
+          }, code);
       if (!id.replace(/\\/g, "/").endsWith("/src/data/catalog.ts")) return;
       let next = code.replace(/\r\n/g, "\n");
       const swap = (from, to) => {

@@ -50,7 +50,7 @@ describe("home e kit da semana", () => {
       assert.deepEqual(names(week), [kit]);
       for (const part of [phrase, price]) assert.ok(text(week).includes(part), part);
       assert.ok(week.includes(`https://pay.kiwify.com.br/${code}?split=1`));
-      assert.equal(names(others).length, 6);
+      assert.equal(names(others).length, 7);
       assert.ok(!names(others).includes(kit), "o kit da semana não se repete embaixo");
     });
 
@@ -58,7 +58,7 @@ describe("home e kit da semana", () => {
     const { html, at, others } = homeAt("2027-01-05T12:00:00-03:00");
     const order = ["titulo", "amostra", "kits", "outros-kits-titulo", "bibliotecas", "livros", "duvidas"].map(at);
     assert.ok(order.every((place, i) => place > 0 && (i === 0 || place > order[i - 1])), String(order));
-    assert.equal((text(others).match(/Para quem (?!gostou)/g) ?? []).length, 6, "cada kit diz para quem é");
+    assert.equal((text(others).match(/Para quem (?!gostou)/g) ?? []).length, 7, "cada kit diz para quem é");
     const libraries = text(html.slice(at("bibliotecas"), at("livros")));
     assert.match(libraries, /mais 15 PDFs, por R\$ 35,00 de diferença.*Biblioteca Completa.*R\$ 44,90.*Os mesmos 7 livros, mais 9 livros novos e 6 historinhas.*R\$ 79,90/);
     for (const id of ["oferta", "biblioteca", "pedagogicos", "personagens"]) assert.ok(at(id) > 0, `#${id} continua valendo`);
@@ -73,7 +73,7 @@ describe("home e kit da semana", () => {
     assert.match(home.imageAlt, /16 livros e 6 historinhas/);
     assert.doesNotMatch(visible + home.description, /São 7 livros|Ver os 7 livros|Melhor custo por livro|[Úú]ltimas|só hoje|corra/);
     const list = home.jsonLd.find((item) => item["@type"] === "ItemList").itemListElement;
-    assert.equal(list.length, 31, "10 ofertas de antes e 21 novas");
+    assert.equal(list.length, 32, "10 ofertas de antes e 22 novas");
     const faq = JSON.stringify(home.jsonLd.find((item) => item["@type"] === "FAQPage"));
     assert.match(faq, /diferença entre as duas bibliotecas.*7 livros e custa R\$ 44,90.*22 PDFs e custa R\$ 79,90/);
   });

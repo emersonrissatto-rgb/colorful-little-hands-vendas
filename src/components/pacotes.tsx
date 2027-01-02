@@ -22,7 +22,7 @@ import {
 } from "../data/lancamentos";
 import { kitDaLinha } from "../data/semana";
 import { useLinhaDaSemana } from "../lib/semana";
-import { BuyOrSoon, NewKitCard, NewPrice } from "./novos";
+import { BuyOrSoon, NewKitCard, NewPrice, SoonNote } from "./novos";
 import { CheckoutLink, Cover, KitCard, Price, SquareImage } from "./shop";
 import SiteLink from "./SiteLink";
 
@@ -32,6 +32,7 @@ const NBSP = "\u00a0";
 export function KitSections({ note }: { note: string }) {
   const linha = useLinhaDaSemana();
   const { kit, frase } = kitDaLinha(linha);
+  const others = HOME_KITS.filter((other) => other !== kit);
   return (
     <>
       <section data-hide-bar data-semana={linha} id="kits" className="clh-section clh-week" aria-labelledby="semana-titulo">
@@ -41,7 +42,7 @@ export function KitSections({ note }: { note: string }) {
             {frase}
           </h2>
           <ul className="clh-kits" data-count="1">
-            {kit.kind === "kit" ? <KitCard kit={kit} /> : <NewKitCard kit={kit} extra={kit.body} />}
+            {kit.kind === "kit" ? <KitCard kit={kit} /> : <NewKitCard kit={kit} extra={kit.kind === "activities" ? kit.body.replace(/^\d+ atividades para praticar/, "Para praticar") : kit.body} />}
           </ul>
           <p className="clh-note">{note}</p>
         </div>
@@ -52,8 +53,9 @@ export function KitSections({ note }: { note: string }) {
           <h2 id="outros-kits-titulo" className="clh-heading">
             Outros kits, um para cada&nbsp;criança
           </h2>
-          <ul className="clh-packs">
-            {HOME_KITS.filter((other) => other !== kit).map((other) => (
+          {others.some((other) => !isOnSale(other)) && <SoonNote many />}
+          <ul className="clh-packs clh-packs-kits">
+            {others.map((other) => (
               <HomePack key={other.slug} kit={other} tag={other.kind === "kit" ? packTag(other) : null} line={other.paraQuem} />
             ))}
           </ul>
@@ -122,7 +124,7 @@ export function Libraries() {
     <section data-hide-bar id="bibliotecas" className="clh-section clh-tinted" aria-labelledby="bibliotecas-titulo">
       <div className="clh-wrap">
         <h2 id="bibliotecas-titulo" className="clh-heading">
-          {big ? "Quer tudo junto? São duas\u00a0bibliotecas" : "Quer tudo\u00a0junto?"}
+          {big ? "Quer mais livros? São duas\u00a0bibliotecas" : "Quer mais\u00a0livros?"}
         </h2>
         {big && (
           <p className="clh-lead">

@@ -10,6 +10,7 @@ Loja da marca: 16 livros de colorir e 6 historinhas em PDF, 7 kits e 2 bibliotec
 | `/abc`, `/formas-letras-numeros`, `/colorir-por-numeros` | Livros pedagógicos |
 | `/livros`, `/historinhas` | Livros novos e historinhas, com uma página por título (só o Robozinho em breve) |
 | `/kit-livros-novos`, `/kit-historinhas`, `/kit-capi`, `/kit-lote`, `/kit-dino`, `/biblioteca-expandida` | Kits novos e a biblioteca com os 22 PDFs |
+| `/kit-primeiras-palavras` | Kit de atividades, um PDF só (`src/data/atividades.ts`) |
 | `/amostra-gratis` | Pedido da amostra |
 | `/kwai` | Para quem vem dos vídeos do Kwai: amostra, Kit Pedagógico, Kit Personagens e um avulso. Fora do Google e do sitemap |
 | `/privacidade` | Política de privacidade |
@@ -81,7 +82,8 @@ com 20 livros em `http://localhost:5199/`. Nada disso vai para o ar.
 
 Uma lista só, `KIT_DA_SEMANA` em `src/data/semana.ts`: dia em que entra, kit e frase.
 A troca acontece sozinha à meia-noite de Brasília, sem publicar de novo; a última
-linha vale até entrar outra. O HTML publicado traz o kit do dia do build e o
+linha vale até entrar outra. Com `enquantoEmBreve`, a linha mostra o reserva até o kit
+principal ter `checkoutUrl`. O HTML publicado traz o kit do dia do build e o
 navegador acerta ao abrir; sem JavaScript, fica o do build. O build para se o kit
 não existir, não estiver à venda ou a data estiver fora de ordem.
 

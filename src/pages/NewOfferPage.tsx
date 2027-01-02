@@ -4,8 +4,8 @@ import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
 import SiteLink from "../components/SiteLink";
 import { BuyOrSoon, CompareLibraries, ExpandidaLink, NewGrid, NewKitCards, NewPrice, SoonNote } from "../components/novos";
-import { CheckoutLink, Cover, FaqSection, HowItWorks, MobileBar, SampleLink, Sheets, SquareImage } from "../components/shop";
-import { brl } from "../data/catalog";
+import { CheckoutLink, Cover, FaqSection, HowItWorks, KitCard, MobileBar, SampleLink, Sheets, SquareImage } from "../components/shop";
+import { KIT_PEDAGOGICO, brl } from "../data/catalog";
 import {
   EXPANDIDA,
   groupPageOf,
@@ -14,6 +14,7 @@ import {
   itemsOfKit,
   kitsWith,
   unitsText,
+  type ActivityKit,
   type NewKit,
   type NewOffer,
 } from "../data/lancamentos";
@@ -50,6 +51,54 @@ function KitContent({ kit, note }: { kit: NewKit; note: boolean }) {
   );
 }
 
+/** Kit de atividades: páginas de dentro, o que vem no PDF e o kit que combina com ele. */
+function ActivityContent({ kit }: { kit: ActivityKit }) {
+  return (
+    <>
+      <section id="por-dentro" className="clh-section" aria-labelledby="paginas-titulo">
+        <div className="clh-wrap">
+          <h2 id="paginas-titulo" className="clh-heading">
+            Por dentro do&nbsp;kit
+          </h2>
+          <p className="clh-lead">Páginas de verdade, do jeito que estão no&nbsp;PDF.</p>
+        </div>
+        <Sheets pages={kit.pages} label={`Páginas de ${kit.title}`} />
+      </section>
+      <section className="clh-section clh-tinted" aria-labelledby="conteudo-titulo">
+        <div className="clh-wrap clh-inside-wide">
+          <h2 id="conteudo-titulo" className="clh-heading">
+            O que vem no&nbsp;PDF
+          </h2>
+          <dl>
+            {kit.content.map((part) => (
+              <div key={part.title}>
+                <dt>{part.title}</dt>
+                <dd>
+                  Atividades {part.from} a {part.to}. {part.detail}
+                </dd>
+              </div>
+            ))}
+            <div>
+              <dt>{kit.extra.title}</dt>
+              <dd>{kit.extra.detail}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section className="clh-section" aria-labelledby="mais-titulo">
+        <div className="clh-wrap">
+          <h2 id="mais-titulo" className="clh-heading">
+            Combina com o Kit&nbsp;Pedagógico
+          </h2>
+          <ul className="clh-kits" data-count="1">
+            <KitCard kit={KIT_PEDAGOGICO} />
+          </ul>
+        </div>
+      </section>
+    </>
+  );
+}
+
 /** Página de um livro novo, de uma historinha ou de um kit novo. */
 export default function NewOfferPage({ offer }: { offer: NewOffer }) {
   const onSale = isOnSale(offer);
@@ -60,7 +109,8 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
   const start = offer.kind === "new" ? itemsOfGroup(offer.group).indexOf(offer) : 0;
   const others = [...siblings.slice(start), ...siblings.slice(0, start)].slice(0, 4);
   const facts = [
-    `${unitsText(offer)}${offer.kind === "new" ? " em PDF A4" : ", em PDF A4"}`,
+    ...(offer.kind === "activities" ? ["Letra de forma maiúscula"] : []),
+    offer.kind === "activities" ? `1 PDF A4 com ${offer.pdfPages}\u00a0páginas e ${unitsText(offer)}` : `${unitsText(offer)}${offer.kind === "new" ? " em PDF A4" : ", em PDF A4"}`,
     `Para crianças de ${offer.age.replace(/ /g, "\u00a0")}`,
     "Imprima em casa quantas vezes quiser",
   ];
@@ -113,7 +163,7 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
               </ul>
               <NewPrice offer={offer} />
               <div className="clh-actions">
-                <BuyOrSoon offer={offer} label={offer.kind === "new" ? "Comprar" : "Comprar o kit completo"} variant="amber" />
+                <BuyOrSoon offer={offer} label={offer.kind === "new" ? "Comprar" : offer.kind === "activities" ? "Comprar o kit" : "Comprar o kit completo"} variant="amber" />
                 <SampleLink href="/amostra-gratis" label="Quero a amostra grátis" variant={onSale ? "ghost" : "amber"} />
               </div>
               {onSale ? <p className="clh-note">{SALES.offerNote}</p> : <SoonNote />}
@@ -142,6 +192,8 @@ export default function NewOfferPage({ offer }: { offer: NewOffer }) {
             <Sheets pages={offer.pages} label={`Páginas de ${offer.title}`} />
           </section>
         )}
+
+        {offer.kind === "activities" && <ActivityContent kit={offer} />}
 
         {offer === EXPANDIDA && <CompareLibraries kit={offer} />}
         {offer.kind === "new-kit" && <KitContent kit={offer} note={noteInContent} />}

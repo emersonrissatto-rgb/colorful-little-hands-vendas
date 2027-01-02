@@ -22,7 +22,7 @@ import {
   type Book,
   type Offer,
 } from "./catalog";
-import { COLLECTION_TEXT, EXPANDIDA, GROUP_PAGES, NEW_ITEMS, isOnSale, itemsOfGroup, itemsOfKit, unitsText, type NewItem, type NewOffer } from "./lancamentos";
+import { ACTIVITY_KITS, COLLECTION_TEXT, EXPANDIDA, GROUP_PAGES, NEW_ITEMS, isOnSale, itemsOfGroup, itemsOfKit, unitsText, type ActivityKit, type NewItem, type NewOffer } from "./lancamentos";
 
 export interface SalesFaq {
   question: string;
@@ -200,6 +200,7 @@ const collectionAgesFaq: SalesFaq = {
   ]
     .filter(({ items }) => items.length > 0)
     .map(({ name, items }) => `${name}: ${ageRange(items)}.`)
+    .concat(ACTIVITY_KITS.map((kit) => `${kit.title}: ${kit.age}.`))
     .join(" ")} A idade de cada título está na página dele.`,
 };
 
@@ -235,8 +236,51 @@ export function offerFaqs(offer: Offer): SalesFaq[] {
   return [FAQ.digital, FAQ.receive, FAQ.reprint, FAQ.printer, age, FAQ.sample, FAQ.refund];
 }
 
+const WHEN_FAQ: SalesFaq = {
+  question: "Já posso comprar?",
+  answer:
+    "Ainda não. Quando a venda abrir, o botão desta página leva à compra pela Kiwify. Por enquanto, você pode pedir a amostra grátis ou escolher um dos livros que já estão à venda.",
+};
+
+/** Kit de atividades: um PDF só, com detalhes coloridos. Sem promessa de alfabetizar. */
+function activityFaqs(kit: ActivityKit): SalesFaq[] {
+  const onSale = isOnSale(kit);
+  const parts = kit.content.map((part) => `${part.title.toLowerCase()} (${part.from} a ${part.to})`);
+  return [
+    ...(onSale ? [] : [WHEN_FAQ]),
+    {
+      question: "O kit é físico ou digital?",
+      answer: `É 100% digital: você recebe um PDF A4 com ${kit.pdfPages} páginas e imprime em casa ou na escola, quantas vezes quiser. Não tem frete.`,
+    },
+    {
+      question: "O que vem no PDF?",
+      answer: `São ${unitsText(kit)}: ${listOf(parts)}, mais capa, guia de uso e respostas. A letra é de forma, maiúscula. ${kit.leftOut}`,
+    },
+    {
+      question: "Para que idade é este kit?",
+      answer: `É para crianças de ${kit.age}, que estão conhecendo as letras e as sílabas. É um apoio para praticar, com um adulto por perto, e não substitui a escola.`,
+    },
+    ...(onSale ? [FAQ.receive] : []),
+    {
+      question: "Posso imprimir mais de uma vez?",
+      answer: "Pode. O arquivo é seu: imprima para irmãos, para a turma inteira ou de novo quando a criança quiser refazer uma atividade.",
+    },
+    {
+      question: "Preciso de impressora colorida?",
+      answer:
+        "Não. Os desenhos são em preto e branco, para a criança pintar. Só os títulos, os números e alguns detalhes têm cor, e saem em cinza na impressora comum.",
+    },
+    {
+      question: "Posso testar antes?",
+      answer: `A amostra grátis tem 10 desenhos ${sampleFrom}. Ela não traz páginas deste kit, mas mostra como um PDF nosso sai na sua impressora.`,
+    },
+    ...(onSale ? [FAQ.refund] : []),
+  ];
+}
+
 /** Dúvidas dos livros novos. Em breve, a compra não é explicada como se já existisse. */
 export function newOfferFaqs(offer: NewOffer): SalesFaq[] {
+  if (offer.kind === "activities") return activityFaqs(offer);
   const age: SalesFaq =
     offer.kind === "new-kit"
       ? agesFaq(itemsOfKit(offer))
@@ -249,10 +293,5 @@ export function newOfferFaqs(offer: NewOffer): SalesFaq[] {
     answer: `Pode: a amostra grátis tem 10 desenhos ${sampleFrom}, que já estão à venda. Ela não traz páginas dos lançamentos, mas mostra como um PDF nosso sai na sua impressora.`,
   };
   if (isOnSale(offer)) return [FAQ.digital, FAQ.receive, FAQ.reprint, FAQ.printer, age, sample, FAQ.refund];
-  const when: SalesFaq = {
-    question: "Já posso comprar?",
-    answer:
-      "Ainda não. Quando a venda abrir, o botão desta página leva à compra pela Kiwify. Por enquanto, você pode pedir a amostra grátis ou escolher um dos livros que já estão à venda.",
-  };
-  return [when, FAQ.digital, FAQ.reprint, FAQ.printer, age, sample];
+  return [WHEN_FAQ, FAQ.digital, FAQ.reprint, FAQ.printer, age, sample];
 }

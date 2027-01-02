@@ -4,7 +4,7 @@ import NotFound from "./pages/NotFound";
 import { ROUTES } from "./routes";
 import { expectedArt, validateCatalog } from "./data/validate";
 import { BOOKS, KITS, LINES, plain } from "./data/catalog";
-import { COLLECTION_TEXT, GROUP_PAGES, NEW_ITEMS, NEW_KITS, itemsOfGroup, itemsOfKit, unitsText } from "./data/lancamentos";
+import { ACTIVITY_KITS, COLLECTION_TEXT, GROUP_PAGES, NEW_ITEMS, NEW_KITS, itemsOfGroup, itemsOfKit, unitsText } from "./data/lancamentos";
 
 /** Problemas do catálogo. O build para se houver algum. */
 export function catalogProblems(hasFile: (path: string) => boolean, art: Record<string, string>): string[] {
@@ -34,6 +34,7 @@ export function artData() {
         capas: itemsOfKit(kit),
         image: kit.image,
       })),
+      ...ACTIVITY_KITS.map((kit) => ({ slug: kit.slug, name: kit.name, etiqueta: etiqueta(unitsText(kit)), capas: [kit], image: kit.image, titulo: kit.artTitle })),
     ],
   };
 }
